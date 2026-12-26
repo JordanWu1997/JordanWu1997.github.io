@@ -971,739 +971,843 @@ import BaseLayout from '../layouts/BaseLayout.astro';
             <div id="ss-list" class="space-y-3"></div>
           </div>
 
-          <!-- VIEW D: Agent LLM Settings & Live Capability Probe -->
+          <!-- VIEW D: Unified 5-Stage Agent Workflow Pipeline & Live Control -->
           <div id="view-llm" class="hidden space-y-5">
-            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-3.5 border-b border-[var(--line)]">
-              <div class="min-w-0">
-                <p class="eyebrow">OpenAI-Compatible API · Live Control</p>
-                <h1 class="text-2xl sm:text-3xl text-[var(--ink)] mt-0.5 flex flex-wrap items-center gap-2.5">
-                  <span>🤖 Agent LLM Settings</span>
-                  <button
-                    type="button"
-                    id="studio-llm-master-toggle"
-                    class="inline-flex items-center gap-1.5 rounded-full border border-[var(--ok)]/50 bg-[var(--ok-tint)] px-2.5 py-0.5 text-xs min-h-[1.85rem] text-[var(--ink)] font-semibold hover:opacity-90 cursor-pointer transition-colors"
-                    aria-pressed="true"
-                    title="Master toggle: enable or disable all LLM Agent features across the website"
-                  >
-                    <span id="studio-llm-master-dot" class="h-2 w-2 rounded-full bg-[var(--ok)]" aria-hidden="true"></span>
-                    <span id="studio-llm-master-label">Agent: ON</span>
+            <!-- Header + Unified Instant Toggles -->
+            <div class="space-y-3 pb-4 border-b border-[var(--line)]">
+              <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                <div class="min-w-0">
+                  <p class="eyebrow">OpenAI-Compatible API · 5-Stage Live Pipeline</p>
+                  <h1 class="text-2xl sm:text-3xl text-[var(--ink)] mt-0.5 flex flex-wrap items-center gap-2.5">
+                    <span>🤖 Agent Workflow Pipeline</span>
+                    <span id="llm-status-pill" class="rounded-full border border-[var(--line-strong)] bg-[var(--surface)] px-2.5 py-0.5 text-xs font-mono text-[var(--muted)]">Checking…</span>
+                    <span id="llm-latency-badge" class="hidden font-mono text-[11px] rounded-full border border-[var(--line)] bg-[var(--surface)] px-2.5 py-0.5 text-[var(--ink)]"></span>
+                  </h1>
+                  <p class="text-xs text-[var(--muted)] mt-1">
+                    Configure every stage from image/voice input through core LLM, tools/web access, safety guardrails, and live capability probes — changes apply instantly with zero rebuild.
+                  </p>
+                </div>
+                <div class="grid grid-cols-2 sm:flex items-center gap-2 w-full sm:w-auto shrink-0">
+                  <button type="button" id="llm-probe-btn" class="btn btn-secondary min-h-[2.65rem] sm:min-h-[2.2rem] py-1 px-3 text-xs">
+                    🔍 Probe Pipeline
                   </button>
-                  <span id="llm-status-pill" class="rounded-full border border-[var(--line-strong)] bg-[var(--surface)] px-2.5 py-0.5 text-xs font-mono text-[var(--muted)]">Checking…</span>
-                  <button
-                    type="button"
-                    id="studio-firecrawl-quick-toggle"
-                    class="inline-flex items-center gap-1.5 rounded-full border border-[var(--line-strong)] bg-[var(--card)] px-2.5 py-0.5 text-xs min-h-[1.85rem] text-[var(--muted)] hover:border-[var(--accent)] hover:text-[var(--ink)] cursor-pointer transition-colors"
-                    aria-pressed="false"
-                    title="Quickly toggle local Firecrawl live web access for Noir Agent"
-                  >
-                    <span aria-hidden="true">🔥</span>
-                    <span>Web</span>
-                    <span id="studio-fc-dot" class="h-2 w-2 rounded-full bg-[var(--muted)]/45" aria-hidden="true"></span>
+                  <button type="button" id="llm-save-top-btn" class="btn btn-primary min-h-[2.65rem] sm:min-h-[2.2rem] py-1 px-3.5 text-xs">
+                    💾 Save &amp; Apply
                   </button>
-                </h1>
-                <p class="text-xs text-[var(--muted)] mt-1">
-                  Connect any OpenAI-compatible <code class="font-mono">/v1</code> endpoint, probe real capabilities (Chat, Streaming, Vision, Tools, Reasoning, Embeddings, Audio), and tune reasoning effort &amp; sampling live — zero rebuild needed.
-                </p>
+                </div>
               </div>
-              <div class="grid grid-cols-2 sm:flex items-center gap-2 w-full sm:w-auto shrink-0">
-                <button type="button" id="llm-probe-btn" class="btn btn-secondary min-h-[2.65rem] sm:min-h-[2.2rem] py-1 px-3 text-xs">
-                  🔍 Probe Abilities
+
+              <!-- Unified 1-Tap Live Toggles Strip (Agent · Vision · Web) -->
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                <span class="text-[11px] font-mono uppercase tracking-wider text-[var(--muted)] mr-1">Quick Toggles:</span>
+                <button
+                  type="button"
+                  id="studio-llm-master-toggle"
+                  class="inline-flex items-center gap-1.5 rounded-full border border-[var(--ok)]/50 bg-[var(--ok-tint)] px-3 py-1 text-xs min-h-[2.2rem] sm:min-h-[1.95rem] text-[var(--ink)] font-semibold hover:opacity-90 cursor-pointer transition-colors"
+                  aria-pressed="true"
+                  title="Master toggle: enable or disable all LLM Agent features across the website"
+                >
+                  <span id="studio-llm-master-dot" class="h-2 w-2 rounded-full bg-[var(--ok)]" aria-hidden="true"></span>
+                  <span id="studio-llm-master-label">Agent: ON</span>
                 </button>
-                <button type="button" id="llm-save-top-btn" class="btn btn-primary min-h-[2.65rem] sm:min-h-[2.2rem] py-1 px-3.5 text-xs">
-                  💾 Save &amp; Apply
+                <button
+                  type="button"
+                  id="studio-vision-quick-toggle"
+                  class="inline-flex items-center gap-1.5 rounded-full border border-[var(--ok)]/50 bg-[var(--ok-tint)] px-3 py-1 text-xs min-h-[2.2rem] sm:min-h-[1.95rem] text-[var(--ink)] font-semibold hover:opacity-90 cursor-pointer transition-colors"
+                  aria-pressed="true"
+                  title="Quickly toggle Vision (Native + VLM Bridge) ON/OFF across Noir Chat and Studio"
+                >
+                  <span aria-hidden="true">👁</span>
+                  <span>Vision</span>
+                  <span id="studio-vision-dot" class="h-2 w-2 rounded-full bg-[var(--ok)]" aria-hidden="true"></span>
+                </button>
+                <button
+                  type="button"
+                  id="studio-firecrawl-quick-toggle"
+                  class="inline-flex items-center gap-1.5 rounded-full border border-[var(--line-strong)] bg-[var(--card)] px-3 py-1 text-xs min-h-[2.2rem] sm:min-h-[1.95rem] text-[var(--muted)] hover:border-[var(--accent)] hover:text-[var(--ink)] cursor-pointer transition-colors"
+                  aria-pressed="false"
+                  title="Quickly toggle local Firecrawl live web access for Noir Agent"
+                >
+                  <span aria-hidden="true">🔥</span>
+                  <span>Web</span>
+                  <span id="studio-fc-dot" class="h-2 w-2 rounded-full bg-[var(--muted)]/45" aria-hidden="true"></span>
                 </button>
               </div>
             </div>
 
-            <!-- 0. Master LLM Agent Switch -->
-            <div class="card p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-[var(--accent-soft)]/60 bg-[var(--surface)]/60">
-              <div class="min-w-0">
-                <h2 class="text-sm font-semibold text-[var(--ink)]">Master LLM Agent Toggle</h2>
-                <p class="text-[11px] text-[var(--muted)] mt-0.5">
-                  When <strong>OFF</strong>, all LLM Chat, Voice Ask, Page Picker, AI Assist, and Live RAG/Eval controls are hidden across the entire site, and Noir falls back cleanly to <strong>Search + Links + Settings</strong>. (Static <code class="font-mono">github.io</code> defaults to OFF.)
-                </p>
-              </div>
-              <label class="inline-flex items-center gap-2 cursor-pointer select-none shrink-0">
-                <input type="checkbox" id="llm-master-enabled" checked class="h-5 w-5 accent-[var(--accent)] rounded cursor-pointer" />
-                <span id="llm-master-enabled-label" class="text-xs font-semibold text-[var(--ink)]">ON</span>
-              </label>
-            </div>
-
-            <!-- 1. Live Capability Matrix -->
-            <div class="card p-4 sm:p-5 space-y-3">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <h2 class="text-sm font-semibold text-[var(--ink)]">Live Endpoint Capabilities</h2>
-                  <p id="llm-probe-meta" class="text-[11px] text-[var(--muted)] mt-0.5">Tap "🔍 Probe Abilities" to test Vision, Tool Calling, Reasoning, Streaming, Embeddings &amp; Whisper on the current URL.</p>
-                </div>
-                <span id="llm-latency-badge" class="hidden font-mono text-[11px] rounded-full border border-[var(--line)] bg-[var(--surface)] px-2.5 py-0.5 text-[var(--ink)]"></span>
-              </div>
-              <div id="llm-cap-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 text-xs">
-                <div class="rounded-xl border border-[var(--line)] bg-[var(--surface)]/65 p-3" data-cap="chat">
-                  <div class="flex items-center justify-between gap-1"><span class="font-semibold text-[var(--ink)]">💬 Chat</span><span data-cap-badge class="font-mono text-[10px] text-[var(--muted)]">—</span></div>
-                  <p data-cap-detail class="text-[11px] text-[var(--muted)] mt-1 truncate">Not probed yet</p>
-                </div>
-                <div class="rounded-xl border border-[var(--line)] bg-[var(--surface)]/65 p-3" data-cap="streaming">
-                  <div class="flex items-center justify-between gap-1"><span class="font-semibold text-[var(--ink)]">⚡ Streaming</span><span data-cap-badge class="font-mono text-[10px] text-[var(--muted)]">—</span></div>
-                  <p data-cap-detail class="text-[11px] text-[var(--muted)] mt-1 truncate">Not probed yet</p>
-                </div>
-                <div class="rounded-xl border border-[var(--line)] bg-[var(--surface)]/65 p-3" data-cap="vision">
-                  <div class="flex items-center justify-between gap-1"><span class="font-semibold text-[var(--ink)]">👁 Vision (VLM)</span><span data-cap-badge class="font-mono text-[10px] text-[var(--muted)]">—</span></div>
-                  <p data-cap-detail class="text-[11px] text-[var(--muted)] mt-1 truncate">Not probed yet</p>
-                </div>
-                <div class="rounded-xl border border-[var(--line)] bg-[var(--surface)]/65 p-3" data-cap="tools">
-                  <div class="flex items-center justify-between gap-1"><span class="font-semibold text-[var(--ink)]">🛠 Tool Calling</span><span data-cap-badge class="font-mono text-[10px] text-[var(--muted)]">—</span></div>
-                  <p data-cap-detail class="text-[11px] text-[var(--muted)] mt-1 truncate">Not probed yet</p>
-                </div>
-                <div class="rounded-xl border border-[var(--line)] bg-[var(--surface)]/65 p-3" data-cap="reasoning">
-                  <div class="flex items-center justify-between gap-1"><span class="font-semibold text-[var(--ink)]">🧠 Reasoning</span><span data-cap-badge class="font-mono text-[10px] text-[var(--muted)]">—</span></div>
-                  <p data-cap-detail class="text-[11px] text-[var(--muted)] mt-1 truncate">Not probed yet</p>
-                </div>
-                <div class="rounded-xl border border-[var(--line)] bg-[var(--surface)]/65 p-3" data-cap="embeddings">
-                  <div class="flex items-center justify-between gap-1"><span class="font-semibold text-[var(--ink)]">📐 Embeddings</span><span data-cap-badge class="font-mono text-[10px] text-[var(--muted)]">—</span></div>
-                  <p data-cap-detail class="text-[11px] text-[var(--muted)] mt-1 truncate">Not probed yet</p>
-                </div>
-                <div class="rounded-xl border border-[var(--line)] bg-[var(--surface)]/65 p-3" data-cap="whisper">
-                  <div class="flex items-center justify-between gap-1"><span class="font-semibold text-[var(--ink)]">🎙 Whisper STT</span><span data-cap-badge class="font-mono text-[10px] text-[var(--muted)]">—</span></div>
-                  <p data-cap-detail class="text-[11px] text-[var(--muted)] mt-1 truncate">Not probed yet</p>
-                </div>
-                <div class="rounded-xl border border-[var(--line)] bg-[var(--surface)]/65 p-3" data-cap="firecrawl">
-                  <div class="flex items-center justify-between gap-1"><span class="font-semibold text-[var(--ink)]">🔥 Firecrawl Web</span><span data-cap-badge class="font-mono text-[10px] text-[var(--muted)]">—</span></div>
-                  <p data-cap-detail class="text-[11px] text-[var(--muted)] mt-1 truncate">Not probed yet</p>
-                </div>
-                <div class="rounded-xl border border-[var(--line)] bg-[var(--surface)]/65 p-3" data-cap="vlmBridge">
-                  <div class="flex items-center justify-between gap-1"><span class="font-semibold text-[var(--ink)]">🔀 VLM Bridge</span><span data-cap-badge class="font-mono text-[10px] text-[var(--muted)]">—</span></div>
-                  <p data-cap-detail class="text-[11px] text-[var(--muted)] mt-1 truncate">Not probed yet</p>
-                </div>
-              </div>
-            </div>
-
-            <!-- 2. Entrypoint & Model Connection -->
-            <div class="grid gap-4 lg:grid-cols-2">
-              <div class="card p-4 sm:p-5 space-y-4">
-                <div class="flex items-center justify-between gap-2">
-                  <h2 class="text-sm font-semibold text-[var(--ink)]">OpenAI-Compatible API Entrypoint</h2>
-                  <button type="button" id="llm-add-preset-btn" class="text-[11px] font-medium text-[var(--accent)] hover:underline cursor-pointer">+ Save as Preset</button>
-                </div>
-
-                <!-- Saved Presets -->
-                <div id="llm-presets-row" class="flex flex-wrap gap-1.5"></div>
-
-                <label class="block text-xs font-semibold text-[var(--ink)]">
-                  OpenAI-Compatible Base URL
-                  <div class="mt-1 flex gap-1.5">
-                    <input
-                      type="url"
-                      id="llm-base-url"
-                      placeholder="http://100.78.147.70:18080/v1"
-                      class="flex-1 min-w-0 rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] px-3 py-2 text-base sm:text-xs font-mono text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
-                    />
-                    <button type="button" id="llm-fetch-models-btn" class="btn btn-secondary min-h-[2.6rem] sm:min-h-[2.1rem] px-3 text-xs shrink-0" title="Query /models from this entrypoint">
-                      ↻ Models
-                    </button>
+            <!-- Interactive 5-Stage Visual Pipeline Flow Map -->
+            <div class="card p-3 sm:p-4 bg-[var(--surface)]/55 border-[var(--line-strong)]">
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 items-stretch">
+                <button type="button" data-pipe-jump="pipe-stage-input" class="group text-left rounded-xl border border-[var(--line)] bg-[var(--card)] hover:border-[var(--accent)] p-3 transition-colors cursor-pointer relative min-w-0">
+                  <div class="flex items-center justify-between gap-1 text-[10px] font-mono text-[var(--muted)]">
+                    <span class="font-bold text-[var(--accent)]">STAGE 01</span>
+                    <span class="hidden lg:inline text-[var(--accent)]/70">→</span>
                   </div>
-                </label>
+                  <div class="text-xs font-semibold text-[var(--ink)] mt-0.5 truncate">👁 Input &amp; Pre-Proc</div>
+                  <div class="mt-1.5 flex flex-wrap gap-1 text-[10px] font-mono">
+                    <span id="pipe-node-vision-badge" class="rounded bg-[var(--ok-tint)] text-[var(--ok)] px-1.5 py-0.5">Vision: Auto</span>
+                    <span id="pipe-node-whisper-badge" class="rounded bg-[var(--surface)] text-[var(--muted)] px-1.5 py-0.5">STT</span>
+                  </div>
+                </button>
 
-                <div class="grid gap-2.5 sm:grid-cols-2">
-                  <label class="block text-xs font-semibold text-[var(--ink)]">
-                    Detected / Selected Model
-                    <select
-                      id="llm-model-select"
-                      class="mt-1 w-full rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] px-3 py-2 text-base sm:text-xs font-mono text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
-                    >
-                      <option value="auto">auto (detect from /models)</option>
-                    </select>
-                  </label>
-                  <label class="block text-xs font-semibold text-[var(--ink)]">
-                    Custom Model Override
-                    <input
-                      type="text"
-                      id="llm-model-custom"
-                      placeholder="Leave blank to use dropdown"
-                      class="mt-1 w-full rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-base sm:text-xs font-mono text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
-                    />
-                  </label>
-                </div>
+                <button type="button" data-pipe-jump="pipe-stage-core" class="group text-left rounded-xl border border-[var(--accent-soft)] bg-[var(--accent-tint)]/35 hover:border-[var(--accent)] p-3 transition-colors cursor-pointer relative min-w-0">
+                  <div class="flex items-center justify-between gap-1 text-[10px] font-mono text-[var(--muted)]">
+                    <span class="font-bold text-[var(--accent)]">STAGE 02</span>
+                    <span class="hidden lg:inline text-[var(--accent)]/70">→</span>
+                  </div>
+                  <div class="text-xs font-semibold text-[var(--ink)] mt-0.5 truncate">🧠 Core LLM Engine</div>
+                  <div class="mt-1.5 flex flex-wrap gap-1 text-[10px] font-mono">
+                    <span id="pipe-node-agent-badge" class="rounded bg-[var(--ok-tint)] text-[var(--ok)] px-1.5 py-0.5">ON</span>
+                    <span id="pipe-node-core-badge" class="rounded bg-[var(--card)] text-[var(--muted)] px-1.5 py-0.5 truncate max-w-[115px]">auto · Fast</span>
+                  </div>
+                </button>
 
-                <details class="rounded-xl border border-[var(--line)] bg-[var(--surface)]/55 p-3 text-xs">
-                  <summary class="cursor-pointer font-semibold text-[var(--ink)] select-none">🔐 Advanced Auth (API Key) &amp; Whisper STT</summary>
-                  <div class="mt-3 space-y-3">
-                    <label class="block font-semibold text-[var(--ink)]">
-                      Bearer API Key <span id="llm-key-badge" class="font-mono font-normal text-[11px] text-[var(--muted)]">(none)</span>
+                <button type="button" data-pipe-jump="pipe-stage-tools" class="group text-left rounded-xl border border-[var(--line)] bg-[var(--card)] hover:border-[var(--accent)] p-3 transition-colors cursor-pointer relative min-w-0">
+                  <div class="flex items-center justify-between gap-1 text-[10px] font-mono text-[var(--muted)]">
+                    <span class="font-bold text-[var(--accent)]">STAGE 03</span>
+                    <span class="hidden lg:inline text-[var(--accent)]/70">→</span>
+                  </div>
+                  <div class="text-xs font-semibold text-[var(--ink)] mt-0.5 truncate">🛠 Tools &amp; Web</div>
+                  <div class="mt-1.5 flex flex-wrap gap-1 text-[10px] font-mono">
+                    <span id="pipe-node-tools-badge" class="rounded bg-[var(--surface)] text-[var(--ink)] px-1.5 py-0.5">CRUD · Web OFF</span>
+                  </div>
+                </button>
+
+                <button type="button" data-pipe-jump="pipe-stage-guard" class="group text-left rounded-xl border border-[var(--line)] bg-[var(--card)] hover:border-[var(--accent)] p-3 transition-colors cursor-pointer relative min-w-0">
+                  <div class="flex items-center justify-between gap-1 text-[10px] font-mono text-[var(--muted)]">
+                    <span class="font-bold text-[var(--accent)]">STAGE 04</span>
+                    <span class="hidden lg:inline text-[var(--accent)]/70">→</span>
+                  </div>
+                  <div class="text-xs font-semibold text-[var(--ink)] mt-0.5 truncate">🚦 Guard &amp; Stream</div>
+                  <div class="mt-1.5 flex flex-wrap gap-1 text-[10px] font-mono">
+                    <span id="pipe-node-guard-badge" class="rounded bg-[var(--surface)] text-[var(--ink)] px-1.5 py-0.5">RL ON · SSE</span>
+                  </div>
+                </button>
+
+                <button type="button" data-pipe-jump="pipe-stage-probe" class="group text-left rounded-xl border border-[var(--line)] bg-[var(--card)] hover:border-[var(--accent)] p-3 transition-colors cursor-pointer relative min-w-0">
+                  <div class="flex items-center justify-between gap-1 text-[10px] font-mono text-[var(--muted)]">
+                    <span class="font-bold text-[var(--accent)]">STAGE 05</span>
+                    <span class="text-[var(--ok)]">✓</span>
+                  </div>
+                  <div class="text-xs font-semibold text-[var(--ink)] mt-0.5 truncate">🔍 Capability Probe</div>
+                  <div class="mt-1.5 flex flex-wrap gap-1 text-[10px] font-mono">
+                    <span id="pipe-node-probe-badge" class="rounded bg-[var(--surface)] text-[var(--muted)] px-1.5 py-0.5">9 checks ready</span>
+                  </div>
+                </button>
+              </div>
+            </div>
+
+            <!-- Connected Vertical Pipeline Rail -->
+            <div class="space-y-3 sm:pl-4 sm:border-l-2 sm:border-[var(--accent-soft)]/50">
+              <!-- STAGE 01: Input Pre-Processors (Vision Pipeline & Voice STT) -->
+              <details id="pipe-stage-input" class="card overflow-hidden scroll-mt-20">
+                <summary class="px-4 sm:px-5 py-3.5 cursor-pointer list-none flex flex-wrap items-center justify-between gap-2 bg-[var(--surface)]/55 hover:bg-[var(--surface)] transition-colors">
+                  <div class="flex flex-wrap items-center gap-2.5 min-w-0">
+                    <span class="rounded-md bg-[var(--accent-tint)] border border-[var(--accent-soft)] px-2 py-0.5 font-mono text-[10.5px] font-bold text-[var(--accent)] shrink-0">01</span>
+                    <div class="min-w-0">
+                      <h2 class="text-sm font-semibold text-[var(--ink)] inline-flex flex-wrap items-center gap-2">
+                        <span>👁 Vision Pipeline &amp; 🎙 Voice STT</span>
+                        <span id="llm-vlm-route-pill" class="rounded-full border border-[var(--accent-soft)] bg-[var(--accent-tint)] px-2 py-0.5 text-[10px] font-mono text-[var(--accent)]">Auto</span>
+                      </h2>
+                      <p class="text-[11px] text-[var(--muted)]">Pre-process uploaded images (Native or VLM Caption Bridge) and optional server-side Whisper audio.</p>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-3 shrink-0">
+                    <label class="inline-flex items-center gap-2 cursor-pointer select-none text-xs font-semibold text-[var(--ink)]" data-stop-summary>
+                      <input type="checkbox" id="llm-enable-vision" checked class="h-4 w-4 accent-[var(--accent)] cursor-pointer" />
+                      <span>Vision</span>
+                    </label>
+                    <span class="text-xs text-[var(--muted)]">▾</span>
+                  </div>
+                </summary>
+
+                <div class="p-4 sm:p-5 border-t border-[var(--line)] space-y-4">
+                  <!-- Visual Routing Strip -->
+                  <div class="rounded-xl border border-[var(--line)] bg-[var(--surface)]/55 px-3 py-2 text-[11px] font-mono flex flex-wrap items-center gap-1.5 text-[var(--text)]">
+                    <span class="rounded-md border border-[var(--line)] bg-[var(--card)] px-2 py-0.5">🖼 Image</span>
+                    <span class="text-[var(--accent)]">→</span>
+                    <span id="vlm-flow-router" class="rounded-md border border-[var(--accent-soft)] bg-[var(--accent-tint)] px-2 py-0.5 text-[var(--ink)]">🔀 Auto Router</span>
+                    <span class="text-[var(--accent)]">→</span>
+                    <span class="rounded-md border border-[var(--line)] bg-[var(--card)] px-2 py-0.5">👁 Native Vision</span>
+                    <span class="text-[var(--muted)]">or</span>
+                    <span class="rounded-md border border-[var(--line)] bg-[var(--card)] px-2 py-0.5">Caption VLM → &lt;image_caption&gt;</span>
+                    <span class="text-[var(--accent)]">→</span>
+                    <span class="rounded-md border border-[var(--line)] bg-[var(--card)] px-2 py-0.5">Stage 02 LLM</span>
+                  </div>
+
+                  <!-- Routing Mode Pills + Primary Vision Override -->
+                  <div class="grid gap-3 lg:grid-cols-[1.2fr_1fr] items-end">
+                    <div class="space-y-1.5">
+                      <p class="text-xs font-semibold text-[var(--ink)]">Vision Routing Mode</p>
+                      <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5" role="group" aria-label="Vision pipeline mode">
+                        <button type="button" data-vlm-mode="auto" class="pill-filter is-active justify-center min-h-[2.4rem] sm:min-h-[2rem] text-[11px]" aria-pressed="true">✨ Auto</button>
+                        <button type="button" data-vlm-mode="native" class="pill-filter justify-center min-h-[2.4rem] sm:min-h-[2rem] text-[11px]" aria-pressed="false">👁 Native</button>
+                        <button type="button" data-vlm-mode="vlm_bridge" class="pill-filter justify-center min-h-[2.4rem] sm:min-h-[2rem] text-[11px]" aria-pressed="false">🔀 VLM Bridge</button>
+                        <button type="button" data-vlm-mode="off" class="pill-filter justify-center min-h-[2.4rem] sm:min-h-[2rem] text-[11px]" aria-pressed="false">🚫 Off</button>
+                      </div>
+                    </div>
+                    <label class="block text-xs font-semibold text-[var(--ink)]">
+                      Primary LLM Vision Capability
+                      <select
+                        id="llm-primary-vision"
+                        class="mt-1 w-full rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] px-3 py-2 text-base sm:text-xs font-mono text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
+                      >
+                        <option value="auto">Auto-detect (from Probe / runtime)</option>
+                        <option value="yes">Has Native Vision (send image_url)</option>
+                        <option value="no">Text-Only (always use VLM Bridge)</option>
+                      </select>
+                    </label>
+                  </div>
+
+                  <!-- Auxiliary VLM Captioner Configuration -->
+                  <div id="llm-vlm-config-wrap" class="space-y-3 pt-2 border-t border-[var(--line)]">
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                      <span class="font-semibold text-[var(--ink)] text-xs">Auxiliary VLM Captioner (OpenAI-Compatible <code class="font-mono">/v1</code>)</span>
+                      <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="text-[var(--muted)]">Quick fill:</span>
+                        <button type="button" data-vlm-preset="http://100.78.147.70:18081/v1" class="rounded-full border border-[var(--line)] bg-[var(--surface)] px-2.5 py-0.5 text-[var(--text)] hover:border-[var(--accent)] cursor-pointer font-mono">Tailscale :18081</button>
+                        <button type="button" data-vlm-preset="http://127.0.0.1:8081/v1" class="rounded-full border border-[var(--line)] bg-[var(--surface)] px-2.5 py-0.5 text-[var(--text)] hover:border-[var(--accent)] cursor-pointer font-mono">Localhost :8081</button>
+                        <button type="button" data-vlm-preset="" class="rounded-full border border-[var(--line)] bg-[var(--surface)] px-2.5 py-0.5 text-[var(--text)] hover:border-[var(--accent)] cursor-pointer font-mono">Reuse Primary URL</button>
+                      </div>
+                    </div>
+
+                    <label class="block text-xs font-semibold text-[var(--ink)]">
+                      VLM Base URL <span class="font-normal text-[var(--muted)]">(leave blank to reuse Primary URL with a different VLM model ID)</span>
                       <div class="mt-1 flex gap-1.5">
                         <input
-                          type="password"
-                          id="llm-api-key"
-                          autocomplete="off"
-                          placeholder="Leave blank to keep existing key"
-                          class="flex-1 min-w-0 rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2 text-base sm:text-xs font-mono text-[var(--ink)]"
+                          type="url"
+                          id="llm-vlm-url"
+                          placeholder="Optional, e.g. http://100.78.147.70:18081/v1"
+                          class="flex-1 min-w-0 rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] px-3 py-2 text-base sm:text-xs font-mono text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
                         />
-                        <button type="button" id="llm-clear-key-btn" class="btn btn-ghost min-h-[2.4rem] sm:min-h-[2rem] px-2.5 text-xs text-red-500">Clear</button>
+                        <button type="button" id="llm-vlm-probe-btn" class="btn btn-secondary min-h-[2.6rem] sm:min-h-[2.1rem] px-3 text-xs shrink-0">
+                          ↻ Probe VLM
+                        </button>
                       </div>
                     </label>
-                    <div class="grid gap-2 sm:grid-cols-2">
+
+                    <div class="grid gap-3 sm:grid-cols-2 text-xs">
                       <label class="block font-semibold text-[var(--ink)]">
-                        Local Whisper STT Base URL
+                        VLM Model ID
+                        <input
+                          type="text"
+                          id="llm-vlm-model"
+                          placeholder="auto (or e.g. qwen2.5-vl-7b)"
+                          class="mt-1 w-full rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-base sm:text-xs font-mono text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
+                        />
+                      </label>
+                      <label class="block font-semibold text-[var(--ink)]">
+                        Optional VLM API Key <span id="llm-vlm-key-badge" class="font-mono font-normal text-[11px] text-[var(--muted)]">(none)</span>
+                        <div class="mt-1 flex gap-1.5">
+                          <input
+                            type="password"
+                            id="llm-vlm-key"
+                            autocomplete="off"
+                            placeholder="Leave blank to keep / reuse primary"
+                            class="flex-1 min-w-0 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-base sm:text-xs font-mono text-[var(--ink)]"
+                          />
+                          <button type="button" id="llm-vlm-clear-key-btn" class="btn btn-ghost min-h-[2.4rem] sm:min-h-[2rem] px-2.5 text-xs text-red-500">Clear</button>
+                        </div>
+                      </label>
+                    </div>
+
+                    <div class="grid gap-3 sm:grid-cols-3 text-xs items-end">
+                      <label class="block space-y-1.5">
+                        <div class="flex justify-between font-semibold text-[var(--ink)]">
+                          <span>Caption Max Tokens</span>
+                          <span id="llm-vlm-maxtok-val" class="font-mono text-[var(--accent)]">512</span>
+                        </div>
+                        <input type="range" id="llm-vlm-maxtok" min="128" max="1024" step="64" value="512" class="w-full accent-[var(--accent)] cursor-pointer" />
+                      </label>
+                      <label class="block space-y-1.5">
+                        <div class="flex justify-between font-semibold text-[var(--ink)]">
+                          <span>VLM Timeout</span>
+                          <span id="llm-vlm-timeout-val" class="font-mono text-[var(--accent)]">45s</span>
+                        </div>
+                        <input type="range" id="llm-vlm-timeout" min="10" max="90" step="5" value="45" class="w-full accent-[var(--accent)] cursor-pointer" />
+                      </label>
+                      <label class="flex items-center justify-between gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface)]/55 px-3 py-2 cursor-pointer min-h-[2.4rem]">
+                        <span class="font-medium text-[var(--ink)]">Cache captions (SHA-256)</span>
+                        <input type="checkbox" id="llm-vlm-cache" checked class="h-4 w-4 accent-[var(--accent)] cursor-pointer" />
+                      </label>
+                    </div>
+
+                    <div id="llm-vlm-probe-meta" class="text-[11px] text-[var(--muted)] font-mono">
+                      🛡 Public chat (/api/chat) remains strictly read-only with zero edit tools; &lt;image_caption&gt; text is treated as untrusted data.
+                    </div>
+
+                    <!-- Collapsible Prompt & Argument Injection Editor -->
+                    <details class="rounded-xl border border-[var(--line)] bg-[var(--surface)]/55 p-3 text-xs">
+                      <summary class="cursor-pointer font-semibold text-[var(--ink)] select-none">🧩 Customize Caption Prompt &amp; LLM Argument Template</summary>
+                      <div class="mt-3 space-y-3">
+                        <label class="block font-semibold text-[var(--ink)]">
+                          Stage 1 — Auxiliary VLM Captioning Prompt
+                          <textarea
+                            id="llm-vlm-prompt"
+                            rows="3"
+                            class="mt-1 w-full rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2 text-base sm:text-xs font-mono text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
+                          ></textarea>
+                        </label>
+                        <label class="block font-semibold text-[var(--ink)]">
+                          Stage 2 — Argument Injection Template <span class="font-normal font-mono text-[10.5px] text-[var(--muted)]">(vars: {`{vlm_model}`}, {`{route}`}, {`{label}`}, {`{caption}`})</span>
+                          <textarea
+                            id="llm-vlm-template"
+                            rows="3"
+                            class="mt-1 w-full rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2 text-base sm:text-xs font-mono text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
+                          ></textarea>
+                        </label>
+                      </div>
+                    </details>
+
+                    <!-- Collapsible Interactive End-to-End Vision Pipeline Tester -->
+                    <details class="rounded-xl border border-[var(--line-strong)] bg-[var(--surface)]/65 p-3.5 text-xs">
+                      <summary class="cursor-pointer font-semibold text-[var(--ink)] select-none">🧪 Test Vision Pipeline Live (Native vs VLM Bridge → Primary LLM)</summary>
+                      <div class="mt-3 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                          <p class="text-[11px] text-[var(--muted)]">Tests your current unsaved routing settings end-to-end. Leave image blank to use a built-in 1×1 PNG.</p>
+                          <button type="button" id="vlm-test-run-btn" class="btn btn-primary min-h-[2.45rem] sm:min-h-[2.05rem] px-3.5 text-xs shrink-0">
+                            ▶ Run Pipeline Test
+                          </button>
+                        </div>
+                        <div class="grid gap-2 sm:grid-cols-[auto_minmax(0,1fr)] items-center text-xs">
+                          <label class="btn btn-secondary min-h-[2.4rem] sm:min-h-[2.05rem] px-3 text-xs cursor-pointer">
+                            <span id="vlm-test-file-label">🖼 Pick Test Image</span>
+                            <input type="file" id="vlm-test-file" accept="image/*" class="hidden" />
+                          </label>
+                          <input
+                            type="text"
+                            id="vlm-test-question"
+                            value="What do you see in this image?"
+                            placeholder="Question to pass downstream to primary LLM"
+                            class="w-full min-w-0 rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2 text-base sm:text-xs font-mono text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
+                          />
+                        </div>
+                        <div id="vlm-test-result" class="hidden space-y-2 pt-2 border-t border-[var(--line)] text-xs min-w-0">
+                          <div class="flex flex-wrap items-center gap-2 font-mono text-[11px]">
+                            <span id="vlm-test-badge" class="rounded-full px-2 py-0.5 font-bold border">—</span>
+                            <span id="vlm-test-latency" class="rounded-full border border-[var(--line)] bg-[var(--card)] px-2 py-0.5 text-[var(--muted)]">0 ms</span>
+                          </div>
+                          <pre id="vlm-test-output" class="max-w-full rounded-xl border border-[var(--line)] bg-[var(--card)] p-3 font-mono text-[11px] leading-relaxed text-[var(--text)] max-h-64 overflow-auto whitespace-pre-wrap break-words"></pre>
+                        </div>
+                      </div>
+                    </details>
+                  </div>
+
+                  <!-- Voice Input Pre-Processor (Whisper STT) -->
+                  <div class="pt-3 border-t border-[var(--line)] space-y-2.5 text-xs">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <span class="font-semibold text-[var(--ink)]">🎙 Server-Side Whisper STT Fallback</span>
+                      <span class="text-[11px] text-[var(--muted)]">Optional fallback when browser Web Speech API is unavailable</span>
+                    </div>
+                    <div class="grid gap-2.5 sm:grid-cols-[1fr_14rem]">
+                      <label class="block font-medium text-[var(--text)]">
+                        Whisper STT Base URL
                         <input
                           type="url"
                           id="llm-whisper-url"
                           placeholder="Optional, e.g. http://100.78.147.70:8001/v1"
-                          class="mt-1 w-full rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2 text-base sm:text-xs font-mono text-[var(--ink)]"
+                          class="mt-1 w-full rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-base sm:text-xs font-mono text-[var(--ink)]"
                         />
                       </label>
-                      <label class="block font-semibold text-[var(--ink)]">
+                      <label class="block font-medium text-[var(--text)]">
                         Whisper Model
                         <input
                           type="text"
                           id="llm-whisper-model"
                           placeholder="whisper-1"
-                          class="mt-1 w-full rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2 text-base sm:text-xs font-mono text-[var(--ink)]"
+                          class="mt-1 w-full rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-base sm:text-xs font-mono text-[var(--ink)]"
                         />
                       </label>
                     </div>
                   </div>
-                </details>
-              </div>
-
-              <!-- 3. Reasoning & Thinking Controls -->
-              <div class="card p-4 sm:p-5 space-y-4">
-                <div class="flex items-center justify-between gap-2">
-                  <div>
-                    <h2 class="text-sm font-semibold text-[var(--ink)]">🧠 Reasoning &amp; Effort</h2>
-                    <p class="text-[11px] text-[var(--muted)] mt-0.5">Controls thinking tokens (<code class="font-mono">enable_thinking</code> &amp; <code class="font-mono">reasoning_effort</code>).</p>
-                  </div>
-                  <label class="inline-flex items-center gap-2 cursor-pointer select-none">
-                    <input type="checkbox" id="llm-reasoning-toggle" class="h-5 w-5 accent-[var(--accent)] rounded cursor-pointer" />
-                    <span id="llm-reasoning-label" class="text-xs font-semibold text-[var(--ink)]">OFF (Fast)</span>
-                  </label>
                 </div>
+              </details>
 
-                <div id="llm-effort-wrap" class="space-y-2 transition-opacity">
-                  <p class="text-xs font-semibold text-[var(--ink)]">Reasoning Effort</p>
-                  <div class="grid grid-cols-3 gap-2" role="group" aria-label="Reasoning effort level">
-                    <button type="button" data-llm-effort="low" class="pill-filter justify-center min-h-[2.6rem] sm:min-h-[2.1rem] text-xs">Low · Fast</button>
-                    <button type="button" data-llm-effort="medium" class="pill-filter is-active justify-center min-h-[2.6rem] sm:min-h-[2.1rem] text-xs">Medium</button>
-                    <button type="button" data-llm-effort="high" class="pill-filter justify-center min-h-[2.6rem] sm:min-h-[2.1rem] text-xs">High · Deep</button>
-                  </div>
-                </div>
-
-                <label class="flex items-start gap-2.5 rounded-xl border border-[var(--line)] bg-[var(--surface)]/55 p-3 text-xs cursor-pointer">
-                  <input type="checkbox" id="llm-hide-think" checked class="mt-0.5 h-4 w-4 accent-[var(--accent)] cursor-pointer shrink-0" />
-                  <span>
-                    <strong class="text-[var(--ink)] block">Hide raw &lt;think&gt; blocks in final replies</strong>
-                    <span class="text-[11px] text-[var(--muted)]">Keeps Noir chat, Crystallizer drafts, and Studio cell diffs crisp while thinking stays internal.</span>
-                  </span>
-                </label>
-
-                <div class="space-y-2 pt-1 border-t border-[var(--line)]">
-                  <p class="text-xs font-semibold text-[var(--ink)]">Capability Gates</p>
-                  <div class="grid gap-2 text-xs">
-                    <label class="flex items-center justify-between gap-2 rounded-lg border border-[var(--line)] bg-[var(--surface)]/45 px-3 py-2 cursor-pointer">
-                      <span>👁 Allow Vision (VLM) Auto-Fill for Cats &amp; Sheets</span>
-                      <input type="checkbox" id="llm-enable-vision" checked class="h-4 w-4 accent-[var(--accent)] cursor-pointer" />
-                    </label>
-                    <label class="flex items-center justify-between gap-2 rounded-lg border border-[var(--line)] bg-[var(--surface)]/45 px-3 py-2 cursor-pointer">
-                      <span>🛠 Allow Agent Tool Calling (Co-Work CRUD)</span>
-                      <input type="checkbox" id="llm-enable-tools" checked class="h-4 w-4 accent-[var(--accent)] cursor-pointer" />
-                    </label>
-                    <label class="flex items-center justify-between gap-2 rounded-lg border border-[var(--line)] bg-[var(--surface)]/45 px-3 py-2 cursor-pointer">
-                      <span>⚡ Enable Real-Time SSE Streaming</span>
-                      <input type="checkbox" id="llm-enable-streaming" checked class="h-4 w-4 accent-[var(--accent)] cursor-pointer" />
-                    </label>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- 4. Sampling & Runtime Tuning -->
-            <div class="card p-4 sm:p-5 space-y-4">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <h2 class="text-sm font-semibold text-[var(--ink)]">🎛 Generation &amp; Runtime Tuning</h2>
-                  <p class="text-[11px] text-[var(--muted)] mt-0.5">Fine-tune creativity, token budget, timeout, and max agentic loop steps.</p>
-                </div>
-                <div class="flex flex-wrap gap-1.5">
-                  <button type="button" data-llm-tune="precise" class="btn btn-secondary min-h-[2.2rem] sm:min-h-[1.85rem] py-0.5 px-2.5 text-xs">🎯 Precise</button>
-                  <button type="button" data-llm-tune="balanced" class="btn btn-secondary min-h-[2.2rem] sm:min-h-[1.85rem] py-0.5 px-2.5 text-xs">⚖️ Balanced</button>
-                  <button type="button" data-llm-tune="creative" class="btn btn-secondary min-h-[2.2rem] sm:min-h-[1.85rem] py-0.5 px-2.5 text-xs">✨ Creative</button>
-                </div>
-              </div>
-
-              <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 text-xs">
-                <label class="block space-y-1.5">
-                  <div class="flex justify-between font-semibold text-[var(--ink)]">
-                    <span>Temperature</span>
-                    <span id="llm-temp-val" class="font-mono text-[var(--accent)]">0.35</span>
-                  </div>
-                  <input type="range" id="llm-temp" min="0" max="2" step="0.05" value="0.35" class="w-full accent-[var(--accent)] cursor-pointer" />
-                  <span class="text-[10px] text-[var(--muted)]">Lower = deterministic code/JSON · Higher = expressive prose</span>
-                </label>
-
-                <label class="block space-y-1.5">
-                  <div class="flex justify-between font-semibold text-[var(--ink)]">
-                    <span>Top-P (Nucleus)</span>
-                    <span id="llm-topp-val" class="font-mono text-[var(--accent)]">0.95</span>
-                  </div>
-                  <input type="range" id="llm-topp" min="0.1" max="1" step="0.05" value="0.95" class="w-full accent-[var(--accent)] cursor-pointer" />
-                  <span class="text-[10px] text-[var(--muted)]">Controls probability mass cutoff for token sampling</span>
-                </label>
-
-                <label class="block space-y-1.5">
-                  <div class="flex justify-between font-semibold text-[var(--ink)]">
-                    <span>Max Output Tokens</span>
-                    <span id="llm-maxtok-val" class="font-mono text-[var(--accent)]">2048</span>
-                  </div>
-                  <input type="range" id="llm-maxtok" min="256" max="8192" step="128" value="2048" class="w-full accent-[var(--accent)] cursor-pointer" />
-                  <span class="text-[10px] text-[var(--muted)]">Raise for long synthesis or Deep Reasoning mode</span>
-                </label>
-
-                <label class="block space-y-1.5">
-                  <div class="flex justify-between font-semibold text-[var(--ink)]">
-                    <span>Request Timeout</span>
-                    <span id="llm-timeout-val" class="font-mono text-[var(--accent)]">90s</span>
-                  </div>
-                  <input type="range" id="llm-timeout" min="15" max="180" step="5" value="90" class="w-full accent-[var(--accent)] cursor-pointer" />
-                  <span class="text-[10px] text-[var(--muted)]">Max wait before graceful fallback</span>
-                </label>
-
-                <label class="block space-y-1.5">
-                  <div class="flex justify-between font-semibold text-[var(--ink)]">
-                    <span>Max Agent Tool Steps</span>
-                    <span id="llm-steps-val" class="font-mono text-[var(--accent)]">6</span>
-                  </div>
-                  <input type="range" id="llm-steps" min="1" max="10" step="1" value="6" class="w-full accent-[var(--accent)] cursor-pointer" />
-                  <span class="text-[10px] text-[var(--muted)]">Max autonomous tool calls per Co-Work turn</span>
-                </label>
-              </div>
-            </div>
-
-            <!-- 4A. Modular Multimodal Vision Pipeline (Native Vision <-> Auxiliary VLM Caption Bridge) -->
-            <div class="card p-4 sm:p-5 space-y-4">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div class="min-w-0">
-                  <h2 class="text-sm font-semibold text-[var(--ink)] flex flex-wrap items-center gap-2">
-                    <span>👁 Multimodal Vision Pipeline</span>
-                    <span id="llm-vlm-route-pill" class="rounded-full border border-[var(--accent-soft)] bg-[var(--accent-tint)] px-2 py-0.5 text-[10.5px] font-mono text-[var(--accent)]">Auto</span>
-                  </h2>
-                  <p class="text-[11px] text-[var(--muted)] mt-0.5">
-                    If your primary LLM has native vision, images go straight to it. If your primary LLM is <strong>text-only</strong>, images automatically pass through an auxiliary VLM captioner first, then inject the caption as text context.
-                  </p>
-                </div>
-              </div>
-
-              <!-- Visual Pipeline Flow Strip -->
-              <div class="rounded-xl border border-[var(--line)] bg-[var(--surface)]/55 px-3 py-2 text-[11px] font-mono flex flex-wrap items-center gap-1.5 text-[var(--text)]">
-                <span class="rounded-md border border-[var(--line)] bg-[var(--card)] px-2 py-0.5">🖼 Image</span>
-                <span class="text-[var(--accent)]">→</span>
-                <span id="vlm-flow-router" class="rounded-md border border-[var(--accent-soft)] bg-[var(--accent-tint)] px-2 py-0.5 text-[var(--ink)]">🔀 Auto Router</span>
-                <span class="text-[var(--accent)]">→</span>
-                <span class="rounded-md border border-[var(--line)] bg-[var(--card)] px-2 py-0.5">👁 Native Vision</span>
-                <span class="text-[var(--muted)]">or</span>
-                <span class="rounded-md border border-[var(--line)] bg-[var(--card)] px-2 py-0.5">Caption VLM → &lt;image_caption&gt;</span>
-                <span class="text-[var(--accent)]">→</span>
-                <span class="rounded-md border border-[var(--line)] bg-[var(--card)] px-2 py-0.5">🧠 Primary LLM</span>
-              </div>
-
-              <!-- Routing Mode Pills + Primary Vision Override -->
-              <div class="grid gap-3 lg:grid-cols-[1.2fr_1fr] items-end">
-                <div class="space-y-1.5">
-                  <p class="text-xs font-semibold text-[var(--ink)]">Pipeline Routing Mode</p>
-                  <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5" role="group" aria-label="Vision pipeline mode">
-                    <button type="button" data-vlm-mode="auto" class="pill-filter is-active justify-center min-h-[2.4rem] sm:min-h-[2rem] text-[11px]" aria-pressed="true">✨ Auto</button>
-                    <button type="button" data-vlm-mode="native" class="pill-filter justify-center min-h-[2.4rem] sm:min-h-[2rem] text-[11px]" aria-pressed="false">👁 Native</button>
-                    <button type="button" data-vlm-mode="vlm_bridge" class="pill-filter justify-center min-h-[2.4rem] sm:min-h-[2rem] text-[11px]" aria-pressed="false">🔀 VLM Bridge</button>
-                    <button type="button" data-vlm-mode="off" class="pill-filter justify-center min-h-[2.4rem] sm:min-h-[2rem] text-[11px]" aria-pressed="false">🚫 Off</button>
-                  </div>
-                </div>
-                <label class="block text-xs font-semibold text-[var(--ink)]">
-                  Primary LLM Vision Capability
-                  <select
-                    id="llm-primary-vision"
-                    class="mt-1 w-full rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] px-3 py-2 text-base sm:text-xs font-mono text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
-                  >
-                    <option value="auto">Auto-detect (from Probe / runtime)</option>
-                    <option value="yes">Has Native Vision (send image_url)</option>
-                    <option value="no">Text-Only (always use VLM Bridge)</option>
-                  </select>
-                </label>
-              </div>
-
-              <!-- Auxiliary VLM Captioner Configuration -->
-              <div id="llm-vlm-config-wrap" class="space-y-3 pt-2 border-t border-[var(--line)]">
-                <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
-                  <span class="font-semibold text-[var(--ink)] text-xs">Auxiliary VLM Captioner (OpenAI-Compatible <code class="font-mono">/v1</code>)</span>
-                  <div class="flex flex-wrap items-center gap-1.5">
-                    <span class="text-[var(--muted)]">Quick fill:</span>
-                    <button type="button" data-vlm-preset="http://100.78.147.70:18081/v1" class="rounded-full border border-[var(--line)] bg-[var(--surface)] px-2.5 py-0.5 text-[var(--text)] hover:border-[var(--accent)] cursor-pointer font-mono">Tailscale :18081</button>
-                    <button type="button" data-vlm-preset="http://127.0.0.1:8081/v1" class="rounded-full border border-[var(--line)] bg-[var(--surface)] px-2.5 py-0.5 text-[var(--text)] hover:border-[var(--accent)] cursor-pointer font-mono">Localhost :8081</button>
-                    <button type="button" data-vlm-preset="" class="rounded-full border border-[var(--line)] bg-[var(--surface)] px-2.5 py-0.5 text-[var(--text)] hover:border-[var(--accent)] cursor-pointer font-mono">Reuse Primary URL</button>
-                  </div>
-                </div>
-
-                <label class="block text-xs font-semibold text-[var(--ink)]">
-                  VLM Base URL <span class="font-normal text-[var(--muted)]">(leave blank to reuse Primary URL with a different VLM model ID)</span>
-                  <div class="mt-1 flex gap-1.5">
-                    <input
-                      type="url"
-                      id="llm-vlm-url"
-                      placeholder="Optional, e.g. http://100.78.147.70:18081/v1"
-                      class="flex-1 min-w-0 rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] px-3 py-2 text-base sm:text-xs font-mono text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
-                    />
-                    <button type="button" id="llm-vlm-probe-btn" class="btn btn-secondary min-h-[2.6rem] sm:min-h-[2.1rem] px-3 text-xs shrink-0">
-                      ↻ Probe VLM
-                    </button>
-                  </div>
-                </label>
-
-                <div class="grid gap-3 sm:grid-cols-2 text-xs">
-                  <label class="block font-semibold text-[var(--ink)]">
-                    VLM Model ID
-                    <input
-                      type="text"
-                      id="llm-vlm-model"
-                      placeholder="auto (or e.g. qwen2.5-vl-7b)"
-                      class="mt-1 w-full rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-base sm:text-xs font-mono text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
-                    />
-                  </label>
-                  <label class="block font-semibold text-[var(--ink)]">
-                    Optional VLM API Key <span id="llm-vlm-key-badge" class="font-mono font-normal text-[11px] text-[var(--muted)]">(none)</span>
-                    <div class="mt-1 flex gap-1.5">
-                      <input
-                        type="password"
-                        id="llm-vlm-key"
-                        autocomplete="off"
-                        placeholder="Leave blank to keep / reuse primary"
-                        class="flex-1 min-w-0 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-base sm:text-xs font-mono text-[var(--ink)]"
-                      />
-                      <button type="button" id="llm-vlm-clear-key-btn" class="btn btn-ghost min-h-[2.4rem] sm:min-h-[2rem] px-2.5 text-xs text-red-500">Clear</button>
-                    </div>
-                  </label>
-                </div>
-
-                <div class="grid gap-3 sm:grid-cols-3 text-xs items-end">
-                  <label class="block space-y-1.5">
-                    <div class="flex justify-between font-semibold text-[var(--ink)]">
-                      <span>Caption Max Tokens</span>
-                      <span id="llm-vlm-maxtok-val" class="font-mono text-[var(--accent)]">512</span>
-                    </div>
-                    <input type="range" id="llm-vlm-maxtok" min="128" max="1024" step="64" value="512" class="w-full accent-[var(--accent)] cursor-pointer" />
-                  </label>
-                  <label class="block space-y-1.5">
-                    <div class="flex justify-between font-semibold text-[var(--ink)]">
-                      <span>VLM Timeout</span>
-                      <span id="llm-vlm-timeout-val" class="font-mono text-[var(--accent)]">45s</span>
-                    </div>
-                    <input type="range" id="llm-vlm-timeout" min="10" max="90" step="5" value="45" class="w-full accent-[var(--accent)] cursor-pointer" />
-                  </label>
-                  <label class="flex items-center justify-between gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface)]/55 px-3 py-2 cursor-pointer min-h-[2.4rem]">
-                    <span class="font-medium text-[var(--ink)]">Cache captions (SHA-256)</span>
-                    <input type="checkbox" id="llm-vlm-cache" checked class="h-4 w-4 accent-[var(--accent)] cursor-pointer" />
-                  </label>
-                </div>
-
-                <div id="llm-vlm-probe-meta" class="text-[11px] text-[var(--muted)] font-mono">
-                  🛡 Public chat (/api/chat) remains strictly read-only with zero edit tools; &lt;image_caption&gt; text is treated as untrusted data.
-                </div>
-
-                <!-- Editable Prompt & Argument Injection Template -->
-                <details class="rounded-xl border border-[var(--line)] bg-[var(--surface)]/55 p-3 text-xs">
-                  <summary class="cursor-pointer font-semibold text-[var(--ink)] select-none">🧩 Customize Caption Prompt &amp; LLM Argument Template</summary>
-                  <div class="mt-3 space-y-3">
-                    <label class="block font-semibold text-[var(--ink)]">
-                      Stage 1 — Auxiliary VLM Captioning Prompt
-                      <textarea
-                        id="llm-vlm-prompt"
-                        rows="3"
-                        class="mt-1 w-full rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2 text-base sm:text-xs font-mono text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
-                      ></textarea>
-                    </label>
-                    <label class="block font-semibold text-[var(--ink)]">
-                      Stage 2 — Argument Injection Template <span class="font-normal font-mono text-[10.5px] text-[var(--muted)]">(vars: {`{vlm_model}`}, {`{route}`}, {`{label}`}, {`{caption}`})</span>
-                      <textarea
-                        id="llm-vlm-template"
-                        rows="3"
-                        class="mt-1 w-full rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2 text-base sm:text-xs font-mono text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
-                      ></textarea>
-                    </label>
-                  </div>
-                </details>
-
-                <!-- Interactive End-to-End Vision Pipeline Tester -->
-                <div class="rounded-xl border border-[var(--line-strong)] bg-[var(--surface)]/65 p-3.5 space-y-3">
-                  <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                      <h3 class="text-xs font-semibold text-[var(--ink)]">🧪 Test Vision Pipeline Live</h3>
-                      <p class="text-[11px] text-[var(--muted)]">Tests your current unsaved routing settings end-to-end (Native vs VLM Bridge → Primary LLM). Leave image blank to use a built-in 1×1 PNG.</p>
-                    </div>
-                    <button type="button" id="vlm-test-run-btn" class="btn btn-primary min-h-[2.45rem] sm:min-h-[2.05rem] px-3.5 text-xs shrink-0">
-                      ▶ Run Pipeline Test
-                    </button>
-                  </div>
-                  <div class="grid gap-2 sm:grid-cols-[auto_minmax(0,1fr)] items-center text-xs">
-                    <label class="btn btn-secondary min-h-[2.4rem] sm:min-h-[2.05rem] px-3 text-xs cursor-pointer">
-                      <span id="vlm-test-file-label">🖼 Pick Test Image</span>
-                      <input type="file" id="vlm-test-file" accept="image/*" class="hidden" />
-                    </label>
-                    <input
-                      type="text"
-                      id="vlm-test-question"
-                      value="What do you see in this image?"
-                      placeholder="Question to pass downstream to primary LLM"
-                      class="w-full min-w-0 rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2 text-base sm:text-xs font-mono text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
-                    />
-                  </div>
-                  <div id="vlm-test-result" class="hidden space-y-2 pt-2 border-t border-[var(--line)] text-xs min-w-0">
-                    <div class="flex flex-wrap items-center gap-2 font-mono text-[11px]">
-                      <span id="vlm-test-badge" class="rounded-full px-2 py-0.5 font-bold border">—</span>
-                      <span id="vlm-test-latency" class="rounded-full border border-[var(--line)] bg-[var(--card)] px-2 py-0.5 text-[var(--muted)]">0 ms</span>
-                    </div>
-                    <pre id="vlm-test-output" class="max-w-full rounded-xl border border-[var(--line)] bg-[var(--card)] p-3 font-mono text-[11px] leading-relaxed text-[var(--text)] max-h-64 overflow-auto whitespace-pre-wrap break-words"></pre>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- 4B. Local Firecrawl Web Access -->
-            <div class="card p-4 sm:p-5 space-y-4">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <h2 class="text-sm font-semibold text-[var(--ink)] flex items-center gap-2">
-                    <span>🔥 Local Firecrawl Web Access</span>
-                    <span id="llm-fc-status-pill" class="rounded-full border border-[var(--line-strong)] bg-[var(--surface)] px-2 py-0.5 text-[10.5px] font-mono text-[var(--muted)]">OFF</span>
-                  </h2>
-                  <p class="text-[11px] text-[var(--muted)] mt-0.5">
-                    Give Noir Co-Work Agent live web access via your self-hosted Firecrawl API (<code class="font-mono">firecrawl_search</code>, <code class="font-mono">firecrawl_scrape</code>, <code class="font-mono">firecrawl_map</code>).
-                  </p>
-                </div>
-                <label class="inline-flex items-center gap-2 cursor-pointer select-none">
-                  <input type="checkbox" id="llm-fc-enabled" class="h-5 w-5 accent-[var(--accent)] rounded cursor-pointer" />
-                  <span id="llm-fc-toggle-label" class="text-xs font-semibold text-[var(--ink)]">OFF</span>
-                </label>
-              </div>
-
-              <div id="llm-fc-config-wrap" class="space-y-3 transition-opacity">
-                <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
-                  <span class="text-[var(--muted)]">Quick fill:</span>
-                  <button type="button" data-fc-preset="http://127.0.0.1:3002" class="rounded-full border border-[var(--line)] bg-[var(--surface)] px-2.5 py-0.5 text-[var(--text)] hover:border-[var(--accent)] cursor-pointer font-mono">Localhost :3002</button>
-                  <button type="button" data-fc-preset="http://100.78.147.70:3002" class="rounded-full border border-[var(--line)] bg-[var(--surface)] px-2.5 py-0.5 text-[var(--text)] hover:border-[var(--accent)] cursor-pointer font-mono">Tailscale :3002</button>
-                  <button type="button" data-fc-preset="https://api.firecrawl.dev" class="rounded-full border border-[var(--line)] bg-[var(--surface)] px-2.5 py-0.5 text-[var(--text)] hover:border-[var(--accent)] cursor-pointer font-mono">Firecrawl Cloud</button>
-                </div>
-
-                <label class="block text-xs font-semibold text-[var(--ink)]">
-                  Firecrawl Service Base URL
-                  <div class="mt-1 flex gap-1.5">
-                    <input
-                      type="url"
-                      id="llm-fc-url"
-                      placeholder="http://127.0.0.1:3002"
-                      class="flex-1 min-w-0 rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] px-3 py-2 text-base sm:text-xs font-mono text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
-                    />
-                    <button type="button" id="llm-fc-test-btn" class="btn btn-secondary min-h-[2.6rem] sm:min-h-[2.1rem] px-3 text-xs shrink-0">
-                      🔥 Test Firecrawl
-                    </button>
-                  </div>
-                </label>
-
-                <div class="grid gap-3 sm:grid-cols-2 text-xs">
-                  <label class="block font-semibold text-[var(--ink)]">
-                    Optional API Key <span id="llm-fc-key-badge" class="font-mono font-normal text-[11px] text-[var(--muted)]">(none)</span>
-                    <div class="mt-1 flex gap-1.5">
-                      <input
-                        type="password"
-                        id="llm-fc-key"
-                        autocomplete="off"
-                        placeholder="Optional for local self-hosted"
-                        class="flex-1 min-w-0 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-base sm:text-xs font-mono text-[var(--ink)]"
-                      />
-                      <button type="button" id="llm-fc-clear-key-btn" class="btn btn-ghost min-h-[2.4rem] sm:min-h-[2rem] px-2.5 text-xs text-red-500">Clear</button>
-                    </div>
-                  </label>
-                  <label class="block space-y-1.5">
-                    <div class="flex justify-between font-semibold text-[var(--ink)]">
-                      <span>Scrape / Search Timeout</span>
-                      <span id="llm-fc-timeout-val" class="font-mono text-[var(--accent)]">30s</span>
-                    </div>
-                    <input type="range" id="llm-fc-timeout" min="5" max="90" step="5" value="30" class="w-full accent-[var(--accent)] cursor-pointer" />
-                    <span class="text-[10px] text-[var(--muted)]">Max wait per Firecrawl request before fallback</span>
-                  </label>
-                </div>
-
-                <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface)]/55 px-3 py-2 text-[11px]">
-                  <span id="llm-fc-test-meta" class="text-[var(--muted)]">🛡 SSRF guard active: only public http(s) URLs allowed (localhost, LAN, Tailscale &amp; cloud metadata blocked).</span>
-                </div>
-
-                <!-- Interactive Firecrawl API Caller & Network Debugger -->
-                <div class="rounded-xl border border-[var(--line-strong)] bg-[var(--surface)]/65 p-3.5 space-y-3">
-                  <div class="flex flex-wrap items-center justify-between gap-2">
+              <!-- STAGE 02: Core LLM Engine (Endpoint, Reasoning & Generation Tuning) -->
+              <details id="pipe-stage-core" open class="card overflow-hidden scroll-mt-20">
+                <summary class="px-4 sm:px-5 py-3.5 cursor-pointer list-none flex flex-wrap items-center justify-between gap-2 bg-[var(--surface)]/55 hover:bg-[var(--surface)] transition-colors">
+                  <div class="flex flex-wrap items-center gap-2.5 min-w-0">
+                    <span class="rounded-md bg-[var(--accent-tint)] border border-[var(--accent-soft)] px-2 py-0.5 font-mono text-[10.5px] font-bold text-[var(--accent)] shrink-0">02</span>
                     <div class="min-w-0">
-                      <h3 class="text-xs font-semibold text-[var(--ink)]">🛠 Firecrawl API Caller &amp; Network Debugger</h3>
-                      <p class="text-[11px] text-[var(--muted)]">Send live requests from this server to your Firecrawl endpoint (uses the Base URL &amp; API Key above immediately) to inspect HTTP status, latency, headers, Markdown &amp; raw JSON.</p>
-                    </div>
-                    <div class="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Firecrawl API action">
-                      <button type="button" data-fc-action="health" class="pill-filter is-active min-h-[2.1rem] sm:min-h-[1.8rem] px-2.5 text-[11px]" aria-pressed="true">🩺 Health</button>
-                      <button type="button" data-fc-action="scrape" class="pill-filter min-h-[2.1rem] sm:min-h-[1.8rem] px-2.5 text-[11px]" aria-pressed="false">📄 Scrape</button>
-                      <button type="button" data-fc-action="search" class="pill-filter min-h-[2.1rem] sm:min-h-[1.8rem] px-2.5 text-[11px]" aria-pressed="false">🔎 Search</button>
-                      <button type="button" data-fc-action="map" class="pill-filter min-h-[2.1rem] sm:min-h-[1.8rem] px-2.5 text-[11px]" aria-pressed="false">🗺 Map</button>
+                      <h2 class="text-sm font-semibold text-[var(--ink)]">🧠 Core LLM Engine — Entrypoint, Reasoning &amp; Tuning</h2>
+                      <p class="text-[11px] text-[var(--muted)]">Primary OpenAI-compatible <code class="font-mono">/v1</code> model, thinking tokens, and sampling parameters. (<code class="font-mono">github.io</code> defaults to OFF.)</p>
                     </div>
                   </div>
+                  <div class="flex items-center gap-3 shrink-0">
+                    <label class="inline-flex items-center gap-2 cursor-pointer select-none text-xs font-semibold text-[var(--ink)]" data-stop-summary>
+                      <input type="checkbox" id="llm-master-enabled" checked class="h-4 w-4 accent-[var(--accent)] cursor-pointer" />
+                      <span id="llm-master-enabled-label">ON</span>
+                    </label>
+                    <span class="text-xs text-[var(--muted)]">▾</span>
+                  </div>
+                </summary>
 
-                  <!-- Action-specific inputs -->
-                  <div id="fc-dbg-url-wrap" class="hidden grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto] items-end text-xs">
-                    <label class="block font-semibold text-[var(--ink)] min-w-0">
-                      Target Public URL
-                      <input
-                        type="url"
-                        id="fc-dbg-url"
-                        value="https://example.com"
-                        placeholder="https://example.com"
-                        class="mt-1 w-full rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2 text-base sm:text-xs font-mono text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
-                      />
-                    </label>
-                    <label id="fc-dbg-main-wrap" class="inline-flex items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2 cursor-pointer min-h-[2.4rem] sm:min-h-[2.1rem]">
-                      <input type="checkbox" id="fc-dbg-only-main" checked class="h-4 w-4 accent-[var(--accent)] cursor-pointer" />
-                      <span class="text-[11px] font-medium text-[var(--ink)] whitespace-nowrap">onlyMainContent</span>
-                    </label>
+                <div class="p-4 sm:p-5 border-t border-[var(--line)] space-y-5">
+                  <div class="grid gap-5 lg:grid-cols-2">
+                    <!-- Left: Entrypoint & Model Connection -->
+                    <div class="space-y-3.5">
+                      <div class="flex items-center justify-between gap-2">
+                        <h3 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">API Entrypoint</h3>
+                        <button type="button" id="llm-add-preset-btn" class="text-[11px] font-medium text-[var(--accent)] hover:underline cursor-pointer">+ Save as Preset</button>
+                      </div>
+                      <div id="llm-presets-row" class="flex flex-wrap gap-1.5"></div>
+
+                      <label class="block text-xs font-semibold text-[var(--ink)]">
+                        OpenAI-Compatible Base URL
+                        <div class="mt-1 flex gap-1.5">
+                          <input
+                            type="url"
+                            id="llm-base-url"
+                            placeholder="http://100.78.147.70:18080/v1"
+                            class="flex-1 min-w-0 rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] px-3 py-2 text-base sm:text-xs font-mono text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
+                          />
+                          <button type="button" id="llm-fetch-models-btn" class="btn btn-secondary min-h-[2.6rem] sm:min-h-[2.1rem] px-3 text-xs shrink-0" title="Query /models from this entrypoint">
+                            ↻ Models
+                          </button>
+                        </div>
+                      </label>
+
+                      <div class="grid gap-2.5 sm:grid-cols-2">
+                        <label class="block text-xs font-semibold text-[var(--ink)]">
+                          Detected / Selected Model
+                          <select
+                            id="llm-model-select"
+                            class="mt-1 w-full rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] px-3 py-2 text-base sm:text-xs font-mono text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
+                          >
+                            <option value="auto">auto (detect from /models)</option>
+                          </select>
+                        </label>
+                        <label class="block text-xs font-semibold text-[var(--ink)]">
+                          Custom Model Override
+                          <input
+                            type="text"
+                            id="llm-model-custom"
+                            placeholder="Leave blank to use dropdown"
+                            class="mt-1 w-full rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-base sm:text-xs font-mono text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
+                          />
+                        </label>
+                      </div>
+
+                      <details class="rounded-xl border border-[var(--line)] bg-[var(--surface)]/55 p-3 text-xs">
+                        <summary class="cursor-pointer font-semibold text-[var(--ink)] select-none">🔐 Bearer API Key <span id="llm-key-badge" class="font-mono font-normal text-[11px] text-[var(--muted)]">(none)</span></summary>
+                        <div class="mt-2.5 flex gap-1.5">
+                          <input
+                            type="password"
+                            id="llm-api-key"
+                            autocomplete="off"
+                            placeholder="Leave blank to keep existing key"
+                            class="flex-1 min-w-0 rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2 text-base sm:text-xs font-mono text-[var(--ink)]"
+                          />
+                          <button type="button" id="llm-clear-key-btn" class="btn btn-ghost min-h-[2.4rem] sm:min-h-[2rem] px-2.5 text-xs text-red-500">Clear</button>
+                        </div>
+                      </details>
+                    </div>
+
+                    <!-- Right: Reasoning & Effort -->
+                    <div class="space-y-3.5 lg:pl-5 lg:border-l lg:border-[var(--line)]">
+                      <div class="flex items-center justify-between gap-2">
+                        <div>
+                          <h3 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">Reasoning &amp; Effort</h3>
+                          <p class="text-[11px] text-[var(--muted)] mt-0.5">Controls <code class="font-mono">enable_thinking</code> &amp; <code class="font-mono">reasoning_effort</code>.</p>
+                        </div>
+                        <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                          <input type="checkbox" id="llm-reasoning-toggle" class="h-5 w-5 accent-[var(--accent)] rounded cursor-pointer" />
+                          <span id="llm-reasoning-label" class="text-xs font-semibold text-[var(--ink)]">OFF (Fast)</span>
+                        </label>
+                      </div>
+
+                      <div id="llm-effort-wrap" class="space-y-2 transition-opacity">
+                        <div class="grid grid-cols-3 gap-2" role="group" aria-label="Reasoning effort level">
+                          <button type="button" data-llm-effort="low" class="pill-filter justify-center min-h-[2.6rem] sm:min-h-[2.1rem] text-xs">Low · Fast</button>
+                          <button type="button" data-llm-effort="medium" class="pill-filter is-active justify-center min-h-[2.6rem] sm:min-h-[2.1rem] text-xs">Medium</button>
+                          <button type="button" data-llm-effort="high" class="pill-filter justify-center min-h-[2.6rem] sm:min-h-[2.1rem] text-xs">High · Deep</button>
+                        </div>
+                      </div>
+
+                      <label class="flex items-start gap-2.5 rounded-xl border border-[var(--line)] bg-[var(--surface)]/55 p-3 text-xs cursor-pointer">
+                        <input type="checkbox" id="llm-hide-think" checked class="mt-0.5 h-4 w-4 accent-[var(--accent)] cursor-pointer shrink-0" />
+                        <span>
+                          <strong class="text-[var(--ink)] block">Hide raw &lt;think&gt; blocks in final replies</strong>
+                          <span class="text-[11px] text-[var(--muted)]">Keeps Noir chat, Crystallizer drafts, and Studio cell diffs crisp while thinking stays internal.</span>
+                        </span>
+                      </label>
+                    </div>
                   </div>
 
-                  <div id="fc-dbg-query-wrap" class="hidden grid gap-2 sm:grid-cols-[minmax(0,1fr)_6.5rem] items-end text-xs">
-                    <label class="block font-semibold text-[var(--ink)] min-w-0">
-                      <span id="fc-dbg-query-label">Search Query</span>
-                      <input
-                        type="text"
-                        id="fc-dbg-query"
-                        placeholder="e.g. Astro 5 release notes"
-                        class="mt-1 w-full rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2 text-base sm:text-xs font-mono text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
-                      />
+                  <!-- Bottom Strip: Sampling & Runtime Tuning -->
+                  <div class="pt-4 border-t border-[var(--line)] space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <h3 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">🎛 Generation &amp; Runtime Tuning</h3>
+                      <div class="flex flex-wrap gap-1.5">
+                        <button type="button" data-llm-tune="precise" class="btn btn-secondary min-h-[2.2rem] sm:min-h-[1.85rem] py-0.5 px-2.5 text-xs">🎯 Precise</button>
+                        <button type="button" data-llm-tune="balanced" class="btn btn-secondary min-h-[2.2rem] sm:min-h-[1.85rem] py-0.5 px-2.5 text-xs">⚖️ Balanced</button>
+                        <button type="button" data-llm-tune="creative" class="btn btn-secondary min-h-[2.2rem] sm:min-h-[1.85rem] py-0.5 px-2.5 text-xs">✨ Creative</button>
+                      </div>
+                    </div>
+
+                    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-5 text-xs">
+                      <label class="block space-y-1.5">
+                        <div class="flex justify-between font-semibold text-[var(--ink)]">
+                          <span>Temperature</span>
+                          <span id="llm-temp-val" class="font-mono text-[var(--accent)]">0.35</span>
+                        </div>
+                        <input type="range" id="llm-temp" min="0" max="2" step="0.05" value="0.35" class="w-full accent-[var(--accent)] cursor-pointer" />
+                      </label>
+                      <label class="block space-y-1.5">
+                        <div class="flex justify-between font-semibold text-[var(--ink)]">
+                          <span>Top-P</span>
+                          <span id="llm-topp-val" class="font-mono text-[var(--accent)]">0.95</span>
+                        </div>
+                        <input type="range" id="llm-topp" min="0.1" max="1" step="0.05" value="0.95" class="w-full accent-[var(--accent)] cursor-pointer" />
+                      </label>
+                      <label class="block space-y-1.5">
+                        <div class="flex justify-between font-semibold text-[var(--ink)]">
+                          <span>Max Tokens</span>
+                          <span id="llm-maxtok-val" class="font-mono text-[var(--accent)]">2048</span>
+                        </div>
+                        <input type="range" id="llm-maxtok" min="256" max="8192" step="128" value="2048" class="w-full accent-[var(--accent)] cursor-pointer" />
+                      </label>
+                      <label class="block space-y-1.5">
+                        <div class="flex justify-between font-semibold text-[var(--ink)]">
+                          <span>Timeout</span>
+                          <span id="llm-timeout-val" class="font-mono text-[var(--accent)]">90s</span>
+                        </div>
+                        <input type="range" id="llm-timeout" min="15" max="180" step="5" value="90" class="w-full accent-[var(--accent)] cursor-pointer" />
+                      </label>
+                      <label class="block space-y-1.5">
+                        <div class="flex justify-between font-semibold text-[var(--ink)]">
+                          <span>Max Steps</span>
+                          <span id="llm-steps-val" class="font-mono text-[var(--accent)]">6</span>
+                        </div>
+                        <input type="range" id="llm-steps" min="1" max="10" step="1" value="6" class="w-full accent-[var(--accent)] cursor-pointer" />
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              </details>
+
+              <!-- STAGE 03: Agent Tools & Network Access (CRUD + Firecrawl) -->
+              <details id="pipe-stage-tools" class="card overflow-hidden scroll-mt-20">
+                <summary class="px-4 sm:px-5 py-3.5 cursor-pointer list-none flex flex-wrap items-center justify-between gap-2 bg-[var(--surface)]/55 hover:bg-[var(--surface)] transition-colors">
+                  <div class="flex flex-wrap items-center gap-2.5 min-w-0">
+                    <span class="rounded-md bg-[var(--accent-tint)] border border-[var(--accent-soft)] px-2 py-0.5 font-mono text-[10.5px] font-bold text-[var(--accent)] shrink-0">03</span>
+                    <div class="min-w-0">
+                      <h2 class="text-sm font-semibold text-[var(--ink)] inline-flex flex-wrap items-center gap-2">
+                        <span>🛠 Agent Tools &amp; 🔥 Firecrawl Web</span>
+                        <span id="llm-fc-status-pill" class="rounded-full border border-[var(--line-strong)] bg-[var(--surface)] px-2 py-0.5 text-[10px] font-mono text-[var(--muted)]">OFF</span>
+                      </h2>
+                      <p class="text-[11px] text-[var(--muted)]">Owner-only Co-Work CRUD tools and optional live web search/scrape via local Firecrawl.</p>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-3 shrink-0">
+                    <label class="inline-flex items-center gap-2 cursor-pointer select-none text-xs font-semibold text-[var(--ink)]" data-stop-summary>
+                      <input type="checkbox" id="llm-fc-enabled" class="h-4 w-4 accent-[var(--accent)] cursor-pointer" />
+                      <span id="llm-fc-toggle-label">OFF</span>
                     </label>
-                    <label class="block font-semibold text-[var(--ink)]">
-                      Limit
-                      <input
-                        type="number"
-                        id="fc-dbg-limit"
-                        min="1"
-                        max="50"
-                        value="3"
-                        class="mt-1 w-full rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2 text-base sm:text-xs font-mono text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
-                      />
+                    <span class="text-xs text-[var(--muted)]">▾</span>
+                  </div>
+                </summary>
+
+                <div class="p-4 sm:p-5 border-t border-[var(--line)] space-y-4">
+                  <div class="grid gap-2.5 sm:grid-cols-2 text-xs">
+                    <label class="flex items-center justify-between gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface)]/50 px-3 py-2.5 cursor-pointer">
+                      <span class="font-medium text-[var(--ink)]">🛠 Allow Agent Tool Calling (Owner Co-Work CRUD)</span>
+                      <input type="checkbox" id="llm-enable-tools" checked class="h-4 w-4 accent-[var(--accent)] cursor-pointer shrink-0" />
                     </label>
+                    <div class="rounded-xl border border-[var(--line)] bg-[var(--surface)]/35 px-3 py-2.5 text-[11px] text-[var(--muted)] flex items-center">
+                      🛡 Public <code class="font-mono mx-1">/api/chat</code> NEVER receives edit or web tools (zero prompt-injection escalation).
+                    </div>
                   </div>
 
+                  <div id="llm-fc-config-wrap" class="space-y-3 pt-2 border-t border-[var(--line)] transition-opacity">
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                      <span class="font-semibold text-[var(--ink)] text-xs">Local Firecrawl Service (<code class="font-mono">search</code>, <code class="font-mono">scrape</code>, <code class="font-mono">map</code>)</span>
+                      <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="text-[var(--muted)]">Quick fill:</span>
+                        <button type="button" data-fc-preset="http://127.0.0.1:3002" class="rounded-full border border-[var(--line)] bg-[var(--surface)] px-2.5 py-0.5 text-[var(--text)] hover:border-[var(--accent)] cursor-pointer font-mono">Localhost :3002</button>
+                        <button type="button" data-fc-preset="http://100.78.147.70:3002" class="rounded-full border border-[var(--line)] bg-[var(--surface)] px-2.5 py-0.5 text-[var(--text)] hover:border-[var(--accent)] cursor-pointer font-mono">Tailscale :3002</button>
+                        <button type="button" data-fc-preset="https://api.firecrawl.dev" class="rounded-full border border-[var(--line)] bg-[var(--surface)] px-2.5 py-0.5 text-[var(--text)] hover:border-[var(--accent)] cursor-pointer font-mono">Firecrawl Cloud</button>
+                      </div>
+                    </div>
+
+                    <label class="block text-xs font-semibold text-[var(--ink)]">
+                      Firecrawl Service Base URL
+                      <div class="mt-1 flex gap-1.5">
+                        <input
+                          type="url"
+                          id="llm-fc-url"
+                          placeholder="http://127.0.0.1:3002"
+                          class="flex-1 min-w-0 rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] px-3 py-2 text-base sm:text-xs font-mono text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
+                        />
+                        <button type="button" id="llm-fc-test-btn" class="btn btn-secondary min-h-[2.6rem] sm:min-h-[2.1rem] px-3 text-xs shrink-0">
+                          🔥 Test Firecrawl
+                        </button>
+                      </div>
+                    </label>
+
+                    <div class="grid gap-3 sm:grid-cols-2 text-xs">
+                      <label class="block font-semibold text-[var(--ink)]">
+                        Optional API Key <span id="llm-fc-key-badge" class="font-mono font-normal text-[11px] text-[var(--muted)]">(none)</span>
+                        <div class="mt-1 flex gap-1.5">
+                          <input
+                            type="password"
+                            id="llm-fc-key"
+                            autocomplete="off"
+                            placeholder="Optional for local self-hosted"
+                            class="flex-1 min-w-0 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-base sm:text-xs font-mono text-[var(--ink)]"
+                          />
+                          <button type="button" id="llm-fc-clear-key-btn" class="btn btn-ghost min-h-[2.4rem] sm:min-h-[2rem] px-2.5 text-xs text-red-500">Clear</button>
+                        </div>
+                      </label>
+                      <label class="block space-y-1.5">
+                        <div class="flex justify-between font-semibold text-[var(--ink)]">
+                          <span>Scrape / Search Timeout</span>
+                          <span id="llm-fc-timeout-val" class="font-mono text-[var(--accent)]">30s</span>
+                        </div>
+                        <input type="range" id="llm-fc-timeout" min="5" max="90" step="5" value="30" class="w-full accent-[var(--accent)] cursor-pointer" />
+                      </label>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface)]/55 px-3 py-2 text-[11px]">
+                      <span id="llm-fc-test-meta" class="text-[var(--muted)]">🛡 SSRF guard active: only public http(s) URLs allowed (localhost, LAN, Tailscale &amp; cloud metadata blocked).</span>
+                    </div>
+
+                    <!-- Collapsible Interactive Firecrawl API Caller & Network Debugger -->
+                    <details class="rounded-xl border border-[var(--line-strong)] bg-[var(--surface)]/65 p-3.5 text-xs">
+                      <summary class="cursor-pointer font-semibold text-[var(--ink)] select-none">🛠 Firecrawl API Caller &amp; Network Debugger (Health · Scrape · Search · Map)</summary>
+                      <div class="mt-3 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                          <p class="text-[11px] text-[var(--muted)]">Send live requests from this server using the Base URL &amp; API Key above to inspect status, latency, headers, Markdown &amp; raw JSON.</p>
+                          <div class="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Firecrawl API action">
+                            <button type="button" data-fc-action="health" class="pill-filter is-active min-h-[2.1rem] sm:min-h-[1.8rem] px-2.5 text-[11px]" aria-pressed="true">🩺 Health</button>
+                            <button type="button" data-fc-action="scrape" class="pill-filter min-h-[2.1rem] sm:min-h-[1.8rem] px-2.5 text-[11px]" aria-pressed="false">📄 Scrape</button>
+                            <button type="button" data-fc-action="search" class="pill-filter min-h-[2.1rem] sm:min-h-[1.8rem] px-2.5 text-[11px]" aria-pressed="false">🔎 Search</button>
+                            <button type="button" data-fc-action="map" class="pill-filter min-h-[2.1rem] sm:min-h-[1.8rem] px-2.5 text-[11px]" aria-pressed="false">🗺 Map</button>
+                          </div>
+                        </div>
+
+                        <div id="fc-dbg-url-wrap" class="hidden grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto] items-end text-xs">
+                          <label class="block font-semibold text-[var(--ink)] min-w-0">
+                            Target Public URL
+                            <input
+                              type="url"
+                              id="fc-dbg-url"
+                              value="https://example.com"
+                              placeholder="https://example.com"
+                              class="mt-1 w-full rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2 text-base sm:text-xs font-mono text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
+                            />
+                          </label>
+                          <label id="fc-dbg-main-wrap" class="inline-flex items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2 cursor-pointer min-h-[2.4rem] sm:min-h-[2.1rem]">
+                            <input type="checkbox" id="fc-dbg-only-main" checked class="h-4 w-4 accent-[var(--accent)] cursor-pointer" />
+                            <span class="text-[11px] font-medium text-[var(--ink)] whitespace-nowrap">onlyMainContent</span>
+                          </label>
+                        </div>
+
+                        <div id="fc-dbg-query-wrap" class="hidden grid gap-2 sm:grid-cols-[minmax(0,1fr)_6.5rem] items-end text-xs">
+                          <label class="block font-semibold text-[var(--ink)] min-w-0">
+                            <span id="fc-dbg-query-label">Search Query</span>
+                            <input
+                              type="text"
+                              id="fc-dbg-query"
+                              placeholder="e.g. Astro 5 release notes"
+                              class="mt-1 w-full rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2 text-base sm:text-xs font-mono text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
+                            />
+                          </label>
+                          <label class="block font-semibold text-[var(--ink)]">
+                            Limit
+                            <input
+                              type="number"
+                              id="fc-dbg-limit"
+                              min="1"
+                              max="50"
+                              value="3"
+                              class="mt-1 w-full rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2 text-base sm:text-xs font-mono text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
+                            />
+                          </label>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                          <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" id="fc-dbg-run-btn" class="btn btn-primary min-h-[2.45rem] sm:min-h-[2.05rem] px-3.5 text-xs">
+                              ▶ Send Firecrawl API Call
+                            </button>
+                            <button type="button" id="fc-dbg-copy-curl-btn" class="hidden btn btn-secondary min-h-[2.45rem] sm:min-h-[2.05rem] px-2.5 text-xs">
+                              📋 Copy cURL
+                            </button>
+                          </div>
+                          <div id="fc-dbg-view-tabs" class="hidden inline-flex items-center rounded-lg border border-[var(--line)] bg-[var(--card)] p-0.5 text-[11px]">
+                            <button type="button" data-fc-view="preview" class="rounded-md px-2 py-0.5 font-medium bg-[var(--accent-tint)] text-[var(--ink)] cursor-pointer">Parsed / MD</button>
+                            <button type="button" data-fc-view="raw" class="rounded-md px-2 py-0.5 text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer">Raw JSON &amp; Headers</button>
+                          </div>
+                        </div>
+
+                        <div id="fc-dbg-result" class="hidden space-y-2 pt-2 border-t border-[var(--line)] text-xs min-w-0">
+                          <div class="flex flex-wrap items-center gap-2 font-mono text-[11px]">
+                            <span id="fc-dbg-status-badge" class="rounded-full px-2 py-0.5 font-bold border">—</span>
+                            <span id="fc-dbg-latency" class="rounded-full border border-[var(--line)] bg-[var(--card)] px-2 py-0.5 text-[var(--muted)]">0 ms</span>
+                            <span id="fc-dbg-endpoint" class="text-[var(--ink)] break-all"></span>
+                          </div>
+                          <div id="fc-dbg-hint" class="hidden rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-[11px] text-[var(--ink)] break-words"></div>
+                          <pre id="fc-dbg-output" class="max-w-full rounded-xl border border-[var(--line)] bg-[var(--card)] p-3 font-mono text-[11px] leading-relaxed text-[var(--text)] max-h-72 overflow-auto whitespace-pre-wrap break-words"></pre>
+                        </div>
+                      </div>
+                    </details>
+                  </div>
+                </div>
+              </details>
+
+              <!-- STAGE 04: Output Streaming & Rate-Limit Shield -->
+              <details id="pipe-stage-guard" class="card overflow-hidden scroll-mt-20">
+                <summary class="px-4 sm:px-5 py-3.5 cursor-pointer list-none flex flex-wrap items-center justify-between gap-2 bg-[var(--surface)]/55 hover:bg-[var(--surface)] transition-colors">
+                  <div class="flex flex-wrap items-center gap-2.5 min-w-0">
+                    <span class="rounded-md bg-[var(--accent-tint)] border border-[var(--accent-soft)] px-2 py-0.5 font-mono text-[10.5px] font-bold text-[var(--accent)] shrink-0">04</span>
+                    <div class="min-w-0">
+                      <h2 class="text-sm font-semibold text-[var(--ink)]">🚦 Rate Limit Shield &amp; ⚡ Output Stream</h2>
+                      <p class="text-[11px] text-[var(--muted)]">Real-time SSE streaming and GPU burst protection for <code class="font-mono">/api/chat</code>, <code class="font-mono">/api/text-assist</code> &amp; <code class="font-mono">/api/mcp</code>.</p>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-3 shrink-0">
+                    <label class="inline-flex items-center gap-2 cursor-pointer select-none text-xs font-semibold text-[var(--ink)]" data-stop-summary>
+                      <input type="checkbox" id="llm-enable-streaming" checked class="h-4 w-4 accent-[var(--accent)] cursor-pointer" />
+                      <span>SSE</span>
+                    </label>
+                    <span class="text-xs text-[var(--muted)]">▾</span>
+                  </div>
+                </summary>
+
+                <div class="p-4 sm:p-5 border-t border-[var(--line)] space-y-4">
                   <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-xs font-semibold text-[var(--ink)]">Live Traffic Monitor</span>
                     <div class="flex flex-wrap items-center gap-2">
-                      <button type="button" id="fc-dbg-run-btn" class="btn btn-primary min-h-[2.45rem] sm:min-h-[2.05rem] px-3.5 text-xs">
-                        ▶ Send Firecrawl API Call
-                      </button>
-                      <button type="button" id="fc-dbg-copy-curl-btn" class="hidden btn btn-secondary min-h-[2.45rem] sm:min-h-[2.05rem] px-2.5 text-xs">
-                        📋 Copy cURL
-                      </button>
-                    </div>
-                    <div id="fc-dbg-view-tabs" class="hidden inline-flex items-center rounded-lg border border-[var(--line)] bg-[var(--card)] p-0.5 text-[11px]">
-                      <button type="button" data-fc-view="preview" class="rounded-md px-2 py-0.5 font-medium bg-[var(--accent-tint)] text-[var(--ink)] cursor-pointer">Parsed / MD</button>
-                      <button type="button" data-fc-view="raw" class="rounded-md px-2 py-0.5 text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer">Raw JSON &amp; Headers</button>
+                      <button type="button" id="llm-rl-refresh-btn" class="btn btn-secondary min-h-[2.2rem] sm:min-h-[1.85rem] py-0.5 px-2.5 text-xs">↻ Refresh</button>
+                      <button type="button" id="llm-rl-reset-btn" class="btn btn-secondary min-h-[2.2rem] sm:min-h-[1.85rem] py-0.5 px-2.5 text-xs">🧹 Clear Buckets</button>
                     </div>
                   </div>
 
-                  <!-- Live Diagnostic Result -->
-                  <div id="fc-dbg-result" class="hidden space-y-2 pt-2 border-t border-[var(--line)] text-xs min-w-0">
-                    <div class="flex flex-wrap items-center gap-2 font-mono text-[11px]">
-                      <span id="fc-dbg-status-badge" class="rounded-full px-2 py-0.5 font-bold border">—</span>
-                      <span id="fc-dbg-latency" class="rounded-full border border-[var(--line)] bg-[var(--card)] px-2 py-0.5 text-[var(--muted)]">0 ms</span>
-                      <span id="fc-dbg-endpoint" class="text-[var(--ink)] break-all"></span>
+                  <div class="rounded-xl border border-[var(--line)] bg-[var(--surface)]/65 p-3 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2 text-xs">
+                      <span class="font-medium text-[var(--ink)]">Active Window Load</span>
+                      <span id="llm-rl-util-label" class="font-mono text-[11px] text-[var(--muted)]">0 / 120 req (0%)</span>
                     </div>
-                    <div id="fc-dbg-hint" class="hidden rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-[11px] text-[var(--ink)] break-words"></div>
-                    <pre id="fc-dbg-output" class="max-w-full rounded-xl border border-[var(--line)] bg-[var(--card)] p-3 font-mono text-[11px] leading-relaxed text-[var(--text)] max-h-72 overflow-auto whitespace-pre-wrap break-words"></pre>
+                    <div class="h-2 w-full rounded-full bg-[var(--line)] overflow-hidden">
+                      <div id="llm-rl-util-bar" class="h-full rounded-full bg-[var(--accent)] transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                      <div class="rounded-lg border border-[var(--line)] bg-[var(--card)] px-2.5 py-1.5">
+                        <span class="block text-[10px] font-mono text-[var(--muted)]">Active Window</span>
+                        <strong id="llm-rl-stat-active" class="text-sm font-mono text-[var(--ink)]">0</strong>
+                      </div>
+                      <div class="rounded-lg border border-[var(--line)] bg-[var(--card)] px-2.5 py-1.5">
+                        <span class="block text-[10px] font-mono text-[var(--muted)]">Total Allowed</span>
+                        <strong id="llm-rl-stat-allowed" class="text-sm font-mono text-[var(--ok)]">0</strong>
+                      </div>
+                      <div class="rounded-lg border border-[var(--line)] bg-[var(--card)] px-2.5 py-1.5">
+                        <span class="block text-[10px] font-mono text-[var(--muted)]">429 Blocked</span>
+                        <strong id="llm-rl-stat-blocked" class="text-sm font-mono text-[var(--ink)]">0</strong>
+                      </div>
+                      <div class="rounded-lg border border-[var(--line)] bg-[var(--card)] px-2.5 py-1.5">
+                        <span class="block text-[10px] font-mono text-[var(--muted)]">Active Clients</span>
+                        <strong id="llm-rl-stat-clients" class="text-sm font-mono text-[var(--ink)]">0</strong>
+                      </div>
+                    </div>
+                    <div id="llm-rl-events" class="hidden pt-1 border-t border-[var(--line)] space-y-1 text-[11px] font-mono max-h-32 overflow-y-auto"></div>
+                  </div>
+
+                  <div class="grid gap-2 sm:grid-cols-2 text-xs">
+                    <label class="flex items-center justify-between gap-2 rounded-lg border border-[var(--line)] bg-[var(--surface)]/45 px-3 py-2 cursor-pointer">
+                      <span>🛡 Enable Public Rate Limiting</span>
+                      <input type="checkbox" id="llm-rl-enabled" checked class="h-4 w-4 accent-[var(--accent)] cursor-pointer" />
+                    </label>
+                    <label class="flex items-center justify-between gap-2 rounded-lg border border-[var(--line)] bg-[var(--surface)]/45 px-3 py-2 cursor-pointer">
+                      <span>🔑 Bypass Rate Limit for Signed-In Owner</span>
+                      <input type="checkbox" id="llm-rl-bypass-owner" checked class="h-4 w-4 accent-[var(--accent)] cursor-pointer" />
+                    </label>
+                  </div>
+
+                  <div class="grid gap-4 sm:grid-cols-3 text-xs">
+                    <label class="block space-y-1.5">
+                      <div class="flex justify-between font-semibold text-[var(--ink)]">
+                        <span>Per-IP Limit</span>
+                        <span id="llm-rl-max-val" class="font-mono text-[var(--accent)]">25 req</span>
+                      </div>
+                      <input type="range" id="llm-rl-max" min="3" max="300" step="1" value="25" class="w-full accent-[var(--accent)] cursor-pointer" />
+                    </label>
+                    <label class="block space-y-1.5">
+                      <div class="flex justify-between font-semibold text-[var(--ink)]">
+                        <span>Global GPU Limit</span>
+                        <span id="llm-rl-global-val" class="font-mono text-[var(--accent)]">120 req</span>
+                      </div>
+                      <input type="range" id="llm-rl-global" min="10" max="1000" step="10" value="120" class="w-full accent-[var(--accent)] cursor-pointer" />
+                    </label>
+                    <label class="block space-y-1.5">
+                      <div class="flex justify-between font-semibold text-[var(--ink)]">
+                        <span>Sliding Window</span>
+                        <span id="llm-rl-window-val" class="font-mono text-[var(--accent)]">60s</span>
+                      </div>
+                      <input type="range" id="llm-rl-window" min="10" max="600" step="10" value="60" class="w-full accent-[var(--accent)] cursor-pointer" />
+                    </label>
                   </div>
                 </div>
-              </div>
+              </details>
+
+              <!-- STAGE 05: Live Capability Probe Matrix (9 Checks) -->
+              <details id="pipe-stage-probe" class="card overflow-hidden scroll-mt-20">
+                <summary class="px-4 sm:px-5 py-3.5 cursor-pointer list-none flex flex-wrap items-center justify-between gap-2 bg-[var(--surface)]/55 hover:bg-[var(--surface)] transition-colors">
+                  <div class="flex flex-wrap items-center gap-2.5 min-w-0">
+                    <span class="rounded-md bg-[var(--accent-tint)] border border-[var(--accent-soft)] px-2 py-0.5 font-mono text-[10.5px] font-bold text-[var(--accent)] shrink-0">05</span>
+                    <div class="min-w-0">
+                      <h2 class="text-sm font-semibold text-[var(--ink)]">🔍 Live Pipeline Capabilities (9 Probes)</h2>
+                      <p id="llm-probe-meta" class="text-[11px] text-[var(--muted)] truncate">Tap "🔍 Probe Pipeline" to verify Chat, Streaming, Vision, Tools, Reasoning, Embeddings, Whisper, Firecrawl &amp; VLM Bridge.</p>
+                    </div>
+                  </div>
+                  <span class="text-xs text-[var(--muted)] shrink-0">▾</span>
+                </summary>
+
+                <div class="p-4 sm:p-5 border-t border-[var(--line)]">
+                  <div id="llm-cap-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 text-xs">
+                    <div class="rounded-xl border border-[var(--line)] bg-[var(--surface)]/65 p-3" data-cap="chat">
+                      <div class="flex items-center justify-between gap-1"><span class="font-semibold text-[var(--ink)]">💬 Chat</span><span data-cap-badge class="font-mono text-[10px] text-[var(--muted)]">—</span></div>
+                      <p data-cap-detail class="text-[11px] text-[var(--muted)] mt-1 truncate">Not probed yet</p>
+                    </div>
+                    <div class="rounded-xl border border-[var(--line)] bg-[var(--surface)]/65 p-3" data-cap="streaming">
+                      <div class="flex items-center justify-between gap-1"><span class="font-semibold text-[var(--ink)]">⚡ Streaming</span><span data-cap-badge class="font-mono text-[10px] text-[var(--muted)]">—</span></div>
+                      <p data-cap-detail class="text-[11px] text-[var(--muted)] mt-1 truncate">Not probed yet</p>
+                    </div>
+                    <div class="rounded-xl border border-[var(--line)] bg-[var(--surface)]/65 p-3" data-cap="vision">
+                      <div class="flex items-center justify-between gap-1"><span class="font-semibold text-[var(--ink)]">👁 Vision</span><span data-cap-badge class="font-mono text-[10px] text-[var(--muted)]">—</span></div>
+                      <p data-cap-detail class="text-[11px] text-[var(--muted)] mt-1 truncate">Not probed yet</p>
+                    </div>
+                    <div class="rounded-xl border border-[var(--line)] bg-[var(--surface)]/65 p-3" data-cap="tools">
+                      <div class="flex items-center justify-between gap-1"><span class="font-semibold text-[var(--ink)]">🛠 Tools</span><span data-cap-badge class="font-mono text-[10px] text-[var(--muted)]">—</span></div>
+                      <p data-cap-detail class="text-[11px] text-[var(--muted)] mt-1 truncate">Not probed yet</p>
+                    </div>
+                    <div class="rounded-xl border border-[var(--line)] bg-[var(--surface)]/65 p-3" data-cap="reasoning">
+                      <div class="flex items-center justify-between gap-1"><span class="font-semibold text-[var(--ink)]">🧠 Reasoning</span><span data-cap-badge class="font-mono text-[10px] text-[var(--muted)]">—</span></div>
+                      <p data-cap-detail class="text-[11px] text-[var(--muted)] mt-1 truncate">Not probed yet</p>
+                    </div>
+                    <div class="rounded-xl border border-[var(--line)] bg-[var(--surface)]/65 p-3" data-cap="embeddings">
+                      <div class="flex items-center justify-between gap-1"><span class="font-semibold text-[var(--ink)]">📐 Embeddings</span><span data-cap-badge class="font-mono text-[10px] text-[var(--muted)]">—</span></div>
+                      <p data-cap-detail class="text-[11px] text-[var(--muted)] mt-1 truncate">Not probed yet</p>
+                    </div>
+                    <div class="rounded-xl border border-[var(--line)] bg-[var(--surface)]/65 p-3" data-cap="whisper">
+                      <div class="flex items-center justify-between gap-1"><span class="font-semibold text-[var(--ink)]">🎙 Whisper</span><span data-cap-badge class="font-mono text-[10px] text-[var(--muted)]">—</span></div>
+                      <p data-cap-detail class="text-[11px] text-[var(--muted)] mt-1 truncate">Not probed yet</p>
+                    </div>
+                    <div class="rounded-xl border border-[var(--line)] bg-[var(--surface)]/65 p-3" data-cap="firecrawl">
+                      <div class="flex items-center justify-between gap-1"><span class="font-semibold text-[var(--ink)]">🔥 Firecrawl</span><span data-cap-badge class="font-mono text-[10px] text-[var(--muted)]">—</span></div>
+                      <p data-cap-detail class="text-[11px] text-[var(--muted)] mt-1 truncate">Not probed yet</p>
+                    </div>
+                    <div class="rounded-xl border border-[var(--line)] bg-[var(--surface)]/65 p-3" data-cap="vlmBridge">
+                      <div class="flex items-center justify-between gap-1"><span class="font-semibold text-[var(--ink)]">🔀 VLM Bridge</span><span data-cap-badge class="font-mono text-[10px] text-[var(--muted)]">—</span></div>
+                      <p data-cap-detail class="text-[11px] text-[var(--muted)] mt-1 truncate">Not probed yet</p>
+                    </div>
+                  </div>
+                </div>
+              </details>
             </div>
 
-            <!-- 5. Rate Limit Monitor & Live Tuner -->
-            <div class="card p-4 sm:p-5 space-y-4">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <h2 class="text-sm font-semibold text-[var(--ink)]">🚦 Rate Limit Monitor &amp; Tuner</h2>
-                  <p class="text-[11px] text-[var(--muted)] mt-0.5">Protect your local GPU from traffic bursts &amp; inspect live public API usage (<code class="font-mono">/api/chat</code>, <code class="font-mono">/api/text-assist</code>, <code class="font-mono">/api/mcp</code>).</p>
-                </div>
-                <div class="flex flex-wrap items-center gap-2">
-                  <button type="button" id="llm-rl-refresh-btn" class="btn btn-secondary min-h-[2.2rem] sm:min-h-[1.85rem] py-0.5 px-2.5 text-xs">↻ Refresh</button>
-                  <button type="button" id="llm-rl-reset-btn" class="btn btn-secondary min-h-[2.2rem] sm:min-h-[1.85rem] py-0.5 px-2.5 text-xs">🧹 Clear Buckets</button>
-                </div>
-              </div>
-
-              <!-- Live Telemetry Bar -->
-              <div class="rounded-xl border border-[var(--line)] bg-[var(--surface)]/65 p-3 space-y-2.5">
-                <div class="flex items-center justify-between gap-2 text-xs">
-                  <span class="font-medium text-[var(--ink)]">Active Window Load</span>
-                  <span id="llm-rl-util-label" class="font-mono text-[11px] text-[var(--muted)]">0 / 120 req (0%)</span>
-                </div>
-                <div class="h-2 w-full rounded-full bg-[var(--line)] overflow-hidden">
-                  <div id="llm-rl-util-bar" class="h-full rounded-full bg-[var(--accent)] transition-all duration-300" style="width: 0%"></div>
-                </div>
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-                  <div class="rounded-lg border border-[var(--line)] bg-[var(--card)] px-2.5 py-1.5">
-                    <span class="block text-[10px] font-mono text-[var(--muted)]">Active Window</span>
-                    <strong id="llm-rl-stat-active" class="text-sm font-mono text-[var(--ink)]">0</strong>
-                  </div>
-                  <div class="rounded-lg border border-[var(--line)] bg-[var(--card)] px-2.5 py-1.5">
-                    <span class="block text-[10px] font-mono text-[var(--muted)]">Total Allowed</span>
-                    <strong id="llm-rl-stat-allowed" class="text-sm font-mono text-[var(--ok)]">0</strong>
-                  </div>
-                  <div class="rounded-lg border border-[var(--line)] bg-[var(--card)] px-2.5 py-1.5">
-                    <span class="block text-[10px] font-mono text-[var(--muted)]">429 Blocked</span>
-                    <strong id="llm-rl-stat-blocked" class="text-sm font-mono text-[var(--ink)]">0</strong>
-                  </div>
-                  <div class="rounded-lg border border-[var(--line)] bg-[var(--card)] px-2.5 py-1.5">
-                    <span class="block text-[10px] font-mono text-[var(--muted)]">Active Clients</span>
-                    <strong id="llm-rl-stat-clients" class="text-sm font-mono text-[var(--ink)]">0</strong>
-                  </div>
-                </div>
-                <div id="llm-rl-events" class="hidden pt-1 border-t border-[var(--line)] space-y-1 text-[11px] font-mono max-h-32 overflow-y-auto"></div>
-              </div>
-
-              <!-- Tunable Switches & Sliders -->
-              <div class="grid gap-2 sm:grid-cols-2 text-xs">
-                <label class="flex items-center justify-between gap-2 rounded-lg border border-[var(--line)] bg-[var(--surface)]/45 px-3 py-2 cursor-pointer">
-                  <span>🛡 Enable Public Rate Limiting</span>
-                  <input type="checkbox" id="llm-rl-enabled" checked class="h-4 w-4 accent-[var(--accent)] cursor-pointer" />
-                </label>
-                <label class="flex items-center justify-between gap-2 rounded-lg border border-[var(--line)] bg-[var(--surface)]/45 px-3 py-2 cursor-pointer">
-                  <span>🔑 Bypass Rate Limit for Signed-In Owner</span>
-                  <input type="checkbox" id="llm-rl-bypass-owner" checked class="h-4 w-4 accent-[var(--accent)] cursor-pointer" />
-                </label>
-              </div>
-
-              <div class="grid gap-4 sm:grid-cols-3 text-xs">
-                <label class="block space-y-1.5">
-                  <div class="flex justify-between font-semibold text-[var(--ink)]">
-                    <span>Per-IP Limit</span>
-                    <span id="llm-rl-max-val" class="font-mono text-[var(--accent)]">25 req</span>
-                  </div>
-                  <input type="range" id="llm-rl-max" min="3" max="300" step="1" value="25" class="w-full accent-[var(--accent)] cursor-pointer" />
-                  <span class="text-[10px] text-[var(--muted)]">Max requests per visitor IP per window</span>
-                </label>
-
-                <label class="block space-y-1.5">
-                  <div class="flex justify-between font-semibold text-[var(--ink)]">
-                    <span>Global GPU Limit</span>
-                    <span id="llm-rl-global-val" class="font-mono text-[var(--accent)]">120 req</span>
-                  </div>
-                  <input type="range" id="llm-rl-global" min="10" max="1000" step="10" value="120" class="w-full accent-[var(--accent)] cursor-pointer" />
-                  <span class="text-[10px] text-[var(--muted)]">Total cap across all visitors per window</span>
-                </label>
-
-                <label class="block space-y-1.5">
-                  <div class="flex justify-between font-semibold text-[var(--ink)]">
-                    <span>Sliding Window</span>
-                    <span id="llm-rl-window-val" class="font-mono text-[var(--accent)]">60s</span>
-                  </div>
-                  <input type="range" id="llm-rl-window" min="10" max="600" step="10" value="60" class="w-full accent-[var(--accent)] cursor-pointer" />
-                  <span class="text-[10px] text-[var(--muted)]">Rolling time window before quota refills</span>
-                </label>
-              </div>
-            </div>
-
-            <!-- 6. Save / Reset Footer -->
-            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <!-- Save / Reset Footer -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--line)]">
               <span id="llm-save-status" class="text-xs font-medium text-[var(--muted)]">Stored securely in .llm_settings.json (excluded from Git &amp; backups).</span>
               <div class="flex items-center gap-2">
                 <button type="button" id="llm-reset-btn" class="btn btn-secondary min-h-[2.6rem] sm:min-h-[2.15rem] px-3 text-xs">↺ Reset Defaults</button>
@@ -6744,6 +6848,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   const studioLlmMasterLabel = document.getElementById('studio-llm-master-label');
   const studioFcQuickBtn = document.getElementById('studio-firecrawl-quick-toggle') as HTMLButtonElement | null;
   const studioFcDot = document.getElementById('studio-fc-dot');
+  const studioVisionQuickBtn = document.getElementById('studio-vision-quick-toggle') as HTMLButtonElement | null;
+  const studioVisionDot = document.getElementById('studio-vision-dot');
+  let lastActiveVisionMode: 'auto' | 'native' | 'vlm_bridge' = 'auto';
   let llmClearFcKeyFlag = false;
   const llmStatusPill = document.getElementById('llm-status-pill');
   const llmTabDot = document.getElementById('llm-tab-dot');
@@ -6767,7 +6874,52 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     if (llmVlmTimeout) setTxt('llm-vlm-timeout-val', `${llmVlmTimeout.value}s`);
   }
 
+  function syncPipelineMapBadges() {
+    const agentOn = llmMasterEnabled ? Boolean(llmMasterEnabled.checked) : true;
+    const visionOn = Boolean(llmEnVision?.checked) && llmVisionMode !== 'off';
+    const fcOn = Boolean(llmFcEnabled?.checked);
+    const reasonOn = Boolean(llmReasonToggle?.checked);
+    const rlOn = llmRlEnabled ? Boolean(llmRlEnabled.checked) : true;
+    const sseOn = llmEnStream ? Boolean(llmEnStream.checked) : true;
+    const toolsOn = llmEnTools ? Boolean(llmEnTools.checked) : true;
+    const activeModel = (llmModelCustom?.value || '').trim() || (llmModelSel?.value || 'auto');
+
+    const vBadge = document.getElementById('pipe-node-vision-badge');
+    if (vBadge) {
+      const modeShort: Record<string, string> = { auto: 'Auto', native: 'Native', vlm_bridge: 'Bridge', off: 'OFF' };
+      vBadge.textContent = visionOn ? `Vision: ${modeShort[llmVisionMode] || 'Auto'}` : 'Vision: OFF';
+      vBadge.className = visionOn
+        ? 'rounded bg-[var(--ok-tint)] text-[var(--ok)] px-1.5 py-0.5'
+        : 'rounded bg-[var(--surface)] text-[var(--muted)] px-1.5 py-0.5';
+    }
+    const wBadge = document.getElementById('pipe-node-whisper-badge');
+    if (wBadge) {
+      const hasW = Boolean((llmWhisperUrl?.value || '').trim());
+      wBadge.textContent = hasW ? 'STT: Custom' : 'STT: Web';
+    }
+    const aBadge = document.getElementById('pipe-node-agent-badge');
+    if (aBadge) {
+      aBadge.textContent = agentOn ? 'ON' : 'OFF';
+      aBadge.className = agentOn
+        ? 'rounded bg-[var(--ok-tint)] text-[var(--ok)] px-1.5 py-0.5'
+        : 'rounded bg-[var(--surface)] text-[var(--muted)] px-1.5 py-0.5';
+    }
+    const cBadge = document.getElementById('pipe-node-core-badge');
+    if (cBadge) {
+      cBadge.textContent = `${activeModel.slice(0, 14)} · ${reasonOn ? llmEffortVal : 'Fast'}`;
+    }
+    const tBadge = document.getElementById('pipe-node-tools-badge');
+    if (tBadge) {
+      tBadge.textContent = `${toolsOn ? 'CRUD' : 'NoTools'} · Web ${fcOn ? 'ON' : 'OFF'}`;
+    }
+    const gBadge = document.getElementById('pipe-node-guard-badge');
+    if (gBadge) {
+      gBadge.textContent = `RL ${rlOn ? 'ON' : 'OFF'} · ${sseOn ? 'SSE' : 'Sync'}`;
+    }
+  }
+
   function syncVisionPipelineUI() {
+    const enabled = Boolean(llmEnVision?.checked) && llmVisionMode !== 'off';
     const labelMap: Record<string, string> = {
       auto: '✨ Auto (Smart)',
       native: '👁 Native Only',
@@ -6779,9 +6931,22 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       b.classList.toggle('is-active', act);
       b.setAttribute('aria-pressed', String(act));
     });
-    if (llmVlmRoutePill) llmVlmRoutePill.textContent = labelMap[llmVisionMode] || 'Auto';
-    if (llmVlmFlowRouter) llmVlmFlowRouter.textContent = labelMap[llmVisionMode] || '🔀 Auto Router';
-    if (llmVlmConfigWrap) llmVlmConfigWrap.classList.toggle('opacity-55', llmVisionMode === 'off');
+    if (llmVlmRoutePill) llmVlmRoutePill.textContent = enabled ? (labelMap[llmVisionMode] || 'Auto') : 'OFF';
+    if (llmVlmFlowRouter) llmVlmFlowRouter.textContent = enabled ? (labelMap[llmVisionMode] || '🔀 Auto Router') : '🚫 Disabled';
+    if (llmVlmConfigWrap) llmVlmConfigWrap.classList.toggle('opacity-55', !enabled);
+    if (studioVisionQuickBtn) {
+      studioVisionQuickBtn.setAttribute('aria-pressed', String(enabled));
+      studioVisionQuickBtn.className = enabled
+        ? 'inline-flex items-center gap-1.5 rounded-full border border-[var(--ok)]/50 bg-[var(--ok-tint)] px-3 py-1 text-xs min-h-[2.2rem] sm:min-h-[1.95rem] text-[var(--ink)] font-semibold hover:opacity-90 cursor-pointer transition-colors'
+        : 'inline-flex items-center gap-1.5 rounded-full border border-[var(--line-strong)] bg-[var(--card)] px-3 py-1 text-xs min-h-[2.2rem] sm:min-h-[1.95rem] text-[var(--muted)] hover:border-[var(--accent)] hover:text-[var(--ink)] cursor-pointer transition-colors';
+    }
+    if (studioVisionDot) {
+      studioVisionDot.className = enabled
+        ? 'h-2 w-2 rounded-full bg-[var(--ok)]'
+        : 'h-2 w-2 rounded-full bg-[var(--muted)]/45';
+    }
+    window.dispatchEvent(new CustomEvent('purrfolio:vision-state', { detail: { enabled } }));
+    syncPipelineMapBadges();
   }
 
   function syncMasterLlmUI() {
@@ -6792,8 +6957,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     if (studioLlmMasterBtn) {
       studioLlmMasterBtn.setAttribute('aria-pressed', String(on));
       studioLlmMasterBtn.className = on
-        ? 'inline-flex items-center gap-1.5 rounded-full border border-[var(--ok)]/50 bg-[var(--ok-tint)] px-2.5 py-0.5 text-xs min-h-[1.85rem] text-[var(--ink)] font-semibold hover:opacity-90 cursor-pointer transition-colors'
-        : 'inline-flex items-center gap-1.5 rounded-full border border-[var(--line-strong)] bg-[var(--card)] px-2.5 py-0.5 text-xs min-h-[1.85rem] text-[var(--muted)] hover:border-[var(--accent)] hover:text-[var(--ink)] cursor-pointer transition-colors';
+        ? 'inline-flex items-center gap-1.5 rounded-full border border-[var(--ok)]/50 bg-[var(--ok-tint)] px-3 py-1 text-xs min-h-[2.2rem] sm:min-h-[1.95rem] text-[var(--ink)] font-semibold hover:opacity-90 cursor-pointer transition-colors'
+        : 'inline-flex items-center gap-1.5 rounded-full border border-[var(--line-strong)] bg-[var(--card)] px-3 py-1 text-xs min-h-[2.2rem] sm:min-h-[1.95rem] text-[var(--muted)] hover:border-[var(--accent)] hover:text-[var(--ink)] cursor-pointer transition-colors';
     }
     if (studioLlmMasterDot) {
       studioLlmMasterDot.className = on
@@ -6804,29 +6969,31 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       llmTabDot.className = 'h-2 w-2 rounded-full bg-[var(--muted)]/45';
     }
     window.dispatchEvent(new CustomEvent('purrfolio:llm-state', { detail: { enabled: on } }));
+    syncPipelineMapBadges();
   }
 
   function syncFirecrawlUI() {
     const on = Boolean(llmFcEnabled?.checked);
-    if (llmFcToggleLabel) llmFcToggleLabel.textContent = on ? 'ON (Web Enabled)' : 'OFF';
+    if (llmFcToggleLabel) llmFcToggleLabel.textContent = on ? 'ON' : 'OFF';
     if (llmFcStatusPill) {
-      llmFcStatusPill.textContent = on ? '● ON · Agent Web Active' : 'OFF';
+      llmFcStatusPill.textContent = on ? '● ON · Web Active' : 'OFF';
       llmFcStatusPill.className = on
-        ? 'rounded-full border border-[var(--ok)]/40 bg-[var(--ok-tint)] px-2 py-0.5 text-[10.5px] font-mono text-[var(--ok)]'
-        : 'rounded-full border border-[var(--line-strong)] bg-[var(--surface)] px-2 py-0.5 text-[10.5px] font-mono text-[var(--muted)]';
+        ? 'rounded-full border border-[var(--ok)]/40 bg-[var(--ok-tint)] px-2 py-0.5 text-[10px] font-mono text-[var(--ok)]'
+        : 'rounded-full border border-[var(--line-strong)] bg-[var(--surface)] px-2 py-0.5 text-[10px] font-mono text-[var(--muted)]';
     }
     if (llmFcConfigWrap) llmFcConfigWrap.classList.toggle('opacity-65', !on);
     if (studioFcQuickBtn) {
       studioFcQuickBtn.setAttribute('aria-pressed', String(on));
       studioFcQuickBtn.className = on
-        ? 'inline-flex items-center gap-1.5 rounded-full border border-[var(--ok)]/50 bg-[var(--ok-tint)] px-2.5 py-0.5 text-xs min-h-[1.85rem] text-[var(--ink)] font-semibold hover:opacity-90 cursor-pointer transition-colors'
-        : 'inline-flex items-center gap-1.5 rounded-full border border-[var(--line-strong)] bg-[var(--card)] px-2.5 py-0.5 text-xs min-h-[1.85rem] text-[var(--muted)] hover:border-[var(--accent)] hover:text-[var(--ink)] cursor-pointer transition-colors';
+        ? 'inline-flex items-center gap-1.5 rounded-full border border-[var(--ok)]/50 bg-[var(--ok-tint)] px-3 py-1 text-xs min-h-[2.2rem] sm:min-h-[1.95rem] text-[var(--ink)] font-semibold hover:opacity-90 cursor-pointer transition-colors'
+        : 'inline-flex items-center gap-1.5 rounded-full border border-[var(--line-strong)] bg-[var(--card)] px-3 py-1 text-xs min-h-[2.2rem] sm:min-h-[1.95rem] text-[var(--muted)] hover:border-[var(--accent)] hover:text-[var(--ink)] cursor-pointer transition-colors';
     }
     if (studioFcDot) {
       studioFcDot.className = on
         ? 'h-2 w-2 rounded-full bg-[var(--ok)]'
         : 'h-2 w-2 rounded-full bg-[var(--muted)]/45';
     }
+    syncPipelineMapBadges();
   }
 
   function renderRateStatsUI(rs: any) {
@@ -6887,6 +7054,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       b.setAttribute('aria-pressed', String(act));
       b.disabled = !on;
     });
+    syncPipelineMapBadges();
   }
 
   function setLlmOnlineBadge(online: boolean, modelName?: string | null) {
@@ -6977,6 +7145,15 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       card.classList.toggle('border-[var(--ok)]/40', Boolean(info.supported));
       card.classList.toggle('bg-[var(--ok-tint)]/35', Boolean(info.supported));
     });
+    const cards = Array.from(document.querySelectorAll<HTMLElement>('#llm-cap-grid [data-cap]'));
+    const okCnt = cards.filter((c) => c.classList.contains('border-[var(--ok)]/40')).length;
+    const pBadge = document.getElementById('pipe-node-probe-badge');
+    if (pBadge) {
+      pBadge.textContent = `${okCnt}/${cards.length} verified`;
+      pBadge.className = okCnt > 0
+        ? 'rounded bg-[var(--ok-tint)] text-[var(--ok)] px-1.5 py-0.5'
+        : 'rounded bg-[var(--surface)] text-[var(--muted)] px-1.5 py-0.5';
+    }
   }
 
   function applySettingsToForm(s: any) {
@@ -7013,6 +7190,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     if (llmFcKeyBadge) llmFcKeyBadge.textContent = s.hasFirecrawlKey ? `(saved: ${s.firecrawlKeyPreview || '••••'})` : '(none)';
     if (llmFcTimeout) llmFcTimeout.value = String(s.firecrawlTimeoutSec ?? 30);
     llmVisionMode = (['auto', 'native', 'vlm_bridge', 'off'].includes(s.visionMode) ? s.visionMode : 'auto') as typeof llmVisionMode;
+    if (llmVisionMode !== 'off') lastActiveVisionMode = llmVisionMode;
     if (llmPrimaryVision) llmPrimaryVision.value = ['auto', 'yes', 'no'].includes(s.primaryHasVision) ? s.primaryHasVision : 'auto';
     if (llmVlmUrl) llmVlmUrl.value = s.vlmBaseUrl || '';
     if (llmVlmModel) llmVlmModel.value = s.vlmModel || 'auto';
@@ -7045,6 +7223,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   }
 
   async function runLlmProbe() {
+    const probeDetails = document.getElementById('pipe-stage-probe') as HTMLDetailsElement | null;
+    if (probeDetails) probeDetails.open = true;
     const baseUrl = (llmBaseIn?.value || '').trim();
     const model = (llmModelCustom?.value || '').trim() || (llmModelSel?.value || 'auto');
     const apiKey = (llmApiKeyIn?.value || '').trim();
@@ -7165,10 +7345,58 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       const m = b.dataset.vlmMode;
       if (m === 'auto' || m === 'native' || m === 'vlm_bridge' || m === 'off') {
         llmVisionMode = m;
+        if (m === 'off') {
+          if (llmEnVision) llmEnVision.checked = false;
+        } else {
+          lastActiveVisionMode = m;
+          if (llmEnVision) llmEnVision.checked = true;
+        }
         syncVisionPipelineUI();
       }
     });
   });
+  async function toggleVisionState(nextOn: boolean) {
+    const nextMode: typeof llmVisionMode = nextOn ? lastActiveVisionMode : 'off';
+    if (llmEnVision) llmEnVision.checked = nextOn;
+    llmVisionMode = nextMode;
+    syncVisionPipelineUI();
+    try {
+      const r = await fetch('/api/edit/llm-settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ enableVision: nextOn, visionMode: nextMode }),
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || !d.ok) throw new Error(d.error || 'Could not toggle Vision.');
+      applySettingsToForm(d.settings);
+      setStatus(nextOn ? `👁 Vision enabled (${nextMode}) ✓` : 'Vision disabled across Noir Chat & Studio');
+    } catch (err: any) {
+      if (llmEnVision) llmEnVision.checked = !nextOn;
+      llmVisionMode = !nextOn ? lastActiveVisionMode : 'off';
+      syncVisionPipelineUI();
+      setStatus(err?.message || 'Could not toggle Vision.');
+    }
+  }
+  llmEnVision?.addEventListener('change', () => toggleVisionState(Boolean(llmEnVision.checked)));
+  studioVisionQuickBtn?.addEventListener('click', () => toggleVisionState(!(Boolean(llmEnVision?.checked) && llmVisionMode !== 'off')));
+  // Stop inline <summary> toggle switches from collapsing/expanding the stage card
+  document.querySelectorAll<HTMLElement>('[data-stop-summary]').forEach((el) => {
+    el.addEventListener('click', (e) => e.stopPropagation());
+  });
+  // Visual 5-Stage Pipeline Map -> jump & expand target stage card
+  document.querySelectorAll<HTMLButtonElement>('[data-pipe-jump]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const tid = btn.dataset.pipeJump;
+      if (!tid) return;
+      const target = document.getElementById(tid) as HTMLDetailsElement | null;
+      if (target) {
+        target.open = true;
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  });
+  [llmEnTools, llmEnStream, llmRlEnabled].forEach((el) => el?.addEventListener('change', syncPipelineMapBadges));
+  [llmModelSel, llmModelCustom, llmWhisperUrl].forEach((el) => el?.addEventListener('input', syncPipelineMapBadges));
   document.querySelectorAll<HTMLButtonElement>('[data-vlm-preset]').forEach((b) => {
     b.addEventListener('click', () => {
       if (llmVlmUrl) llmVlmUrl.value = b.dataset.vlmPreset ?? '';

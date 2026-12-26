@@ -5268,10 +5268,12 @@ class PortfolioHandler(SimpleHTTPRequestHandler):
         if path == '/api/health':
             cfg = load_llm_settings(self.llm_base)
             llm_enabled = bool(cfg.get('llmEnabled', True))
+            vision_enabled = bool(llm_enabled and cfg.get('enableVision', True) and cfg.get('visionMode', 'auto') != 'off')
             model = detect_model(self.llm_base, timeout=2.0) if llm_enabled else None
             self._send_json(200, {
                 'ok': True,
                 'llm_enabled': llm_enabled,
+                'vision_enabled': vision_enabled,
                 'llm_online': bool(llm_enabled and model),
                 'model': model,
             })

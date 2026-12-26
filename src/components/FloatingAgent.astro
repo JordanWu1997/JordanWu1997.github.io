@@ -6165,7 +6165,12 @@ import { SITE } from '../data/site';
   applyCareDockUI();
   syncCareUI(true);
   applyLlmAgentState(llmAgentEnabled);
+  function applyVisionEnabledState(enabled: boolean) {
+    faImgBtn?.classList.toggle('hidden', !enabled);
+    if (!enabled && pendingImage) setPendingImage(null);
+  }
   window.addEventListener('purrfolio:llm-state', (e: any) => applyLlmAgentState(Boolean(e?.detail?.enabled)));
+  window.addEventListener('purrfolio:vision-state', (e: any) => applyVisionEnabledState(Boolean(e?.detail?.enabled)));
 
   loadHistory();
   const urlOpenParam = new URLSearchParams(window.location.search).get('open');
@@ -6207,6 +6212,9 @@ import { SITE } from '../data/site';
         }
         if (h && h.llm_enabled === true) {
           applyLlmAgentState(true);
+        }
+        if (h && typeof h.vision_enabled === 'boolean') {
+          applyVisionEnabledState(h.vision_enabled);
         }
         const col = h?.llm_online ? 'var(--ok)' : 'var(--accent-soft)';
         if (statusDot) statusDot.style.backgroundColor = col;
