@@ -133,7 +133,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
                 <span class="shrink-0 leading-none" aria-hidden="true">🏠</span><span>Hero</span><span class="studio-tab-badge font-mono text-[10px] rounded-full px-1.5" data-count="slideshow">0</span>
               </button>
               <button type="button" class="studio-nav-item inline-flex items-center gap-1.5 cursor-pointer py-1.5 px-2.5 text-xs min-h-[2.25rem] sm:min-h-[2rem]" data-nav="llm" id="studio-nav-llm" title="Agent LLM &amp; Vision Pipeline">
-                <span class="shrink-0 leading-none" aria-hidden="true">🤖</span><span>LLM</span><span id="llm-tab-dot" class="h-2 w-2 rounded-full bg-[var(--muted)]/50" aria-hidden="true"></span>
+                <span class="shrink-0 leading-none" aria-hidden="true">🤖</span><span>LLM</span>
               </button>
             </nav>
             <button
@@ -6985,7 +6985,6 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   let lastActiveVisionMode: 'auto' | 'native' | 'vlm_bridge' = 'auto';
   let llmClearFcKeyFlag = false;
   const llmStatusPill = document.getElementById('llm-status-pill');
-  const llmTabDot = document.getElementById('llm-tab-dot');
   const llmSaveStatus = document.getElementById('llm-save-status');
   const llmProbeMeta = document.getElementById('llm-probe-meta');
   const llmLatencyBadge = document.getElementById('llm-latency-badge');
@@ -7103,9 +7102,6 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         ? 'h-2 w-2 rounded-full bg-[var(--ok)]'
         : 'h-2 w-2 rounded-full bg-[var(--muted)]/45';
     }
-    if (llmTabDot && !on) {
-      llmTabDot.className = 'h-2 w-2 rounded-full bg-[var(--muted)]/45';
-    }
     window.dispatchEvent(new CustomEvent('purrfolio:llm-state', { detail: { enabled: on } }));
     syncPipelineMapBadges();
   }
@@ -7201,11 +7197,6 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       llmStatusPill.className = online
         ? 'rounded-full border border-[var(--ok)]/40 bg-[var(--ok-tint)] px-2.5 py-0.5 text-xs font-mono text-[var(--ok)]'
         : 'rounded-full border border-[var(--line-strong)] bg-[var(--surface)] px-2.5 py-0.5 text-xs font-mono text-[var(--muted)]';
-    }
-    if (llmTabDot) {
-      llmTabDot.className = online
-        ? 'h-2 w-2 rounded-full bg-[var(--ok)]'
-        : 'h-2 w-2 rounded-full bg-[var(--muted)]/50';
     }
   }
 

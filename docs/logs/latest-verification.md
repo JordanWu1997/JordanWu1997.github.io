@@ -1,11 +1,11 @@
-# Verification Report — 2026-12-26T18:31:06.716Z
+# Verification Report — 2026-12-26T18:36:09.968Z
 
 **Overall Status:** `ALL GATES PASS` (6/6 passed)
 
 | Track | Gate | Result | Evidence |
 |---|---|---|---|
 | Core | Gate 1 — Content, Privacy & Schema | PASS | 15 projects, 56 notes, sparks.json valid, git clean, 0 private files |
-| Core | Gate 2 — Astro Build & Pagefind | PASS | 84 pages built, 7989 words indexed |
+| Core | Gate 2 — Astro Build & Pagefind | PASS | 84 pages built, 7988 words indexed |
 | Core | Gate 3 — DESIGN.md, CSS Layers, Privacy & Agent Endpoints | PASS | DESIGN.md OK (0 contrast violations), @layer components(8813) < @layer utilities(18759), 127 graph nodes |
 | Track A (PC) | Gate 4A — Desktop 1280x800 Runtime, 4 Layouts, Settings Tab & Page Picker | PASS | FloatingAgent.astro_astro_type_script_index_0_lang.DQ7J7JU-.js: 0 errors, BigCat=ON, CareDock=ON, SettingsTab=OK, PageAgentContext=OK, /engineering/=OK |
 | Track B (Phone) | Gate 4B — Mobile 390x844 Android + iOS Keyboard, Voice & RWD | PASS | interactive-widget=resizes-content OK, Android 0px-gap inset:0 OK, iOS VV sync OK, long-press voice + Compact defaults verified |
