@@ -13,6 +13,7 @@ set -euo pipefail
 #   bash scripts/backup-gdrive.sh
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+export PATH="${HOME}/.local/bin:${PATH}"
 RCLONE_REMOTE="${RCLONE_REMOTE:-gdrive}"
 RCLONE_CRYPT_REMOTE="${RCLONE_CRYPT_REMOTE:-gdrive-crypt}"
 RETENTION_DAYS="${RETENTION_DAYS:-30}"
@@ -84,7 +85,11 @@ echo "      Snapshot size: ${SNAP_SIZE}"
 rclone copy "${SNAP_FILE}" "${RCLONE_REMOTE}:Purrfolio/snapshots" "${DRY_FLAG[@]}"
 
 echo "      Pruning snapshots older than ${RETENTION_DAYS} days..."
-rclone delete "${RCLONE_REMOTE}:Purrfolio/snapshots" --min-age "${RETENTION_DAYS}d" "${DRY_FLAG[@]}"
+if rclone lsf "${RCLONE_REMOTE}:Purrfolio/snapshots" >/dev/null 2>&1; then
+  rclone delete "${RCLONE_REMOTE}:Purrfolio/snapshots" --min-age "${RETENTION_DAYS}d" "${DRY_FLAG[@]}"
+else
+  echo "      (Snapshots folder does not exist yet — skipping prune)"
+fi
 
 if printf '%s\n' "${REMOTES}" | grep -qx "${RCLONE_CRYPT_REMOTE}:"; then
   echo "[3/3] Backing up private dotfiles & material/ -> encrypted ${RCLONE_CRYPT_REMOTE}:"

@@ -1,29 +1,127 @@
-# Purrfolio — Full 3-Tier Deployment & Backup Guide
+# Purrfolio — Full 3-Tier Deployment, Backup & Bare-Metal Rebuild Guide
 
-This guide walks through your complete production architecture:
+This guide documents the complete, live production architecture for **Purrfolio** and provides a repeatable runbook to rebuild the entire stack from scratch on a fresh Ubuntu server in ~15 minutes.
 
-1. **Full Self-Hosted Observatory (`https://yourdomain.com`):** Served from this Linux host (`server.py` on `127.0.0.1:8000`) via **Cloudflare Registrar + Cloudflare Tunnel (`cloudflared`)**, with unlimited local storage for Notes, Cat Albums, Music Sheets, Studio CMS, Contact Inbox, and your private Tailscale LLM (`100.78.147.70:18080/v1`).
-2. **Clean Public GitHub Showcase & Fallback CV (`Purrfolio` + `JordanWu1997.github.io`):** Exported via `scripts/sync-public-github.sh` — **zero personal notes, zero cat/sheet vaults, zero `sparks.json`, zero secrets** — always `< 20 MB` and live 24/7 at `https://jordanwu1997.github.io/`.
-3. **Complete Offsite Google Drive Backup (`rclone` + `rclone crypt`):** Daily automated backup of 100% of your files (all notes, all full-res photos/sheets, code, plus encrypted `.env` / auth / messages / `material/`).
+| Tier | Role | Endpoint / Target | Contents |
+| :--- | :--- | :--- | :--- |
+| **Tier 1 — Full Observatory** | Self-hosted Purrfolio + Studio CMS + Tailscale LLM | `https://www.jordankhwu.dev` (`cloudflared` → `127.0.0.1:8000`) | Everything: Work, Resume, Notes, Cat Albums, Music Sheets, Sparks, Noir AI, Studio CMS, Contact Inbox, Telemetry |
+| **Tier 2 — Public Showcase & Fallback** | Leak-proof public repo & 24/7 static CV | `JordanWu1997/Purrfolio` & `https://jordanwu1997.github.io` | Code + Work + Resume + Engineering Hub ONLY (**0** personal notes, cats, sheets, sparks, or secrets) |
+| **Tier 3 — Offsite Backup** | Nightly automated backup + 30-day snapshots | `gdrive:Purrfolio/` (`rclone` + optional `gdrive-crypt:`) | Full mirror + rolling `.tar.gz` snapshots + optional encrypted `.env`, auth & `material/` |
 
 ---
 
-## Part 1 — Give This Host GitHub Access (SSH Key Setup)
+## Part 1 — Tier 1: Bare-Metal Host, Node.js, Astro & 24/7 Service (`khw-web.service`)
 
-Run these commands once on your Linux host:
+### 1.1 Install prerequisites on Ubuntu (`aarch64` / `x86_64`)
+```bash
+sudo apt-get update
+sudo apt-get install -y git curl rsync python3 python3-cryptography
+```
+Install Node.js 20+ (either system-wide or user-local under `~/.local/node`) and verify:
+```bash
+export PATH="$HOME/.local/node/bin:$PATH"
+node -v && npm -v && python3 -c "import cryptography; print('cryptography OK')"
+```
 
-### 1.1 Generate a dedicated `ed25519` SSH key
+### 1.2 Restore project files (choose one)
+- **From Google Drive Backup (full personal observatory + notes + media):**
+  ```bash
+  mkdir -p ~/Desktop/Web
+  ~/.local/bin/rclone sync gdrive:Purrfolio/mirror ~/Desktop/Web
+  # Or extract a dated snapshot:
+  # ~/.local/bin/rclone copy gdrive:Purrfolio/snapshots/purrfolio-YYYY-MM-DD.tar.gz /tmp/
+  # tar -xzf /tmp/purrfolio-YYYY-MM-DD.tar.gz -C ~/Desktop/Web
+  # Optional encrypted private dotfiles (.env, .studio_auth.json, material/):
+  # ~/.local/bin/rclone copy gdrive-crypt:Purrfolio-Private ~/Desktop/Web
+  ```
+- **Or fresh clone from public GitHub (code + portfolio showcase):**
+  ```bash
+  git clone git@github.com:JordanWu1997/Purrfolio.git ~/Desktop/Web
+  ```
+
+### 1.3 Configure `.env` and local TOTP fallback auth
+Create `/home/ubuntu/Desktop/Web/.env` (`chmod 600 .env`, never committed to git):
+```env
+SITE_URL=https://www.jordankhwu.dev
+LLM_BASE_URL=http://<YOUR_TAILSCALE_LLM_IP>:18080/v1
+STUDIO_PASSPHRASE=<your-strong-passphrase>
+
+# Cloudflare Access Dual-Auth (all 3 required; fail-closed until all 3 are set)
+CF_ACCESS_TEAM_DOMAIN=<your-team>.cloudflareaccess.com
+CF_ACCESS_AUD=<64-char-application-audience-tag>
+CF_ACCESS_ALLOWED_EMAIL=jordankhwu@gmail.com
+```
+Initialize the local TOTP + Passphrase fallback (works offline / on `localhost:8000` / Tailscale):
+```bash
+cd ~/Desktop/Web
+python3 server.py --init-auth
+```
+
+### 1.4 Install npm packages, build & enable 24/7 `systemd --user` service
+```bash
+cd ~/Desktop/Web
+export PATH="$HOME/.local/node/bin:$PATH"
+npm ci
+npm run build
+bash scripts/install-service.sh
+systemctl --user status khw-web.service
+curl -sS http://127.0.0.1:8000/api/auth/status
+```
+*(Remember to keep Tailscale connected on this host so `server.py` reaches your private GPU LLM over Tailscale without exposing any LLM port publicly.)*
+
+---
+
+## Part 2 — Cloudflare Tunnel & Cloudflare Access Dual-Auth
+
+### 2.1 Install & connect `cloudflared` (Zero Open Firewall Ports)
+```bash
+curl -fsSL https://pkg.cloudflare.com/cloudflare-main.gpg | sudo tee /usr/share/keyrings/cloudflare-main.gpg >/dev/null
+echo 'deb [signed-by=/usr/share/keyrings/cloudflare-main.gpg] https://pkg.cloudflare.com/cloudflared any main' | sudo tee /etc/apt/sources.list.d/cloudflared.list
+sudo apt-get update && sudo apt-get install -y cloudflared
+```
+1. Open **Cloudflare One (`https://one.dash.cloudflare.com/`) → Networks → Connectors → Cloudflare Tunnels → Create a tunnel**.
+2. Choose **Cloudflared**, name it (e.g. `purrfolio-host`), and run the printed install command on this host:
+   ```bash
+   sudo cloudflared service install <YOUR_TUNNEL_TOKEN>
+   sudo systemctl status cloudflared.service
+   ```
+3. In the tunnel's **Published application routes** tab, click **Add a published application route**:
+   - **Subdomain:** `www` *(and optionally add a second route with blank subdomain for apex `jordankhwu.dev`)*
+   - **Domain:** `jordankhwu.dev`
+   - **Service Type:** `HTTP` · **URL:** `127.0.0.1:8000`
+   - Click **Save**. Cloudflare automatically creates the proxied CNAME DNS record.
+4. In **Cloudflare Dashboard (`https://dash.cloudflare.com/`) → `jordankhwu.dev` → SSL/TLS → Overview**, confirm encryption mode is **Full** (not *Flexible*).
+
+### 2.2 Configure Cloudflare Access (Edge Protection + Zero Double-Login)
+Purrfolio runs **Dual-Auth**: Cloudflare Access protects `/studio` and `/api/edit/*` at Cloudflare's edge and signs you into Purrfolio automatically via RS256 JWT verification, while local TOTP stays active as a fallback for `localhost`/Tailscale.
+
+1. Open **Cloudflare One → Access controls → Applications → Add an application → Self-hosted**.
+2. Under **Application type / destination**, choose **Public DNS**.
+3. **Application name:** `Purrfolio Studio` · **Session Duration:** `7 days` or `1 month`.
+4. Add **2 Public DNS paths** matching your **exact live subdomain** (critical: include **`www`** if serving on `www.jordankhwu.dev`! Leave `/` and `/api/chat` out so visitors browse and chat with Noir freely):
+   - Subdomain: **`www`** · Domain: `jordankhwu.dev` · Path: `studio`
+   - Subdomain: **`www`** · Domain: `jordankhwu.dev` · Path: `api/edit`
+5. Add a policy:
+   - **Policy name:** `Owner Only` · **Action:** `Allow`
+   - **Include → Emails:** `jordankhwu@gmail.com`
+6. Under **Authentication**, leave **Accept all available identity providers** enabled *(includes One-time PIN 6-digit email code by default; optionally connect Google or GitHub later under **Integrations → Identity providers**)*.
+7. Click **Save**, copy your **Team Domain** (`<team>.cloudflareaccess.com`) and **Application Audience (AUD) Tag**, and put them into `.env` (Section 1.3). `server.py` loads `.env` dynamically — no rebuild required!
+8. Verify live routing:
+   ```bash
+   curl -sSI -A "Mozilla/5.0" https://www.jordankhwu.dev/ | head -n 1         # Expect HTTP/2 200
+   curl -sSI -A "Mozilla/5.0" https://www.jordankhwu.dev/studio/ | head -n 1  # Expect HTTP/2 302 -> *.cloudflareaccess.com
+   ```
+
+---
+
+## Part 3 — Tier 2: GitHub SSH Access & Leak-Proof Public Showcase Sync
+
+### 3.1 Generate a dedicated `ed25519` SSH key & register on GitHub
 ```bash
 ssh-keygen -t ed25519 -C "jordankhwu@gmail.com" -f ~/.ssh/id_ed25519_github -N ""
 cat ~/.ssh/id_ed25519_github.pub
 ```
-
-### 1.2 Add the public key to your GitHub account
-1. Open **https://github.com/settings/keys** → click **New SSH key**.
-2. **Title:** `Purrfolio Host (Ubuntu)` · **Key type:** `Authentication Key`.
-3. Paste the single line printed by `cat ~/.ssh/id_ed25519_github.pub` and click **Add SSH key**.
-
-### 1.3 Configure `~/.ssh/config` and verify authentication
+Add that public key at **https://github.com/settings/keys** (Title: `Purrfolio Host`, Type: `Authentication Key`), then configure `~/.ssh/config`:
 ```bash
 cat <<'EOF' >> ~/.ssh/config
 Host github.com
@@ -35,171 +133,76 @@ EOF
 chmod 600 ~/.ssh/config
 ssh -T git@github.com
 ```
-Expected output:
-`Hi JordanWu1997! You've successfully authenticated, but GitHub does not provide shell access.`
 
-*(Once you've completed 1.1–1.3, you can either run step 1.5 yourself OR tell me "SSH key is added" and I can push for you!)*
-
-### 1.4 Create two empty repositories on GitHub
-Open **https://github.com/new** (leave README, `.gitignore`, and License **unchecked**):
-1. **`Purrfolio`** (Public) — Full clean open-source code showcase (no personal notes/collections).
-2. **`JordanWu1997.github.io`** (Public) — Static 24/7 Work & Resume fallback site.
-
-### 1.5 Push clean public snapshots (Leak-Proof!)
+### 3.2 Sync clean public snapshots (Work + Resume + System Hub ONLY)
 ```bash
-cd /home/ubuntu/Desktop/Web
+cd ~/Desktop/Web
 
-# Always inspect first (confirms 0 notes, 0 cats, 0 sheets, 0 secrets):
+# Always dry-run first (asserts 0 notes, 0 cats, 0 sheets, 0 secrets):
 bash scripts/sync-public-github.sh --dry-run
 
-# Push clean codebase to BOTH Purrfolio and JordanWu1997.github.io:
+# Push clean codebase to BOTH JordanWu1997/Purrfolio and JordanWu1997/JordanWu1997.github.io:
 bash scripts/sync-public-github.sh --push-all
 ```
-
-### 1.6 Enable GitHub Pages on `JordanWu1997.github.io`
-1. Open **https://github.com/JordanWu1997/JordanWu1997.github.io/settings/pages**.
-2. Under **Build and deployment → Source**, select **GitHub Actions**.
-3. *(Optional, once your Cloudflare domain is live)* Go to **Settings → Secrets and variables → Actions → Variables** → add `LIVE_OBSERVATORY_URL` = `https://yourdomain.com`. That adds an **"Open Full Observatory ↗"** link on `jordanwu1997.github.io`!
+On **https://github.com/JordanWu1997/JordanWu1997.github.io/settings/pages**, set **Source → GitHub Actions**. `.github/workflows/deploy-pages.yml` automatically builds with `PUBLIC_SHOWCASE_ONLY=1` and `LIVE_OBSERVATORY_URL=https://www.jordankhwu.dev`, deploying Pages only on `JordanWu1997.github.io` while running clean CI build verification on `Purrfolio`.
 
 ---
 
-## Part 2 — Buy a Cloudflare Domain & Connect Cloudflare Tunnel (`cloudflared`)
+## Part 4 — Tier 3: Automated Daily Google Drive Backup (`rclone`)
 
-Cloudflare Registrar sells domains at wholesale cost (~$10–12/yr, zero markup), includes free HTTPS + DDoS protection, and exposes your local `server.py` (`127.0.0.1:8000`) with zero router port-forwarding.
-
-### 2.1 Buy your domain on Cloudflare
-1. Sign in at **https://dash.cloudflare.com/**.
-2. Left sidebar → **Domain Registration → Register Domains**.
-3. Search and buy your domain (e.g. `kuanhsienwu.com`, `jordanwu.dev`, `purrfolio.dev`). Cloudflare automatically configures DNS and SSL/TLS.
-
-### 2.2 Keep `server.py` running 24/7 on `127.0.0.1:8000`
+### 4.1 Install `rclone` (zero-sudo user-space install for ARM64 / x86_64)
 ```bash
-cd /home/ubuntu/Desktop/Web
-bash scripts/install-service.sh
-systemctl --user status khw-web.service
+# On ARM64 (Oracle Cloud / Raspberry Pi): use linux-arm64; on x86_64: use linux-amd64
+ARCH="arm64"  # change to "amd64" on x86_64
+mkdir -p ~/.local/bin /tmp/rclone-dl
+curl -fsSL "https://downloads.rclone.org/rclone-current-linux-${ARCH}.zip" -o /tmp/rclone-dl/rclone.zip
+python3 -c "
+import zipfile, shutil, pathlib, os
+with zipfile.ZipFile('/tmp/rclone-dl/rclone.zip') as zf:
+    target = [n for n in zf.namelist() if n.endswith('/rclone')][0]
+    with zf.open(target) as src, open(pathlib.Path.home()/'.local/bin/rclone', 'wb') as dst:
+        shutil.copyfileobj(src, dst)
+os.chmod(pathlib.Path.home()/'.local/bin/rclone', 0o755)
+"
+rm -rf /tmp/rclone-dl
+~/.local/bin/rclone version
 ```
 
-### 2.3 Install `cloudflared` on Ubuntu
+### 4.2 Connect Google Drive (`gdrive:`) & Optional Encrypted Vault (`gdrive-crypt:`)
 ```bash
-curl -fsSL https://pkg.cloudflare.com/cloudflare-main.gpg | sudo tee /usr/share/keyrings/cloudflare-main.gpg >/dev/null
-echo 'deb [signed-by=/usr/share/keyrings/cloudflare-main.gpg] https://pkg.cloudflare.com/cloudflared any main' | sudo tee /etc/apt/sources.list.d/cloudflared.list
-sudo apt-get update && sudo apt-get install -y cloudflared
-cloudflared --version
+~/.local/bin/rclone config
 ```
+- **`gdrive`:** `n` → `gdrive` → `drive` → `client_id`/`client_secret` *(Enter for quick start, or paste your own free Google Cloud Desktop OAuth ID — recommended before April 2027; remember to click **Publish App** in Google Cloud Audience so refresh tokens don't expire every 7 days!)* → scope `3` (`drive.file`) → advanced `n` → authenticate in browser → Shared Drive `n` → confirm `y`.
+- *(Optional)* **`gdrive-crypt`:** `n` → `gdrive-crypt` → `crypt` → remote `gdrive:Purrfolio/private-encrypted` → filename encryption `1` (`standard`) → directory encryption `1` (`true`) → strong password (save in password manager!) → generate salt `g` → confirm `y` → `q`.
 
-### 2.4 Create & Connect the Tunnel (Easiest: Cloudflare Zero Trust Dashboard)
-1. Open **https://one.dash.cloudflare.com/** → **Networks → Tunnels → Create a tunnel**.
-2. Choose **Cloudflared** → Name it **`purrfolio-host`** → Save.
-3. Cloudflare gives you a single install command containing your tunnel token:
-   ```bash
-   sudo cloudflared service install <YOUR_TUNNEL_TOKEN>
-   ```
-   Run that on this Linux host — it immediately installs and enables `cloudflared` as a 24/7 system service!
-4. Back in the Cloudflare Tunnel wizard, go to **Public Hostname → Add a public hostname**:
-   - **Domain:** `yourdomain.com` *(leave subdomain blank for apex root!)*
-   - **Service Type:** `HTTP`
-   - **URL:** `127.0.0.1:8000`
-   - Save! *(Optionally also add `www.yourdomain.com` → `http://127.0.0.1:8000` or redirect `www` → root via Cloudflare Redirect Rules.)*
-
-### 2.5 Update `SITE_URL` & Rebuild Once
-Add your new custom domain to `/home/ubuntu/Desktop/Web/.env`:
+### 4.3 Run first backup & enable daily 03:30 AM `systemd --user` timer
 ```bash
-echo 'SITE_URL=https://yourdomain.com' >> /home/ubuntu/Desktop/Web/.env
-cd /home/ubuntu/Desktop/Web
-export PATH="$HOME/.local/node/bin:$PATH"
-npm run build
-systemctl --user restart khw-web.service
-```
-> **Note:** Your Tailscale VPN stays active privately in the background so `server.py` continues talking to your remote Tailscale GPU LLM (`http://100.78.147.70:18080/v1`) seamlessly!
+cd ~/Desktop/Web
 
-### 2.6 Recommended Cloudflare Settings (1-Minute Polish)
-- **SSL/TLS → Overview:** Set mode to **Full** (Cloudflare terminates HTTPS at edge → encrypted tunnel to `127.0.0.1:8000`).
-- **Network:** Ensure **WebSockets** is ON.
-- **Caching:** Do **not** cache `/api/*` or HTML (`server.py` already emits `Cache-Control: no-cache` on HTML and `no-store` on APIs so fresh Studio publishes show immediately!).
-
-### 2.7 Cloudflare Access Owner Auth *(Free for up to 50 users, coexists with TOTP!)*
-Purrfolio supports **Dual-Auth**: you can log in once via **Cloudflare Access** (Email 6-digit OTP or Sign in with Google) on your public domain while keeping your existing **Passphrase + Google Authenticator TOTP** active as a local/Tailscale fallback!
-
-1. Open **Cloudflare One (`https://one.dash.cloudflare.com/`) → Access → Applications → Add an application → Self-hosted**.
-2. Name it **`Purrfolio Studio`** and set **Session Duration** (e.g., `7 days` or `1 month`).
-3. Under **Application domain**, add **2 paths** on your domain (do **not** protect `/` or `/api/chat` so public visitors stay unaffected!):
-   - `yourdomain.com` · Path: `studio` *(covers `/studio` and `/studio/*`)*
-   - `yourdomain.com` · Path: `api/edit` *(covers `/api/edit/*`)*
-4. Add a Policy:
-   - **Policy name:** `Owner Only` · **Action:** `Allow`
-   - **Include → Emails:** `jordankhwu@gmail.com` *(your email)*
-5. Under **Login methods**, enable **One-time PIN** (zero setup) and/or **Google** (under **Settings → Authentication → Login methods**).
-6. Save the application, then copy two values from Cloudflare One:
-   - Your **Team Domain** (found in **Settings → Custom Pages** or top bar, e.g., `myteam.cloudflareaccess.com`)
-   - The **Application Audience (AUD) Tag** (shown on your `Purrfolio Studio` app page)
-7. Add those 3 lines to `/home/ubuntu/Desktop/Web/.env` (mode `0600`, gitignored):
-   ```env
-   CF_ACCESS_TEAM_DOMAIN=myteam.cloudflareaccess.com
-   CF_ACCESS_AUD=<paste-your-64-char-AUD-tag>
-   CF_ACCESS_ALLOWED_EMAIL=jordankhwu@gmail.com
-   ```
-8. `server.py` reads `.env` dynamically and cryptographically verifies Cloudflare's signed RS256 `CF_Authorization` cookie & `Cf-Access-Jwt-Assertion` header against `https://<team>.cloudflareaccess.com/cdn-cgi/access/certs` — **zero double-login**, and once signed in at `/studio`, the Edit pencil icon, Inline Editor, QuickSpark, and Noir `AI Edit` unlock automatically across every page!
-
----
-
-## Part 3 — Automated Whole-Project Backup to Google Drive (`rclone`)
-
-### 3.1 Install `rclone`
-```bash
-curl -fsSL https://rclone.org/install.sh | sudo bash
-rclone version
-```
-
-### 3.2 Connect Google Drive (`gdrive:`)
-```bash
-rclone config
-```
-- `n` → name: **`gdrive`**
-- Storage: **`drive`** (Google Drive)
-- `client_id` / `client_secret`: press Enter (defaults)
-- `scope`: choose **`3`** (`drive.file` — safer, only accesses files created by rclone) or **`1`** (full drive)
-- `service_account_file`: Enter · Advanced config: `n`
-- **Auto config:** choose `y` if on desktop with a browser; choose `n` over headless SSH and run the printed `rclone authorize "drive"` on your laptop browser, then paste the token back.
-- Team/Shared drive: `n` → Confirm `y` → `q`.
-
-Verify: `rclone lsd gdrive:`
-
-### 3.3 *(Recommended)* Add Encrypted Remote for Private Secrets (`gdrive-crypt:`)
-```bash
-rclone config
-# n -> name: gdrive-crypt
-# Storage: crypt
-# remote: gdrive:Purrfolio/private-encrypted
-# filename_encryption: standard
-# directory_name_encryption: true
-# Enter a strong password (save it in your password manager!)
-```
-
-### 3.4 Test & Schedule Daily Automatic Backups (03:30 AM)
-```bash
-cd /home/ubuntu/Desktop/Web
-
-# Dry-run first (uploads nothing):
+# Test without uploading:
 bash scripts/backup-gdrive.sh --dry-run
 
-# Run real backup now:
+# Run real backup now (syncs mirror/ + 30-day snapshots/ + optional gdrive-crypt/):
 bash scripts/backup-gdrive.sh
 
-# Enable daily 03:30 AM systemd user timer:
+# Install and start the 03:30 AM daily timer:
 mkdir -p ~/.config/systemd/user
 cp scripts/purrfolio-backup.service scripts/purrfolio-backup.timer ~/.config/systemd/user/
 systemctl --user daemon-reload
 systemctl --user enable --now purrfolio-backup.timer
-systemctl --user list-timers
+systemctl --user list-timers purrfolio-backup.timer
 ```
 
-### 3.5 How to Restore Anytime
-```bash
-# Restore a dated snapshot (notes, projects, cat photos, music sheets, code):
-rclone copy gdrive:Purrfolio/snapshots/purrfolio-2026-12-26.tar.gz /tmp/
-mkdir -p ~/Purrfolio-restored
-tar -xzf /tmp/purrfolio-2026-12-26.tar.gz -C ~/Purrfolio-restored/
+---
 
-# Restore encrypted private dotfiles (.env, auth, LLM settings, inbox, material/):
-rclone copy gdrive-crypt:Purrfolio-Private ~/Purrfolio-restored/
+## Part 5 — Quick Disaster Recovery & Verification Checklist
+
+After rebuilding on a brand-new machine, run these 5 verification checks:
+```bash
+cd ~/Desktop/Web && export PATH="$HOME/.local/node/bin:$PATH"
+npm run verify                                                   # 6/6 Core + PC + Phone gates PASS
+systemctl --user status khw-web.service                          # Active (running) on 127.0.0.1:8000
+sudo systemctl status cloudflared.service                        # Active (running) over QUIC
+systemctl --user list-timers purrfolio-backup.timer              # Next 03:30 daily run scheduled
+curl -sSI -A "Mozilla/5.0" https://www.jordankhwu.dev/studio/    # HTTP/2 302 -> Cloudflare Access
 ```

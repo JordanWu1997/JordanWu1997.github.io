@@ -1,12 +1,12 @@
-# Verification Report — 2026-12-26T09:49:04.180Z
+# Verification Report — 2026-12-26T10:15:01.837Z
 
 **Overall Status:** `ALL GATES PASS` (6/6 passed)
 
 | Track | Gate | Result | Evidence |
 |---|---|---|---|
-| Core | Gate 1 — Content, Privacy & Schema | PASS | 15 projects, 54 notes, sparks.json valid, git clean, 0 private files |
-| Core | Gate 2 — Astro Build & Pagefind | PASS | 82 pages built, 7588 words indexed |
-| Core | Gate 3 — DESIGN.md, CSS Layers, Privacy & Agent Endpoints | PASS | DESIGN.md OK (0 contrast violations), @layer components(8771) < @layer utilities(17361), 124 graph nodes |
+| Core | Gate 1 — Content, Privacy & Schema | PASS | 15 projects, 55 notes, sparks.json valid, git clean, 0 private files |
+| Core | Gate 2 — Astro Build & Pagefind | PASS | 83 pages built, 7907 words indexed |
+| Core | Gate 3 — DESIGN.md, CSS Layers, Privacy & Agent Endpoints | PASS | DESIGN.md OK (0 contrast violations), @layer components(8771) < @layer utilities(17361), 126 graph nodes |
 | Track A (PC) | Gate 4A — Desktop 1280x800 Runtime, 4 Layouts, Settings Tab & Page Picker | PASS | FloatingAgent.astro_astro_type_script_index_0_lang.-Cvp9Ei0.js: 0 errors, BigCat=ON, CareDock=ON, SettingsTab=OK, PageAgentContext=OK, /engineering/=OK |
 | Track B (Phone) | Gate 4B — Mobile 390x844 Android + iOS Keyboard, Voice & RWD | PASS | interactive-widget=resizes-content OK, Android 0px-gap inset:0 OK, iOS VV sync OK, long-press voice + Compact defaults verified |
 | Core | Gate 6 — Live Server, MCP, Evals & Security Contract | PASS | Live FloatingAgent.astro_astro_type_script_index_0_lang.-Cvp9Ei0.js, LLM=local-llamacpp, MCP=4 tools OK, Evals=5 cases OK, unauth=401 |

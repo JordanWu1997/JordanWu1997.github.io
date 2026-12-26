@@ -105,7 +105,11 @@ const designMdRaw = fs.existsSync(path.join(ROOT, 'DESIGN.md'))
 const kittyAgentMdRaw = fs.existsSync(path.join(ROOT, 'KITTY_AGENT.md'))
   ? fs.readFileSync(path.join(ROOT, 'KITTY_AGENT.md'), 'utf8')
   : '';
+const deployGuideRaw = fs.existsSync(path.join(ROOT, 'docs', 'DEPLOYMENT_AND_BACKUP_GUIDE.md'))
+  ? fs.readFileSync(path.join(ROOT, 'docs', 'DEPLOYMENT_AND_BACKUP_GUIDE.md'), 'utf8')
+  : '';
 const templates = [
+  { id: 'deploy', label: 'DEPLOYMENT_AND_BACKUP_GUIDE.md', title: '3-Tier Production Deployment & Bare-Metal Rebuild Guide', desc: 'Complete step-by-step runbook: Cloudflare Tunnel + Access Dual-Auth, GitHub Showcase sync & daily rclone Google Drive backups.', content: deployGuideRaw },
   { id: 'design', label: 'DESIGN.md', title: 'UI Design System Guide (awesome-design-md)', desc: 'YAML tokens, dual-theme contrast contract, components & agent rules.', content: designMdRaw },
   { id: 'kitty', label: 'KITTY_AGENT.md', title: '2.5D Autonomous Kitty Simulator Guide (Noir)', desc: 'Fixed-timestep physics, DOM playground scanner, utility AI, needs & personality spec.', content: kittyAgentMdRaw },
   ...[
@@ -135,9 +139,15 @@ const subsystems = [
   },
   {
     name: 'Single-Port Python Sidecar & MCP Server',
-    files: 'server.py',
-    role: 'Hosts static dist/ alongside /api/* behind Tailscale Funnel: TOTP + passphrase auth, trusted-browser cookies, SSE LLM proxy with Trace telemetry & unified diffs, JSON-RPC 2.0 MCP (/api/mcp), 5-case Live RAG Evals, VLM Vision Suggest, Git auto-commit/history/restore, and Astro rebuild orchestration.',
-    invariant: 'All /api/edit/* require owner session (401 unauth); deletion approval gate',
+    files: 'server.py, scripts/khw-web.service, scripts/install-service.sh',
+    role: 'Hosts static dist/ alongside /api/* behind Cloudflare Tunnel (127.0.0.1:8000): Dual-Auth (Cloudflare Access RS256 JWKS verification + TOTP local fallback), SSE LLM proxy with Trace telemetry & unified diffs, JSON-RPC 2.0 MCP (/api/mcp), 5-case Live RAG Evals, VLM Vision Suggest, Git auto-commit/history/restore, and Astro rebuild orchestration.',
+    invariant: 'All /api/edit/* blocked at Cloudflare edge (302) & origin (401); deletion approval gate',
+  },
+  {
+    name: '3-Tier Production Ops & Disaster Recovery',
+    files: 'scripts/sync-public-github.sh, scripts/backup-gdrive.sh, scripts/purrfolio-backup.timer, docs/DEPLOYMENT_AND_BACKUP_GUIDE.md',
+    role: 'Separates Tier 1 live self-hosted observatory (www.jordankhwu.dev via cloudflared + Cloudflare Access), Tier 2 leak-proof public GitHub showcase & 24/7 static fallback (Purrfolio + JordanWu1997.github.io), and Tier 3 nightly 03:30 rclone Google Drive mirror + 30-day rolling snapshots.',
+    invariant: '0 personal files/secrets in public GitHub; daily verified offsite snapshots',
   },
   {
     name: 'Co-Work Studio CMS & Inline Notion Editor',
@@ -266,6 +276,17 @@ const roadmap = [
       'Long-Note Ergonomics (Reading Time, collapsible TOC, progressive KaTeX math rendering, Related Notes & Prev/Next nav), per-page dynamic SVG OpenGraph social cards (/og/...svg), starter placeholder cleanup & 24/7 systemd service installer (scripts/install-service.sh)',
     ],
   },
+  {
+    phase: 'shipped',
+    badge: 'Production Ops · Shipped ✓ (v5.2)',
+    title: '3-Tier Deployment, Cloudflare Access Dual-Auth & Offsite Disaster Recovery',
+    items: [
+      'Tier 1 Live Observatory (https://www.jordankhwu.dev): Cloudflare Registrar + QUIC Cloudflare Tunnel (cloudflared.service) -> 24/7 systemd khw-web.service with private Tailscale LLM backend',
+      'Cloudflare Access RS256 Dual-Auth (ADR-006): Edge-enforced owner protection on /studio & /api/edit + fail-closed JWKS verification in server.py (zero double-login across every page, coexisting with local TOTP fallback)',
+      'Tier 2 Public Showcase & 24/7 Static Fallback: Leak-proof scripts/sync-public-github.sh + PUBLIC_SHOWCASE_ONLY=1 syncing Work/Resume/System ONLY to JordanWu1997/Purrfolio & JordanWu1997.github.io',
+      'Tier 3 Offsite Backup & Rebuild Runbook: ARM64 rclone Google Drive live mirror + 30-day rolling .tar.gz snapshots scheduled daily at 03:30 via purrfolio-backup.timer + bare-metal recovery guide',
+    ],
+  },
 ];
 
 const passCount = verifyRows.filter((r) => r.result === 'PASS').length;
@@ -331,6 +352,7 @@ function fmtDate(d: Date) {
         <a href="#adrs" class="pill-filter py-1.5 px-3 text-xs">4. ADRs ({adrs.length})</a>
         <a href="#build-logs" class="pill-filter py-1.5 px-3 text-xs">5. Build Logs ({buildLogs.length})</a>
         <a href="#roadmap" class="pill-filter py-1.5 px-3 text-xs">6. Roadmap</a>
+        <a href="#rebuild-ops" class="pill-filter py-1.5 px-3 text-xs">7. Rebuild &amp; Ops</a>
       </nav>
       <button
         type="button"
@@ -349,7 +371,7 @@ function fmtDate(d: Date) {
         <p class="eyebrow">01 · System Topology</p>
         <h2 class="text-2xl sm:text-3xl text-[var(--ink)] mt-1">System Architecture Blueprint</h2>
       </div>
-      <span class="font-mono text-xs text-[var(--muted)]">Zero-DB · Git-Native · Single-Port Tailscale Funnel</span>
+      <span class="font-mono text-xs text-[var(--muted)]">Zero-DB · Git-Native · 3-Tier Cloudflare Tunnel + Access + rclone</span>
     </div>
 
     <!-- Crisp Theme-Adaptive Inline SVG Architecture Diagram -->
@@ -384,20 +406,20 @@ function fmtDate(d: Date) {
 
         <!-- Down Arrow to Edge/Sidecar -->
         <line x1="460" y1="108" x2="460" y2="144" stroke="var(--accent)" stroke-width="2" marker-end="url(#eng-arrow)" />
-        <rect x="336" y="116" width="248" height="20" rx="10" fill="var(--card)" stroke="var(--line-strong)" />
-        <text x="460" y="130" text-anchor="middle" font-size="10" font-family="var(--font-mono)" fill="var(--ink)">HTTPS · Tailscale Funnel → 127.0.0.1:8000</text>
+        <rect x="276" y="116" width="368" height="20" rx="10" fill="var(--card)" stroke="var(--line-strong)" />
+        <text x="460" y="130" text-anchor="middle" font-size="10" font-family="var(--font-mono)" fill="var(--ink)">HTTPS · Cloudflare Tunnel + Access → 127.0.0.1:8000</text>
 
         <!-- Layer 2: Python Sidecar Server -->
         <rect x="18" y="148" width="884" height="104" rx="14" fill="var(--card)" stroke="var(--accent)" stroke-width="1.6" />
-        <text x="36" y="171" font-size="11" font-weight="700" fill="var(--accent)" font-family="var(--font-mono)">EDGE &amp; SIDECAR LAYER · server.py (ZERO-DEPENDENCY PYTHON HTTP + SSE)</text>
+        <text x="36" y="171" font-size="11" font-weight="700" fill="var(--accent)" font-family="var(--font-mono)">EDGE &amp; SIDECAR LAYER · server.py (khw-web.service · HTTP + SSE)</text>
 
         <rect x="36" y="184" width="196" height="52" rx="9" fill="var(--surface)" stroke="var(--line)" />
         <text x="134" y="205" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">Static, MCP &amp; Evals</text>
         <text x="134" y="222" text-anchor="middle" font-size="10" fill="var(--muted)">dist/ · /api/mcp · /api/agent/evals</text>
 
         <rect x="248" y="184" width="206" height="52" rx="9" fill="var(--surface)" stroke="var(--line)" />
-        <text x="351" y="205" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">Owner Auth &amp; Git Safety</text>
-        <text x="351" y="222" text-anchor="middle" font-size="10" fill="var(--muted)">TOTP Cookie · Auto-Commit · Restore</text>
+        <text x="351" y="205" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">Dual-Auth &amp; Git Safety</text>
+        <text x="351" y="222" text-anchor="middle" font-size="10" fill="var(--muted)">CF Access RS256 + TOTP · Auto-Commit</text>
 
         <rect x="470" y="184" width="206" height="52" rx="9" fill="var(--accent-tint)" stroke="var(--accent)" />
         <text x="573" y="205" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">Agentic Tool Loop</text>
@@ -799,7 +821,7 @@ function fmtDate(d: Date) {
   </section>
 
   <!-- SECTION 6: PLATFORM ROADMAP -->
-  <section id="roadmap" class="container-editorial py-10 pb-16 max-w-5xl border-t border-[var(--line)] scroll-mt-20">
+  <section id="roadmap" class="container-editorial py-10 max-w-5xl border-t border-[var(--line)] scroll-mt-20">
     <p class="eyebrow">06 · Living Roadmap</p>
     <h2 class="text-2xl sm:text-3xl text-[var(--ink)] mt-1">Platform Roadmap</h2>
     <p class="mt-2 max-w-[66ch] text-sm sm:text-base text-[var(--text)] leading-relaxed">
@@ -838,6 +860,112 @@ function fmtDate(d: Date) {
             ))}
           </ul>
         </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- SECTION 7: PRODUCTION OPS & BARE-METAL REBUILD RUNBOOK -->
+  <section id="rebuild-ops" class="container-editorial py-10 pb-16 max-w-5xl border-t border-[var(--line)] scroll-mt-20">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+      <div>
+        <p class="eyebrow">07 · Production Ops &amp; Disaster Recovery</p>
+        <h2 class="text-2xl sm:text-3xl text-[var(--ink)] mt-1">3-Tier Production Architecture &amp; Rebuild Runbook</h2>
+      </div>
+      <span class="chip font-mono text-[11px] text-[var(--ok)] border-[var(--ok)]/35 bg-[var(--ok-tint)]">
+        ✓ Bare-Metal Rebuildable (~15 min)
+      </span>
+    </div>
+    <p class="mt-2 max-w-[68ch] text-sm sm:text-base text-[var(--text)] leading-relaxed">
+      Everything required to operate or rebuild <strong>Purrfolio</strong> from scratch on a fresh Ubuntu server — separating live full-stack hosting, public open-source fallback, and nightly offsite disaster recovery.
+    </p>
+
+    <!-- 3-Tier Summary Cards -->
+    <div class="mt-6 grid md:grid-cols-3 gap-3.5">
+      <div class="card min-w-0 p-4 space-y-2 border-[var(--accent-soft)]">
+        <span class="chip font-mono text-[10.5px] text-[var(--accent)] border-[var(--accent-soft)] bg-[var(--accent-tint)]">Tier 1 · Full Observatory</span>
+        <h3 class="text-sm font-semibold text-[var(--ink)]">Self-Hosted + Cloudflare Edge</h3>
+        <p class="font-mono text-[11px] text-[var(--accent)] break-all">https://www.jordankhwu.dev</p>
+        <p class="text-xs text-[var(--text)] leading-relaxed">
+          <code>cloudflared.service</code> (QUIC tunnel) → <code>khw-web.service</code> (<code>127.0.0.1:8000</code>). Protected on <code>/studio</code> &amp; <code>/api/edit</code> by <strong>Cloudflare Access RS256 Dual-Auth</strong> + local TOTP fallback, backed by private Tailscale GPU LLM.
+        </p>
+      </div>
+      <div class="card min-w-0 p-4 space-y-2">
+        <span class="chip font-mono text-[10.5px]">Tier 2 · Public Fallback</span>
+        <h3 class="text-sm font-semibold text-[var(--ink)]">GitHub Showcase &amp; Pages</h3>
+        <p class="font-mono text-[11px] text-[var(--accent)] break-all">jordanwu1997.github.io</p>
+        <p class="text-xs text-[var(--text)] leading-relaxed">
+          Exported via <code>scripts/sync-public-github.sh --push-all</code> with <code>PUBLIC_SHOWCASE_ONLY=1</code>. Publishes Work, Resume &amp; Engineering Hub ONLY (<strong>0</strong> personal notes, cats, sheets, sparks, or secrets) with auto-link to the live observatory.
+        </p>
+      </div>
+      <div class="card min-w-0 p-4 space-y-2">
+        <span class="chip font-mono text-[10.5px] text-[var(--ok)] border-[var(--ok)]/35 bg-[var(--ok-tint)]">Tier 3 · Offsite Backup</span>
+        <h3 class="text-sm font-semibold text-[var(--ink)]">Daily rclone Google Drive</h3>
+        <p class="font-mono text-[11px] text-[var(--accent)] break-all">gdrive:Purrfolio/ (03:30 Daily)</p>
+        <p class="text-xs text-[var(--text)] leading-relaxed">
+          <code>purrfolio-backup.timer</code> runs <code>scripts/backup-gdrive.sh</code> nightly: live <code>mirror/</code> + compressed 30-day rolling <code>snapshots/*.tar.gz</code> + optional encrypted <code>gdrive-crypt:</code> vault for private dotfiles &amp; <code>material/</code>.
+        </p>
+      </div>
+    </div>
+
+    <!-- Step-by-Step Bare-Metal Rebuild Steps -->
+    <div class="mt-6 space-y-3">
+      {[
+        {
+          step: 'STEP 1 · Restore Host, Dependencies & 24/7 Service',
+          summary: 'Ubuntu packages, Node 20+, Google Drive restore (or GitHub clone), .env, TOTP fallback & khw-web.service',
+          cmd: `sudo apt-get update && sudo apt-get install -y git curl rsync python3 python3-cryptography
+# Restore full observatory from Google Drive (or git clone git@github.com:JordanWu1997/Purrfolio.git ~/Desktop/Web):
+~/.local/bin/rclone sync gdrive:Purrfolio/mirror ~/Desktop/Web
+cd ~/Desktop/Web && export PATH="$HOME/.local/node/bin:$PATH"
+npm ci && python3 server.py --init-auth
+# Create chmod 600 .env with SITE_URL, LLM_BASE_URL, STUDIO_PASSPHRASE, CF_ACCESS_TEAM_DOMAIN, CF_ACCESS_AUD, CF_ACCESS_ALLOWED_EMAIL
+npm run build && bash scripts/install-service.sh
+systemctl --user status khw-web.service`,
+        },
+        {
+          step: 'STEP 2 · Cloudflare Tunnel (cloudflared) & Cloudflare Access Dual-Auth',
+          summary: 'Expose 127.0.0.1:8000 at www.jordankhwu.dev with zero open firewall ports + RS256 edge login',
+          cmd: `# 1. Install cloudflared & connect Tunnel token from Cloudflare One -> Networks -> Connectors -> Cloudflare Tunnels:
+sudo cloudflared service install <YOUR_TUNNEL_TOKEN>
+#    Published application route: www.jordankhwu.dev -> HTTP 127.0.0.1:8000  (SSL/TLS mode: Full)
+
+# 2. Cloudflare One -> Access controls -> Applications -> Self-hosted -> Public DNS:
+#    Paths: www.jordankhwu.dev/studio  AND  www.jordankhwu.dev/api/edit   (leave / and /api/chat public!)
+#    Policy: Allow -> Include Emails: jordankhwu@gmail.com  |  Auth: Accept all available identity providers
+#    Paste Team Domain & AUD Tag into .env -> verify live edge protection:
+curl -sSI -A "Mozilla/5.0" https://www.jordankhwu.dev/ | head -n 1         # Expect HTTP/2 200
+curl -sSI -A "Mozilla/5.0" https://www.jordankhwu.dev/studio/ | head -n 1  # Expect HTTP/2 302 -> *.cloudflareaccess.com`,
+        },
+        {
+          step: 'STEP 3 · Public GitHub SSH Sync & Daily rclone Google Drive Timer',
+          summary: 'Reconnect clean public showcase push & nightly 03:30 offsite backup timer',
+          cmd: `# Public GitHub Showcase + 24/7 github.io static fallback (SSH key at ~/.ssh/id_ed25519_github):
+bash scripts/sync-public-github.sh --dry-run
+bash scripts/sync-public-github.sh --push-all
+
+# Install rclone into ~/.local/bin/rclone (arm64/amd64), authorize 'gdrive:' (+ optional 'gdrive-crypt:'):
+~/.local/bin/rclone config
+bash scripts/backup-gdrive.sh --dry-run && bash scripts/backup-gdrive.sh
+
+# Enable daily 03:30 systemd --user timer:
+mkdir -p ~/.config/systemd/user
+cp scripts/purrfolio-backup.service scripts/purrfolio-backup.timer ~/.config/systemd/user/
+systemctl --user daemon-reload && systemctl --user enable --now purrfolio-backup.timer
+systemctl --user list-timers purrfolio-backup.timer`,
+        },
+      ].map((block, idx) => (
+        <details class="card min-w-0 overflow-hidden" open={idx === 0}>
+          <summary class="p-4 cursor-pointer list-none flex flex-wrap items-center justify-between gap-2 hover:bg-[var(--surface)]/60">
+            <div class="min-w-0">
+              <div class="font-mono text-xs font-bold text-[var(--accent)]">{block.step}</div>
+              <div class="text-xs text-[var(--muted)] mt-0.5">{block.summary}</div>
+            </div>
+            <span class="text-xs text-[var(--muted)] shrink-0">▾</span>
+          </summary>
+          <div class="border-t border-[var(--line)] bg-[var(--surface)]/75 p-3.5 overflow-x-auto">
+            <pre class="font-mono text-[11px] leading-relaxed text-[var(--ink)] whitespace-pre">{block.cmd}</pre>
+          </div>
+        </details>
       ))}
     </div>
   </section>

@@ -88,7 +88,7 @@ Most personal websites are static brochures that quickly go stale. This project 
 
 ---
 
-## System Architecture
+## System Architecture (3-Tier Production Topology)
 
 ```mermaid
 flowchart TD
@@ -99,19 +99,31 @@ flowchart TD
     D["Interactive Views\nKnowledge Graph · Live RAG Demo\nTailored Resume · Sheet Practice Mode"]
   end
 
-  subgraph Sidecar["Single-Port Python 3 Sidecar · server.py (127.0.0.1:8000 behind Tailscale Funnel)"]
+  subgraph Edge["Cloudflare Edge · www.jordankhwu.dev"]
+    CF["Cloudflare Tunnel (cloudflared QUIC)\n+ Cloudflare Access (Public DNS)\n/studio & /api/edit -> Edge 302"]
+  end
+
+  subgraph Sidecar["Tier 1 · Self-Hosted Python 3 Sidecar · server.py (127.0.0.1:8000 · khw-web.service)"]
     E["Static dist/ + Dynamic OG SVGs\nService Worker (/sw.js) + PWA Manifest"]
     F["Public AI & Discovery APIs\n/api/chat · /api/text-assist · /api/rag/inspect\n/api/mcp (JSON-RPC 2.0) · /api/agent/evals"]
-    G["TOTP + Passphrase Auth Gate (401)\n/api/edit/* CRUD · Approval-Gated Delete\nLLM Settings & Live Rate-Limit Tuner"]
+    G["Dual-Auth Gate (CF Access RS256 JWT + TOTP)\n/api/edit/* CRUD · Approval-Gated Delete\nLLM Settings & Live Rate-Limit Tuner"]
     H["Git-Native & Local State\nMarkdown Content · sparks.json · noir-memory.json\nZero-Cookie Telemetry · Private Contact Inbox"]
   end
 
-  subgraph Model["Private OpenAI-Compatible /v1 Runtime (Tailscale / Local)"]
+  subgraph Model["Private OpenAI-Compatible /v1 Runtime (Tailscale Mesh)"]
     I["OpenAI-Compatible LLM Endpoint\n/v1/models · /v1/chat/completions (SSE + Tools + VLM)\nOptional /v1/embeddings & /v1/audio/transcriptions"]
   end
 
-  Client <-->|"HTTPS · Tailscale Funnel"| Sidecar
-  Sidecar <-->|"Private Tailscale / LAN"| Model
+  subgraph Ops["Tier 2 & Tier 3 · Public Fallback & Offsite Backup"]
+    GH["Tier 2 · Public GitHub Showcase\nPurrfolio + JordanWu1997.github.io\n(Work + Resume + System ONLY · 0 Private Data)"]
+    GD["Tier 3 · Daily rclone Google Drive\n03:30 Timer -> mirror/ + 30d snapshots/\n+ Optional gdrive-crypt Private Vault"]
+  end
+
+  Client <-->|"HTTPS (Full SSL)"| Edge
+  Edge <-->|"Encrypted Tunnel -> 127.0.0.1:8000"| Sidecar
+  Sidecar <-->|"Private Tailscale Mesh"| Model
+  Sidecar -.->|"sync-public-github.sh"| GH
+  Sidecar -.->|"backup-gdrive.sh (03:30)"| GD
 ```
 
 ---
@@ -146,42 +158,139 @@ flowchart TD
 
 ---
 
-## Quick Start
+## Complete Rebuild & 3-Tier Production Deployment Guide
 
-> If Node.js is installed under `~/.local/node`, ensure it is on your `PATH`.
+Follow this end-to-end runbook to rebuild the entire **Purrfolio** stack from scratch on a fresh Ubuntu machine (tested on Ubuntu 22.04 `aarch64` & `x86_64`). Full reference is also kept in [`docs/DEPLOYMENT_AND_BACKUP_GUIDE.md`](./docs/DEPLOYMENT_AND_BACKUP_GUIDE.md).
+
+### Step 1 — Host Prerequisites, Restore & Build
 
 ```bash
+# 1. System packages (python3-cryptography enables Cloudflare Access RS256 JWT verification)
+sudo apt-get update && sudo apt-get install -y git curl rsync python3 python3-cryptography
+
+# 2. Restore full personal vault from Google Drive backup (Tier 3) OR clone clean public repo:
+# Option A (Full Restore with Notes, Cats, Sheets & Media):
+#   ~/.local/bin/rclone sync gdrive:Purrfolio/mirror ~/Desktop/Web
+#   # Optional encrypted dotfiles (.env, .studio_auth.json, material/):
+#   ~/.local/bin/rclone copy gdrive-crypt:Purrfolio-Private ~/Desktop/Web
+# Option B (Fresh Public Codebase Clone):
+git clone git@github.com:JordanWu1997/Purrfolio.git ~/Desktop/Web
+cd ~/Desktop/Web
+
+# 3. Ensure Node.js 20+ is on PATH (e.g. ~/.local/node/bin)
 export PATH="$HOME/.local/node/bin:$PATH"
+npm ci
 
-# 1. Install dependencies
-npm install
-
-# 2. Initialize owner TOTP + passphrase auth for Studio (/studio/)
+# 4. Initialize local TOTP + Passphrase fallback auth (for localhost / Tailscale)
 python3 server.py --init-auth
 
-# 3. Build static Astro site + Pagefind offline search index
+# 5. Create private .env (chmod 600 .env — never committed to git)
+cat <<'EOF' > .env
+SITE_URL=https://www.jordankhwu.dev
+LLM_BASE_URL=http://<YOUR_TAILSCALE_LLM_IP>:18080/v1
+STUDIO_PASSPHRASE=<your-strong-passphrase>
+
+# Cloudflare Access Dual-Auth (fail-closed until all 3 are set)
+CF_ACCESS_TEAM_DOMAIN=<your-team>.cloudflareaccess.com
+CF_ACCESS_AUD=<64-char-application-audience-tag>
+CF_ACCESS_ALLOWED_EMAIL=jordankhwu@gmail.com
+EOF
+chmod 600 .env
+
+# 6. Build static Astro site + Pagefind offline search index & install 24/7 systemd --user daemon
 npm run build
-
-# 4. Serve dist/ + APIs on a single port (default 8000)
-python3 server.py --port 8000 --bind 127.0.0.1 --dir dist
-```
-
-Open **http://127.0.0.1:8000/** (or expose port `8000` via `tailscale funnel 8000`).
-
-### 24/7 Production Daemon (`systemd --user`)
-
-```bash
 bash scripts/install-service.sh
+systemctl --user status khw-web.service
+curl -sS http://127.0.0.1:8000/api/auth/status
 ```
 
-Installs [scripts/khw-web.service](./scripts/khw-web.service) with `Restart=always` and `loginctl enable-linger` so the site stays online across reboots.
+### Step 2 — Tier 1: Cloudflare Tunnel + Cloudflare Access Dual-Auth
 
-### Deploying Static Mirror to GitHub Pages
+Expose `127.0.0.1:8000` at **`https://www.jordankhwu.dev`** with zero open router ports and edge-enforced owner auth:
 
-The repository includes [`.github/workflows/deploy-pages.yml`](./.github/workflows/deploy-pages.yml), which builds `dist/` and deploys to GitHub Pages on every push to `main` (or manual `workflow_dispatch`).
+1. **Install `cloudflared`:**
+   ```bash
+   curl -fsSL https://pkg.cloudflare.com/cloudflare-main.gpg | sudo tee /usr/share/keyrings/cloudflare-main.gpg >/dev/null
+   echo 'deb [signed-by=/usr/share/keyrings/cloudflare-main.gpg] https://pkg.cloudflare.com/cloudflared any main' | sudo tee /etc/apt/sources.list.d/cloudflared.list
+   sudo apt-get update && sudo apt-get install -y cloudflared
+   ```
+2. **Create Tunnel in Cloudflare One (`https://one.dash.cloudflare.com/`) → Networks → Connectors → Cloudflare Tunnels:**
+   - Install the tunnel service with the token Cloudflare provides:
+     ```bash
+     sudo cloudflared service install <YOUR_TUNNEL_TOKEN>
+     sudo systemctl status cloudflared.service
+     ```
+   - In the tunnel's **Published application routes** tab, map **Subdomain:** `www`, **Domain:** `jordankhwu.dev` → **Service Type:** `HTTP`, **URL:** `127.0.0.1:8000`.
+   - Under **Cloudflare Dashboard → SSL/TLS → Overview**, ensure mode is **Full**.
+3. **Enable Cloudflare Access (Edge Auth + Zero Double-Login alongside TOTP):**
+   - Go to **Cloudflare One → Access controls → Applications → Add an application → Self-hosted → Public DNS**.
+   - Add **2 paths** on your exact subdomain (leave `/` and `/api/chat` public!):
+     - `www.jordankhwu.dev` · Path: `studio`
+     - `www.jordankhwu.dev` · Path: `api/edit`
+   - Add policy: **Action:** `Allow` · **Include → Emails:** `jordankhwu@gmail.com`.
+   - Leave **Accept all available identity providers** enabled (gives built-in Email 6-digit OTP; optionally add Google/GitHub later).
+   - Copy **Team Domain** (`<team>.cloudflareaccess.com`) and **Application Audience (AUD) Tag** into `.env` (Step 1). `server.py` reads `.env` dynamically and verifies Cloudflare's RS256 JWT (`CF_Authorization` cookie & `Cf-Access-Jwt-Assertion` header) against `/cdn-cgi/access/certs` — unlocking Studio, Inline Editor, QuickSpark & Noir `AI Edit` across every page with zero double-login, while local TOTP remains active on `localhost` / Tailscale.
+4. **Verify live edge protection:**
+   ```bash
+   curl -sSI -A "Mozilla/5.0" https://www.jordankhwu.dev/ | head -n 1         # HTTP/2 200 (public)
+   curl -sSI -A "Mozilla/5.0" https://www.jordankhwu.dev/studio/ | head -n 1  # HTTP/2 302 -> Cloudflare Access
+   ```
 
-- **GitHub Pages (static mirror):** Serves the complete editorial site, **Pagefind** offline search, interactive **Knowledge Graph**, **2.5D Noir kitty playground**, dynamic OG SVG cards, and `/llms.txt` / `/resume.md`.
-- **Self-hosted `server.py` + Tailscale Funnel (full stack):** Adds live OpenAI-compatible LLM chat, Hybrid RAG inspection, MCP server (`/api/mcp`), TOTP-protected Studio CMS (`/studio/`), Contact Inbox, and zero-cookie telemetry.
+### Step 3 — Tier 2: Leak-Proof Public GitHub Showcase & 24/7 `github.io` Fallback
+
+1. **Generate & register a dedicated SSH key** at `https://github.com/settings/keys`:
+   ```bash
+   ssh-keygen -t ed25519 -C "jordankhwu@gmail.com" -f ~/.ssh/id_ed25519_github -N ""
+   cat <<'EOF' >> ~/.ssh/config
+   Host github.com
+     HostName github.com
+     User git
+     IdentityFile ~/.ssh/id_ed25519_github
+     IdentitiesOnly yes
+   EOF
+   chmod 600 ~/.ssh/config && ssh -T git@github.com
+   ```
+2. **Sync clean public snapshots** (strips all personal notes, cat albums, music sheets, uploads, `sparks.json`, `noir-memory.json`, and secrets, with hard safety aborts):
+   ```bash
+   bash scripts/sync-public-github.sh --dry-run    # Verify 0 personal files & 0 secrets
+   bash scripts/sync-public-github.sh --push-all   # Push to Purrfolio + JordanWu1997.github.io
+   ```
+3. On `JordanWu1997/JordanWu1997.github.io` → **Settings → Pages → Source: GitHub Actions**. [`.github/workflows/deploy-pages.yml`](./.github/workflows/deploy-pages.yml) builds with `PUBLIC_SHOWCASE_ONLY=1` and links straight to `https://www.jordankhwu.dev`, while running clean CI build verification on `Purrfolio`.
+
+### Step 4 — Tier 3: Automated Daily Google Drive Backup (`rclone`)
+
+1. **Install official `rclone` into `~/.local/bin/rclone` (zero `sudo`, ARM64 or `amd64`):**
+   ```bash
+   ARCH="arm64"  # use "amd64" on x86_64
+   mkdir -p ~/.local/bin /tmp/rclone-dl
+   curl -fsSL "https://downloads.rclone.org/rclone-current-linux-${ARCH}.zip" -o /tmp/rclone-dl/rclone.zip
+   python3 -c "
+   import zipfile, pathlib, shutil, os
+   with zipfile.ZipFile('/tmp/rclone-dl/rclone.zip') as zf:
+       t = [n for n in zf.namelist() if n.endswith('/rclone')][0]
+       with zf.open(t) as s, open(pathlib.Path.home()/'.local/bin/rclone', 'wb') as d:
+           shutil.copyfileobj(s, d)
+   os.chmod(pathlib.Path.home()/'.local/bin/rclone', 0o755)
+   " && rm -rf /tmp/rclone-dl && ~/.local/bin/rclone version
+   ```
+2. **Connect Google Drive (`gdrive:`) & optional encrypted vault (`gdrive-crypt:`):**
+   ```bash
+   ~/.local/bin/rclone config
+   # Create remote 'gdrive' (type: drive, scope: 3 / drive.file)
+   # Tip: Use your own free Google Cloud Desktop OAuth client_id & click "Publish App"
+   #      so daily backups never expire after 7 days or hit shared client_id limits.
+   # Optional: Create remote 'gdrive-crypt' (type: crypt -> gdrive:Purrfolio/private-encrypted)
+   ```
+3. **Run initial backup & enable the 03:30 AM daily `systemd --user` timer:**
+   ```bash
+   bash scripts/backup-gdrive.sh --dry-run
+   bash scripts/backup-gdrive.sh
+   mkdir -p ~/.config/systemd/user
+   cp scripts/purrfolio-backup.service scripts/purrfolio-backup.timer ~/.config/systemd/user/
+   systemctl --user daemon-reload
+   systemctl --user enable --now purrfolio-backup.timer
+   systemctl --user list-timers purrfolio-backup.timer
+   ```
 
 ### Importing Existing Markdown / Obsidian / Notion Notes
 
@@ -197,18 +306,19 @@ node scripts/import-kb.mjs /path/to/notes --type=engineering --tag=obsidian
 
 ## Configuration & Security Model
 
-Runtime secrets and private data live strictly in `0600` gitignored dotfiles (never bundled into `dist/` or backup ZIPs):
+Runtime secrets and private data live strictly in `0600` gitignored dotfiles (never bundled into `dist/`, public GitHub exports, or Studio backup ZIPs):
 
 | File / Env Var | Purpose |
 | --- | --- |
-| `.env` (`LLM_BASE_URL`, `LLM_API_KEY`, `STUDIO_PASSPHRASE`, `WHISPER_API_BASE`) | Base environment defaults |
-| `.studio_auth.json` | Salted passphrase hash, TOTP secret, session & trusted-device keys |
+| `.env` (`SITE_URL`, `LLM_BASE_URL`, `LLM_API_KEY`, `STUDIO_PASSPHRASE`, `WHISPER_API_BASE`) | Base site & Tailscale LLM defaults |
+| `.env` (`CF_ACCESS_TEAM_DOMAIN`, `CF_ACCESS_AUD`, `CF_ACCESS_ALLOWED_EMAIL`) | Fail-closed Cloudflare Access RS256 JWKS Dual-Auth |
+| `.studio_auth.json` | Salted passphrase hash, TOTP secret, session & trusted-device keys (local fallback) |
 | `.llm_settings.json` | Live OpenAI-compatible `/v1` entrypoint, reasoning, sampling & rate-limit settings |
 | `.contact_messages.json` | Private `/contact/` inquiry inbox (owner-only via Studio) |
 | `.site_telemetry.json` | Zero-cookie, zero-PII local page/feature counters (owner-only via Studio) |
 
-- Every `/api/edit/*` route enforces same-origin checks + signed `HttpOnly; SameSite=Strict` session cookies (returning `401` when unauthenticated).
-- Public AI routes (`/api/chat`, `/api/text-assist`, `/api/rag/inspect`, `/api/mcp`, `/api/voice/transcribe`, `/api/contact`) are protected by a live-tunable sliding-window per-IP + global rate limiter.
+- Every `/api/edit/*` route enforces same-origin checks + **Dual-Auth** (verified Cloudflare Access RS256 JWT OR signed `HttpOnly; SameSite=Strict` TOTP session cookie, returning `401` when unauthenticated; additionally blocked at Cloudflare's edge with `302`).
+- Public AI routes (`/api/chat`, `/api/text-assist`, `/api/rag/inspect`, `/api/mcp`, `/api/voice/transcribe`, `/api/contact`) are protected by a live-tunable sliding-window per-IP (`CF-Connecting-IP` aware) + global rate limiter.
 
 ---
 
@@ -260,9 +370,9 @@ npm run new:log      # Scaffold a standardized signed Build Log entry
 │   ├── pages/              # Astro routes, /studio/, /engineering/, /og/[...slug].svg.ts, /llms.txt.ts
 │   └── styles/global.css   # Tailwind v4 + DESIGN.md tokens (@layer components < @layer utilities)
 ├── public/                 # manifest.webmanifest, sw.js, favicon.svg, images/
-├── scripts/                # verify-pipeline.mjs, visual-check.mjs, import-kb.mjs, new-log.mjs, khw-web.service
-├── docs/                   # ARCHITECTURE.md, adr/ADR-001..005, sop/DEVELOPMENT_SOP.md, logs/
-├── server.py               # Single-port zero-dependency Python 3 server, RAG/MCP/LLM proxy & Studio API
+├── scripts/                # verify-pipeline.mjs, visual-check.mjs, sync-public-github.sh, backup-gdrive.sh, install-service.sh
+├── docs/                   # ARCHITECTURE.md, DEPLOYMENT_AND_BACKUP_GUIDE.md, adr/ADR-001..006, sop/, logs/
+├── server.py               # Single-port Python 3 server, Cloudflare Access + TOTP Dual-Auth, RAG/MCP/LLM proxy & Studio API
 ├── DESIGN.md               # Canonical UI Design System Guide (Atelier Paper & Observatory Night)
 ├── KITTY_AGENT.md          # 2.5D Autonomous Kitty Simulator Architecture Specification
 ├── AGENT_COWORK.md         # Guidelines for AI co-workers authoring signed logs & content
@@ -271,4 +381,4 @@ npm run new:log      # Scaffold a standardized signed Build Log entry
 
 ---
 
-*Co-built by **Kuan-Hsien Wu** and AI co-workers · Architecture decisions & 13 chronological build logs live at `/engineering/`.*
+*Co-built by **Kuan-Hsien Wu** and AI co-workers · Architecture decisions (`ADR-001`–`006`), rebuild runbook & 14 chronological build logs live at `/engineering/`.*

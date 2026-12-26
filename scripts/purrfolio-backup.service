@@ -6,6 +6,7 @@ Wants=network-online.target
 [Service]
 Type=oneshot
 WorkingDirectory=/home/ubuntu/Desktop/Web
+Environment="PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin"
 ExecStart=/usr/bin/env bash /home/ubuntu/Desktop/Web/scripts/backup-gdrive.sh
 Nice=10
 IOSchedulingClass=best-effort
