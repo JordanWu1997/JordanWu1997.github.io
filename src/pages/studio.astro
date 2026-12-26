@@ -125,6 +125,17 @@ import BaseLayout from '../layouts/BaseLayout.astro';
             <button type="button" class="studio-nav-item inline-flex items-center gap-1.5 cursor-pointer py-1.5 px-2.5 sm:px-3 text-xs min-h-[2.25rem] sm:min-h-[2rem]" data-nav="llm" id="studio-nav-llm">
               <span>🤖 LLM</span><span id="llm-tab-dot" class="h-2 w-2 rounded-full bg-[var(--muted)]/50" aria-hidden="true"></span>
             </button>
+            <button
+              type="button"
+              id="studio-firecrawl-quick-toggle"
+              class="inline-flex items-center gap-1.5 rounded-full border border-[var(--line-strong)] bg-[var(--card)] px-2.5 py-1 text-xs min-h-[2.25rem] sm:min-h-[2rem] text-[var(--muted)] hover:border-[var(--accent)] hover:text-[var(--ink)] cursor-pointer transition-colors shrink-0"
+              aria-pressed="false"
+              title="Toggle local Firecrawl live web access for Noir Agent (configure URL in 🤖 LLM tab)"
+            >
+              <span aria-hidden="true">🔥</span>
+              <span>Web</span>
+              <span id="studio-fc-dot" class="h-2 w-2 rounded-full bg-[var(--muted)]/45" aria-hidden="true"></span>
+            </button>
           </nav>
 
           <!-- Icon-First Right Utility Strip (Progressive Disclosure "+" Menu · Search · Help · Collapse) -->
@@ -1031,6 +1042,10 @@ import BaseLayout from '../layouts/BaseLayout.astro';
                   <div class="flex items-center justify-between gap-1"><span class="font-semibold text-[var(--ink)]">🎙 Whisper STT</span><span data-cap-badge class="font-mono text-[10px] text-[var(--muted)]">—</span></div>
                   <p data-cap-detail class="text-[11px] text-[var(--muted)] mt-1 truncate">Not probed yet</p>
                 </div>
+                <div class="rounded-xl border border-[var(--line)] bg-[var(--surface)]/65 p-3" data-cap="firecrawl">
+                  <div class="flex items-center justify-between gap-1"><span class="font-semibold text-[var(--ink)]">🔥 Firecrawl Web</span><span data-cap-badge class="font-mono text-[10px] text-[var(--muted)]">—</span></div>
+                  <p data-cap-detail class="text-[11px] text-[var(--muted)] mt-1 truncate">Not probed yet</p>
+                </div>
               </div>
             </div>
 
@@ -1230,6 +1245,77 @@ import BaseLayout from '../layouts/BaseLayout.astro';
                   <input type="range" id="llm-steps" min="1" max="10" step="1" value="6" class="w-full accent-[var(--accent)] cursor-pointer" />
                   <span class="text-[10px] text-[var(--muted)]">Max autonomous tool calls per Co-Work turn</span>
                 </label>
+              </div>
+            </div>
+
+            <!-- 4B. Local Firecrawl Web Access -->
+            <div class="card p-4 sm:p-5 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 class="text-sm font-semibold text-[var(--ink)] flex items-center gap-2">
+                    <span>🔥 Local Firecrawl Web Access</span>
+                    <span id="llm-fc-status-pill" class="rounded-full border border-[var(--line-strong)] bg-[var(--surface)] px-2 py-0.5 text-[10.5px] font-mono text-[var(--muted)]">OFF</span>
+                  </h2>
+                  <p class="text-[11px] text-[var(--muted)] mt-0.5">
+                    Give Noir Co-Work Agent live web access via your self-hosted Firecrawl API (<code class="font-mono">firecrawl_search</code>, <code class="font-mono">firecrawl_scrape</code>, <code class="font-mono">firecrawl_map</code>). You can also toggle this in 1 tap from the Studio tab bar (<strong>🔥 Web</strong>).
+                  </p>
+                </div>
+                <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                  <input type="checkbox" id="llm-fc-enabled" class="h-5 w-5 accent-[var(--accent)] rounded cursor-pointer" />
+                  <span id="llm-fc-toggle-label" class="text-xs font-semibold text-[var(--ink)]">OFF</span>
+                </label>
+              </div>
+
+              <div id="llm-fc-config-wrap" class="space-y-3 transition-opacity">
+                <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+                  <span class="text-[var(--muted)]">Quick fill:</span>
+                  <button type="button" data-fc-preset="http://127.0.0.1:3002" class="rounded-full border border-[var(--line)] bg-[var(--surface)] px-2.5 py-0.5 text-[var(--text)] hover:border-[var(--accent)] cursor-pointer font-mono">Localhost :3002</button>
+                  <button type="button" data-fc-preset="http://100.78.147.70:3002" class="rounded-full border border-[var(--line)] bg-[var(--surface)] px-2.5 py-0.5 text-[var(--text)] hover:border-[var(--accent)] cursor-pointer font-mono">Tailscale :3002</button>
+                  <button type="button" data-fc-preset="https://api.firecrawl.dev" class="rounded-full border border-[var(--line)] bg-[var(--surface)] px-2.5 py-0.5 text-[var(--text)] hover:border-[var(--accent)] cursor-pointer font-mono">Firecrawl Cloud</button>
+                </div>
+
+                <label class="block text-xs font-semibold text-[var(--ink)]">
+                  Firecrawl Service Base URL
+                  <div class="mt-1 flex gap-1.5">
+                    <input
+                      type="url"
+                      id="llm-fc-url"
+                      placeholder="http://127.0.0.1:3002"
+                      class="flex-1 min-w-0 rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] px-3 py-2 text-base sm:text-xs font-mono text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
+                    />
+                    <button type="button" id="llm-fc-test-btn" class="btn btn-secondary min-h-[2.6rem] sm:min-h-[2.1rem] px-3 text-xs shrink-0">
+                      🔥 Test Firecrawl
+                    </button>
+                  </div>
+                </label>
+
+                <div class="grid gap-3 sm:grid-cols-2 text-xs">
+                  <label class="block font-semibold text-[var(--ink)]">
+                    Optional API Key <span id="llm-fc-key-badge" class="font-mono font-normal text-[11px] text-[var(--muted)]">(none)</span>
+                    <div class="mt-1 flex gap-1.5">
+                      <input
+                        type="password"
+                        id="llm-fc-key"
+                        autocomplete="off"
+                        placeholder="Optional for local self-hosted"
+                        class="flex-1 min-w-0 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-base sm:text-xs font-mono text-[var(--ink)]"
+                      />
+                      <button type="button" id="llm-fc-clear-key-btn" class="btn btn-ghost min-h-[2.4rem] sm:min-h-[2rem] px-2.5 text-xs text-red-500">Clear</button>
+                    </div>
+                  </label>
+                  <label class="block space-y-1.5">
+                    <div class="flex justify-between font-semibold text-[var(--ink)]">
+                      <span>Scrape / Search Timeout</span>
+                      <span id="llm-fc-timeout-val" class="font-mono text-[var(--accent)]">30s</span>
+                    </div>
+                    <input type="range" id="llm-fc-timeout" min="5" max="90" step="5" value="30" class="w-full accent-[var(--accent)] cursor-pointer" />
+                    <span class="text-[10px] text-[var(--muted)]">Max wait per Firecrawl request before fallback</span>
+                  </label>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface)]/55 px-3 py-2 text-[11px]">
+                  <span id="llm-fc-test-meta" class="text-[var(--muted)]">🛡 SSRF guard active: only public http(s) URLs allowed (localhost, LAN, Tailscale &amp; cloud metadata blocked).</span>
+                </div>
               </div>
             </div>
 
@@ -6325,6 +6411,18 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   const llmRlMax = document.getElementById('llm-rl-max') as HTMLInputElement | null;
   const llmRlGlobal = document.getElementById('llm-rl-global') as HTMLInputElement | null;
   const llmRlWindow = document.getElementById('llm-rl-window') as HTMLInputElement | null;
+  const llmFcEnabled = document.getElementById('llm-fc-enabled') as HTMLInputElement | null;
+  const llmFcToggleLabel = document.getElementById('llm-fc-toggle-label');
+  const llmFcStatusPill = document.getElementById('llm-fc-status-pill');
+  const llmFcConfigWrap = document.getElementById('llm-fc-config-wrap');
+  const llmFcUrl = document.getElementById('llm-fc-url') as HTMLInputElement | null;
+  const llmFcKey = document.getElementById('llm-fc-key') as HTMLInputElement | null;
+  const llmFcKeyBadge = document.getElementById('llm-fc-key-badge');
+  const llmFcTimeout = document.getElementById('llm-fc-timeout') as HTMLInputElement | null;
+  const llmFcTestMeta = document.getElementById('llm-fc-test-meta');
+  const studioFcQuickBtn = document.getElementById('studio-firecrawl-quick-toggle') as HTMLButtonElement | null;
+  const studioFcDot = document.getElementById('studio-fc-dot');
+  let llmClearFcKeyFlag = false;
   const llmStatusPill = document.getElementById('llm-status-pill');
   const llmTabDot = document.getElementById('llm-tab-dot');
   const llmSaveStatus = document.getElementById('llm-save-status');
@@ -6342,6 +6440,30 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     if (llmRlMax) setTxt('llm-rl-max-val', `${llmRlMax.value} req`);
     if (llmRlGlobal) setTxt('llm-rl-global-val', `${llmRlGlobal.value} req`);
     if (llmRlWindow) setTxt('llm-rl-window-val', `${llmRlWindow.value}s`);
+    if (llmFcTimeout) setTxt('llm-fc-timeout-val', `${llmFcTimeout.value}s`);
+  }
+
+  function syncFirecrawlUI() {
+    const on = Boolean(llmFcEnabled?.checked);
+    if (llmFcToggleLabel) llmFcToggleLabel.textContent = on ? 'ON (Web Enabled)' : 'OFF';
+    if (llmFcStatusPill) {
+      llmFcStatusPill.textContent = on ? '● ON · Agent Web Active' : 'OFF';
+      llmFcStatusPill.className = on
+        ? 'rounded-full border border-[var(--ok)]/40 bg-[var(--ok-tint)] px-2 py-0.5 text-[10.5px] font-mono text-[var(--ok)]'
+        : 'rounded-full border border-[var(--line-strong)] bg-[var(--surface)] px-2 py-0.5 text-[10.5px] font-mono text-[var(--muted)]';
+    }
+    if (llmFcConfigWrap) llmFcConfigWrap.classList.toggle('opacity-65', !on);
+    if (studioFcQuickBtn) {
+      studioFcQuickBtn.setAttribute('aria-pressed', String(on));
+      studioFcQuickBtn.className = on
+        ? 'inline-flex items-center gap-1.5 rounded-full border border-[var(--ok)]/50 bg-[var(--ok-tint)] px-2.5 py-1 text-xs min-h-[2.25rem] sm:min-h-[2rem] text-[var(--ink)] font-semibold hover:opacity-90 cursor-pointer transition-colors shrink-0'
+        : 'inline-flex items-center gap-1.5 rounded-full border border-[var(--line-strong)] bg-[var(--card)] px-2.5 py-1 text-xs min-h-[2.25rem] sm:min-h-[2rem] text-[var(--muted)] hover:border-[var(--accent)] hover:text-[var(--ink)] cursor-pointer transition-colors shrink-0';
+    }
+    if (studioFcDot) {
+      studioFcDot.className = on
+        ? 'h-2 w-2 rounded-full bg-[var(--ok)]'
+        : 'h-2 w-2 rounded-full bg-[var(--muted)]/45';
+    }
   }
 
   function renderRateStatsUI(rs: any) {
@@ -6520,9 +6642,16 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     if (llmRlMax) llmRlMax.value = String(s.rateLimitMax ?? 25);
     if (llmRlGlobal) llmRlGlobal.value = String(s.rateLimitGlobalMax ?? 120);
     if (llmRlWindow) llmRlWindow.value = String(s.rateLimitWindowSec ?? 60);
+    if (llmFcEnabled) llmFcEnabled.checked = Boolean(s.firecrawlEnabled);
+    if (llmFcUrl) llmFcUrl.value = s.firecrawlBaseUrl || 'http://127.0.0.1:3002';
+    if (llmFcKey) llmFcKey.value = '';
+    llmClearFcKeyFlag = false;
+    if (llmFcKeyBadge) llmFcKeyBadge.textContent = s.hasFirecrawlKey ? `(saved: ${s.firecrawlKeyPreview || '••••'})` : '(none)';
+    if (llmFcTimeout) llmFcTimeout.value = String(s.firecrawlTimeoutSec ?? 30);
     llmPresets = Array.isArray(s.presets) ? s.presets : [];
     renderLlmPresets();
     syncReasoningUI();
+    syncFirecrawlUI();
     syncLlmSlidersUI();
   }
 
@@ -6542,13 +6671,15 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     const model = (llmModelCustom?.value || '').trim() || (llmModelSel?.value || 'auto');
     const apiKey = (llmApiKeyIn?.value || '').trim();
     const whisperBaseUrl = (llmWhisperUrl?.value || '').trim();
-    if (llmProbeMeta) llmProbeMeta.textContent = `Probing ${baseUrl} (models, chat, tools, 1×1 PNG vision, reasoning, embeddings, whisper)…`;
+    const firecrawlBaseUrl = (llmFcUrl?.value || '').trim();
+    const firecrawlApiKey = (llmFcKey?.value || '').trim();
+    if (llmProbeMeta) llmProbeMeta.textContent = `Probing ${baseUrl} (models, chat, tools, 1×1 PNG vision, reasoning, embeddings, whisper & firecrawl)…`;
     if (llmStatusPill) llmStatusPill.textContent = 'Probing…';
     try {
       const r = await fetch('/api/edit/llm-probe', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ baseUrl, model, apiKey, whisperBaseUrl }),
+        body: JSON.stringify({ baseUrl, model, apiKey, whisperBaseUrl, firecrawlBaseUrl, firecrawlApiKey }),
       });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(d.error || 'Probe failed.');
@@ -6600,6 +6731,11 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           rateLimitWindowSec: Number(llmRlWindow?.value || 60),
           whisperBaseUrl: (llmWhisperUrl?.value || '').trim(),
           whisperModel: (llmWhisperModel?.value || 'whisper-1').trim(),
+          firecrawlEnabled: Boolean(llmFcEnabled?.checked),
+          firecrawlBaseUrl: (llmFcUrl?.value || '').trim(),
+          firecrawlApiKey: (llmFcKey?.value || '').trim(),
+          clearFirecrawlApiKey: llmClearFcKeyFlag,
+          firecrawlTimeoutSec: Number(llmFcTimeout?.value || 30),
           presets: llmPresets,
         };
     try {
@@ -6630,7 +6766,61 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       }
     });
   });
-  [llmTemp, llmTopP, llmMaxTok, llmTimeout, llmSteps, llmRlMax, llmRlGlobal, llmRlWindow].forEach((el) => el?.addEventListener('input', syncLlmSlidersUI));
+  [llmTemp, llmTopP, llmMaxTok, llmTimeout, llmSteps, llmRlMax, llmRlGlobal, llmRlWindow, llmFcTimeout].forEach((el) => el?.addEventListener('input', syncLlmSlidersUI));
+  llmFcEnabled?.addEventListener('change', syncFirecrawlUI);
+  studioFcQuickBtn?.addEventListener('click', async () => {
+    const nextState = !Boolean(llmFcEnabled?.checked);
+    if (llmFcEnabled) llmFcEnabled.checked = nextState;
+    syncFirecrawlUI();
+    try {
+      const r = await fetch('/api/edit/llm-settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ firecrawlEnabled: nextState }),
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || !d.ok) throw new Error(d.error || 'Could not toggle Firecrawl.');
+      applySettingsToForm(d.settings);
+      setStatus(nextState ? '🔥 Firecrawl Web Access ON for Noir Agent ✓' : 'Firecrawl Web Access turned OFF');
+    } catch (err: any) {
+      if (llmFcEnabled) llmFcEnabled.checked = !nextState;
+      syncFirecrawlUI();
+      setStatus(err?.message || 'Could not toggle Firecrawl.');
+    }
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-fc-preset]').forEach((b) => {
+    b.addEventListener('click', () => {
+      if (llmFcUrl && b.dataset.fcPreset) llmFcUrl.value = b.dataset.fcPreset;
+    });
+  });
+  document.getElementById('llm-fc-clear-key-btn')?.addEventListener('click', () => {
+    llmClearFcKeyFlag = true;
+    if (llmFcKey) llmFcKey.value = '';
+    if (llmFcKeyBadge) llmFcKeyBadge.textContent = '(will clear on save)';
+  });
+  document.getElementById('llm-fc-test-btn')?.addEventListener('click', async () => {
+    if (llmFcTestMeta) llmFcTestMeta.textContent = `Testing Firecrawl at ${(llmFcUrl?.value || '').trim()}…`;
+    try {
+      const r = await fetch('/api/edit/firecrawl-test', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          firecrawlBaseUrl: (llmFcUrl?.value || '').trim(),
+          firecrawlApiKey: (llmFcKey?.value || '').trim(),
+        }),
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.error || 'Test failed.');
+      renderCapabilityCards({ firecrawl: { supported: Boolean(d.online), detail: String(d.detail || '') } });
+      if (llmFcTestMeta) {
+        llmFcTestMeta.textContent = d.online
+          ? `✓ Firecrawl online: ${d.detail} — toggle ON & Save to let Noir search & scrape the web!`
+          : `✕ ${d.detail} — make sure your local Firecrawl container is running on that URL.`;
+      }
+    } catch (err: any) {
+      if (llmFcTestMeta) llmFcTestMeta.textContent = `✕ ${err?.message || 'Could not reach Firecrawl.'}`;
+    }
+  });
   document.getElementById('llm-rl-refresh-btn')?.addEventListener('click', refreshLlmRateStats);
   document.getElementById('llm-rl-reset-btn')?.addEventListener('click', async () => {
     try {
