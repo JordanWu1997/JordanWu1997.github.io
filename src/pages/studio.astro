@@ -1124,7 +1124,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
                 <div class="p-4 sm:p-5 border-t border-[var(--line)] space-y-4">
                   <!-- Visual Routing Strip -->
                   <div class="rounded-xl border border-[var(--line)] bg-[var(--surface)]/55 px-3 py-2 text-[11px] font-mono flex flex-wrap items-center gap-1.5 text-[var(--text)]">
-                    <span class="rounded-md border border-[var(--line)] bg-[var(--card)] px-2 py-0.5">🖼 Image</span>
+                    <span id="vlm-flow-img-pill" class="rounded-md border border-[var(--line)] bg-[var(--card)] px-2 py-0.5">🖼 Image (≤1024px)</span>
                     <span class="text-[var(--accent)]">→</span>
                     <span id="vlm-flow-router" class="rounded-md border border-[var(--accent-soft)] bg-[var(--accent-tint)] px-2 py-0.5 text-[var(--ink)]">🔀 Auto Router</span>
                     <span class="text-[var(--accent)]">→</span>
@@ -1211,7 +1211,14 @@ import BaseLayout from '../layouts/BaseLayout.astro';
                       </label>
                     </div>
 
-                    <div class="grid gap-3 sm:grid-cols-3 text-xs items-end">
+                    <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 text-xs items-end">
+                      <label class="block space-y-1.5" title="Longest side (width or height) images are downscaled to before sending to Native Vision or Auxiliary VLM. Original gallery uploads remain full resolution.">
+                        <div class="flex justify-between font-semibold text-[var(--ink)]">
+                          <span>Image Max Len</span>
+                          <span id="llm-vlm-maxdim-val" class="font-mono text-[var(--accent)]">1024px</span>
+                        </div>
+                        <input type="range" id="llm-vlm-maxdim" min="256" max="2048" step="128" value="1024" class="w-full accent-[var(--accent)] cursor-pointer" />
+                      </label>
                       <label class="block space-y-1.5">
                         <div class="flex justify-between font-semibold text-[var(--ink)]">
                           <span>Caption Max Tokens</span>
@@ -6826,14 +6833,17 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   let llmVisionMode: 'auto' | 'native' | 'vlm_bridge' | 'off' = 'auto';
   let llmClearVlmKeyFlag = false;
   let vlmTestImageDataUrl = '';
+  let vlmTestImageFile: File | null = null;
   const llmVlmModeBtns = document.querySelectorAll<HTMLButtonElement>('[data-vlm-mode]');
   const llmVlmRoutePill = document.getElementById('llm-vlm-route-pill');
   const llmVlmFlowRouter = document.getElementById('vlm-flow-router');
+  const llmVlmFlowImgPill = document.getElementById('vlm-flow-img-pill');
   const llmPrimaryVision = document.getElementById('llm-primary-vision') as HTMLSelectElement | null;
   const llmVlmUrl = document.getElementById('llm-vlm-url') as HTMLInputElement | null;
   const llmVlmModel = document.getElementById('llm-vlm-model') as HTMLInputElement | null;
   const llmVlmKey = document.getElementById('llm-vlm-key') as HTMLInputElement | null;
   const llmVlmKeyBadge = document.getElementById('llm-vlm-key-badge');
+  const llmVlmMaxDim = document.getElementById('llm-vlm-maxdim') as HTMLInputElement | null;
   const llmVlmMaxTok = document.getElementById('llm-vlm-maxtok') as HTMLInputElement | null;
   const llmVlmTimeout = document.getElementById('llm-vlm-timeout') as HTMLInputElement | null;
   const llmVlmCache = document.getElementById('llm-vlm-cache') as HTMLInputElement | null;
@@ -6841,6 +6851,48 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   const llmVlmTemplate = document.getElementById('llm-vlm-template') as HTMLTextAreaElement | null;
   const llmVlmProbeMeta = document.getElementById('llm-vlm-probe-meta');
   const llmVlmConfigWrap = document.getElementById('llm-vlm-config-wrap');
+
+  function getCurrentVlmMaxDim(): number {
+    const raw = Number(llmVlmMaxDim?.value || 1024);
+    if (!Number.isFinite(raw)) return 1024;
+    return Math.max(256, Math.min(2048, Math.round(raw)));
+  }
+
+  function resizeImageFileForVlm(
+    file: File,
+    maxDim = getCurrentVlmMaxDim(),
+  ): Promise<{ dataUrl: string; width: number; height: number }> {
+    const limit = Math.max(256, Math.min(2048, Math.round(Number(maxDim) || 1024)));
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('Could not read image.'));
+      reader.onload = () => {
+        const rawUrl = String(reader.result || '');
+        const img = new Image();
+        img.onerror = () => resolve({ dataUrl: rawUrl, width: 0, height: 0 });
+        img.onload = () => {
+          const origW = img.width || 1;
+          const origH = img.height || 1;
+          const scale = Math.min(1, limit / Math.max(origW, origH));
+          const w = Math.max(1, Math.round(origW * scale));
+          const h = Math.max(1, Math.round(origH * scale));
+          try {
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return resolve({ dataUrl: rawUrl, width: origW, height: origH });
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve({ dataUrl: canvas.toDataURL('image/jpeg', 0.82), width: w, height: h });
+          } catch {
+            resolve({ dataUrl: rawUrl, width: origW, height: origH });
+          }
+        };
+        img.src = rawUrl;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
   const llmMasterEnabled = document.getElementById('llm-master-enabled') as HTMLInputElement | null;
   const llmMasterEnabledLabel = document.getElementById('llm-master-enabled-label');
   const studioLlmMasterBtn = document.getElementById('studio-llm-master-toggle') as HTMLButtonElement | null;
@@ -6870,6 +6922,11 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     if (llmRlGlobal) setTxt('llm-rl-global-val', `${llmRlGlobal.value} req`);
     if (llmRlWindow) setTxt('llm-rl-window-val', `${llmRlWindow.value}s`);
     if (llmFcTimeout) setTxt('llm-fc-timeout-val', `${llmFcTimeout.value}s`);
+    if (llmVlmMaxDim) {
+      const md = getCurrentVlmMaxDim();
+      setTxt('llm-vlm-maxdim-val', `${md}px`);
+      if (llmVlmFlowImgPill) llmVlmFlowImgPill.textContent = `🖼 Image (≤${md}px)`;
+    }
     if (llmVlmMaxTok) setTxt('llm-vlm-maxtok-val', String(llmVlmMaxTok.value));
     if (llmVlmTimeout) setTxt('llm-vlm-timeout-val', `${llmVlmTimeout.value}s`);
   }
@@ -6945,7 +7002,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         ? 'h-2 w-2 rounded-full bg-[var(--ok)]'
         : 'h-2 w-2 rounded-full bg-[var(--muted)]/45';
     }
-    window.dispatchEvent(new CustomEvent('purrfolio:vision-state', { detail: { enabled } }));
+    window.dispatchEvent(new CustomEvent('purrfolio:vision-state', { detail: { enabled, maxDim: getCurrentVlmMaxDim() } }));
     syncPipelineMapBadges();
   }
 
@@ -7197,6 +7254,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     if (llmVlmKey) llmVlmKey.value = '';
     llmClearVlmKeyFlag = false;
     if (llmVlmKeyBadge) llmVlmKeyBadge.textContent = s.hasVlmKey ? `(saved: ${s.vlmKeyPreview || '••••'})` : '(none)';
+    if (llmVlmMaxDim) llmVlmMaxDim.value = String(s.vlmImageMaxDim ?? 1024);
     if (llmVlmMaxTok) llmVlmMaxTok.value = String(s.vlmMaxTokens ?? 512);
     if (llmVlmTimeout) llmVlmTimeout.value = String(s.vlmTimeoutSec ?? 45);
     if (llmVlmCache) llmVlmCache.checked = s.vlmCacheEnabled !== false;
@@ -7290,6 +7348,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           vlmModel: (llmVlmModel?.value || 'auto').trim(),
           vlmApiKey: (llmVlmKey?.value || '').trim(),
           clearVlmApiKey: llmClearVlmKeyFlag,
+          vlmImageMaxDim: getCurrentVlmMaxDim(),
           vlmMaxTokens: Number(llmVlmMaxTok?.value || 512),
           vlmTimeoutSec: Number(llmVlmTimeout?.value || 45),
           vlmCacheEnabled: Boolean(llmVlmCache?.checked),
@@ -7339,7 +7398,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       }
     });
   });
-  [llmTemp, llmTopP, llmMaxTok, llmTimeout, llmSteps, llmRlMax, llmRlGlobal, llmRlWindow, llmFcTimeout, llmVlmMaxTok, llmVlmTimeout].forEach((el) => el?.addEventListener('input', syncLlmSlidersUI));
+  [llmTemp, llmTopP, llmMaxTok, llmTimeout, llmSteps, llmRlMax, llmRlGlobal, llmRlWindow, llmFcTimeout, llmVlmMaxDim, llmVlmMaxTok, llmVlmTimeout].forEach((el) => el?.addEventListener('input', syncLlmSlidersUI));
+  llmVlmMaxDim?.addEventListener('change', syncVisionPipelineUI);
   llmVlmModeBtns.forEach((b) => {
     b.addEventListener('click', () => {
       const m = b.dataset.vlmMode;
@@ -7438,13 +7498,15 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   const vlmTestFileLbl = document.getElementById('vlm-test-file-label');
   vlmTestFileIn?.addEventListener('change', async () => {
     const f = vlmTestFileIn.files?.[0];
+    vlmTestImageFile = f || null;
     if (!f) {
       vlmTestImageDataUrl = '';
       if (vlmTestFileLbl) vlmTestFileLbl.textContent = '🖼 Pick Test Image';
       return;
     }
     try {
-      vlmTestImageDataUrl = await readFileAsDataUrl(f);
+      const resized = await resizeImageFileForVlm(f, getCurrentVlmMaxDim());
+      vlmTestImageDataUrl = resized.dataUrl;
       if (vlmTestFileLbl) vlmTestFileLbl.textContent = `🖼 ${f.name.slice(0, 20)}`;
     } catch {}
   });
@@ -7460,6 +7522,17 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     box?.classList.remove('hidden');
     if (out) out.textContent = 'Running Vision -> Primary LLM pipeline test…';
     try {
+      const maxDim = getCurrentVlmMaxDim();
+      let testImgUrl = vlmTestImageDataUrl;
+      let resizedDims = '';
+      if (vlmTestImageFile) {
+        const resized = await resizeImageFileForVlm(vlmTestImageFile, maxDim);
+        testImgUrl = resized.dataUrl;
+        vlmTestImageDataUrl = resized.dataUrl;
+        if (resized.width > 0 && resized.height > 0) {
+          resizedDims = ` · ${resized.width}×${resized.height}px`;
+        }
+      }
       const r = await fetch('/api/edit/vision-pipeline-test', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -7474,10 +7547,11 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           vlmApiKey: (llmVlmKey?.value || '').trim(),
           vlmCaptionPrompt: (llmVlmPrompt?.value || '').trim(),
           vlmInjectTemplate: (llmVlmTemplate?.value || '').trim(),
+          vlmImageMaxDim: maxDim,
           vlmMaxTokens: Number(llmVlmMaxTok?.value || 512),
           vlmTimeoutSec: Number(llmVlmTimeout?.value || 45),
           vlmCacheEnabled: Boolean(llmVlmCache?.checked),
-          imageDataUrl: vlmTestImageDataUrl,
+          imageDataUrl: testImgUrl,
           question: (document.getElementById('vlm-test-question') as HTMLInputElement | null)?.value || 'What do you see in this image?',
         }),
       });
@@ -7491,7 +7565,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           : 'rounded-full px-2 py-0.5 font-bold border border-red-500/40 bg-red-500/15 text-red-500';
       }
       if (lat) {
-        lat.textContent = d.captionMs ? `VLM ${d.captionMs}ms${d.cached ? ' (cached)' : ''} + LLM ${d.llmMs || 0}ms` : `LLM ${d.llmMs || 0}ms`;
+        const timing = d.captionMs ? `VLM ${d.captionMs}ms${d.cached ? ' (cached)' : ''} + LLM ${d.llmMs || 0}ms` : `LLM ${d.llmMs || 0}ms`;
+        lat.textContent = `${timing}${resizedDims}`;
       }
       if (out) {
         const parts: string[] = [];
@@ -8016,7 +8091,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     if (!f) { if (catStatus) { catStatus.textContent = 'Select a cat photo first.'; catStatus.classList.remove('hidden'); } return; }
     if (catStatus) { catStatus.textContent = '✨ Analyzing cat photo with local AI/VLM…'; catStatus.classList.remove('hidden'); }
     try {
-      const dataUrl = await readFileAsDataUrl(f);
+      const { dataUrl } = await resizeImageFileForVlm(f);
       const r = await fetch('/api/edit/vision-suggest', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -8090,7 +8165,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     if (!f) { if (sheetStatus) { sheetStatus.textContent = 'Select a sheet image first.'; sheetStatus.classList.remove('hidden'); } return; }
     if (sheetStatus) { sheetStatus.textContent = '✨ Reading music sheet metadata with local AI/VLM…'; sheetStatus.classList.remove('hidden'); }
     try {
-      const dataUrl = await readFileAsDataUrl(f);
+      const { dataUrl } = await resizeImageFileForVlm(f);
       const r = await fetch('/api/edit/vision-suggest', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

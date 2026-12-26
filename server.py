@@ -2299,6 +2299,7 @@ def default_llm_settings(fallback_base: str = 'http://100.78.147.70:18080/v1') -
         'vlmInjectTemplate': DEFAULT_VLM_INJECT_TEMPLATE,
         'vlmMaxTokens': 512,
         'vlmTimeoutSec': 45,
+        'vlmImageMaxDim': 1024,
         'vlmCacheEnabled': True,
         'enableTools': True,
         'enableStreaming': True,
@@ -2385,6 +2386,8 @@ def load_llm_settings(fallback_base: str = 'http://100.78.147.70:18080/v1') -> d
                         cfg['vlmMaxTokens'] = _clamp_int(raw.get('vlmMaxTokens'), 64, 2048, cfg['vlmMaxTokens'])
                     if 'vlmTimeoutSec' in raw:
                         cfg['vlmTimeoutSec'] = _clamp_int(raw.get('vlmTimeoutSec'), 10, 120, cfg['vlmTimeoutSec'])
+                    if 'vlmImageMaxDim' in raw:
+                        cfg['vlmImageMaxDim'] = _clamp_int(raw.get('vlmImageMaxDim'), 256, 2048, cfg['vlmImageMaxDim'])
                     if 'vlmCacheEnabled' in raw:
                         cfg['vlmCacheEnabled'] = bool(raw['vlmCacheEnabled'])
                     if 'enableTools' in raw:
@@ -2492,6 +2495,8 @@ def save_llm_settings(updates: dict, fallback_base: str = 'http://100.78.147.70:
             cur['vlmMaxTokens'] = _clamp_int(updates.get('vlmMaxTokens'), 64, 2048, cur['vlmMaxTokens'])
         if 'vlmTimeoutSec' in updates:
             cur['vlmTimeoutSec'] = _clamp_int(updates.get('vlmTimeoutSec'), 10, 120, cur['vlmTimeoutSec'])
+        if 'vlmImageMaxDim' in updates:
+            cur['vlmImageMaxDim'] = _clamp_int(updates.get('vlmImageMaxDim'), 256, 2048, cur['vlmImageMaxDim'])
         if 'vlmCacheEnabled' in updates:
             cur['vlmCacheEnabled'] = bool(updates['vlmCacheEnabled'])
         if 'enableTools' in updates:
@@ -5274,6 +5279,7 @@ class PortfolioHandler(SimpleHTTPRequestHandler):
                 'ok': True,
                 'llm_enabled': llm_enabled,
                 'vision_enabled': vision_enabled,
+                'vision_image_max_dim': int(cfg.get('vlmImageMaxDim', 1024)),
                 'llm_online': bool(llm_enabled and model),
                 'model': model,
             })
@@ -6407,6 +6413,8 @@ class PortfolioHandler(SimpleHTTPRequestHandler):
                     cur['vlmMaxTokens'] = _clamp_int(body.get('vlmMaxTokens'), 64, 2048, int(cur.get('vlmMaxTokens', 512)))
                 if 'vlmTimeoutSec' in body:
                     cur['vlmTimeoutSec'] = _clamp_int(body.get('vlmTimeoutSec'), 10, 120, int(cur.get('vlmTimeoutSec', 45)))
+                if 'vlmImageMaxDim' in body:
+                    cur['vlmImageMaxDim'] = _clamp_int(body.get('vlmImageMaxDim'), 256, 2048, int(cur.get('vlmImageMaxDim', 1024)))
                 if 'vlmCacheEnabled' in body:
                     cur['vlmCacheEnabled'] = bool(body['vlmCacheEnabled'])
                 img_url = str(body.get('imageDataUrl') or '').strip() or _TINY_PNG_DATA_URL

@@ -1559,6 +1559,7 @@ import { SITE } from '../data/site';
   });
   let attachedCtx: AttachedPageCtx | null = null;
   let pendingImage: { dataUrl: string; label: string } | null = null;
+  let visionImageMaxDim = 1024;
   const faImgBtn = document.getElementById('fa-img-btn');
   const faImgInput = document.getElementById('fa-img-input') as HTMLInputElement | null;
   const faImgStrip = document.getElementById('fa-img-strip');
@@ -1580,7 +1581,8 @@ import { SITE } from '../data/site';
     }
   }
 
-  function resizeImageFileToDataUrl(file: File): Promise<string> {
+  function resizeImageFileToDataUrl(file: File, maxDim = visionImageMaxDim): Promise<string> {
+    const limit = Math.max(256, Math.min(2048, Number(maxDim) || 1024));
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.onerror = () => reject(new Error('Could not read image.'));
@@ -1589,8 +1591,7 @@ import { SITE } from '../data/site';
         const img = new Image();
         img.onerror = () => resolve(rawUrl);
         img.onload = () => {
-          const maxDim = 1024;
-          const scale = Math.min(1, maxDim / Math.max(img.width || 1, img.height || 1));
+          const scale = Math.min(1, limit / Math.max(img.width || 1, img.height || 1));
           const w = Math.max(1, Math.round((img.width || 1) * scale));
           const h = Math.max(1, Math.round((img.height || 1) * scale));
           try {
@@ -6170,7 +6171,12 @@ import { SITE } from '../data/site';
     if (!enabled && pendingImage) setPendingImage(null);
   }
   window.addEventListener('purrfolio:llm-state', (e: any) => applyLlmAgentState(Boolean(e?.detail?.enabled)));
-  window.addEventListener('purrfolio:vision-state', (e: any) => applyVisionEnabledState(Boolean(e?.detail?.enabled)));
+  window.addEventListener('purrfolio:vision-state', (e: any) => {
+    applyVisionEnabledState(Boolean(e?.detail?.enabled));
+    if (typeof e?.detail?.maxDim === 'number' && Number.isFinite(e.detail.maxDim)) {
+      visionImageMaxDim = Math.max(256, Math.min(2048, Math.round(e.detail.maxDim)));
+    }
+  });
 
   loadHistory();
   const urlOpenParam = new URLSearchParams(window.location.search).get('open');
@@ -6215,6 +6221,9 @@ import { SITE } from '../data/site';
         }
         if (h && typeof h.vision_enabled === 'boolean') {
           applyVisionEnabledState(h.vision_enabled);
+        }
+        if (h && typeof h.vision_image_max_dim === 'number' && Number.isFinite(h.vision_image_max_dim)) {
+          visionImageMaxDim = Math.max(256, Math.min(2048, Math.round(h.vision_image_max_dim)));
         }
         const col = h?.llm_online ? 'var(--ok)' : 'var(--accent-soft)';
         if (statusDot) statusDot.style.backgroundColor = col;
