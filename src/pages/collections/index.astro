@@ -1,0 +1,87 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const cats = await getCollection('cats');
+const sheets = await getCollection('sheets');
+---
+
+<BaseLayout
+  title="Collections | Kuan-Hsien Wu"
+  description="Cat photo albums, image-based music sheet library, and creative collections."
+>
+  <section class="container-editorial page-hero pb-16">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <p class="eyebrow">Personal Archive</p>
+        <h1 class="page-title">Collections</h1>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <a href="/studio/?view=media" id="col-media-btn" class="hidden btn btn-primary text-xs min-h-[2.4rem]">
+          ▣ Media &amp; File Browser
+        </a>
+        <a href="/graph/" class="btn btn-secondary text-xs min-h-[2.4rem]">
+          ✦ Knowledge Graph
+        </a>
+      </div>
+    </div>
+    <p class="page-lead">
+      Visual and musical corners outside of work—organized so new photos and scanned sheets drop right in.
+    </p>
+
+    <div class="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      <a href="/collections/cats/" class="card card-hover overflow-hidden flex flex-col">
+        <div class="aspect-[4/3] bg-[var(--surface)] overflow-hidden border-b border-[var(--line)]">
+          <img
+            src={cats[0]?.data.image || '/images/cats/cat-nap-placeholder.svg'}
+            alt="Cat Albums preview"
+            class="w-full h-full object-cover"
+          />
+        </div>
+        <div class="p-6">
+          <p class="eyebrow">{cats.length} Photos</p>
+          <h2 class="text-2xl text-[var(--ink)] mt-1">Cat Albums</h2>
+          <p class="text-sm text-[var(--text)] mt-2">Responsive masonry gallery with album filtering and keyboard lightbox.</p>
+        </div>
+      </a>
+
+      <a href="/collections/sheets/" class="card card-hover overflow-hidden flex flex-col">
+        <div class="aspect-[4/3] sheet-paper overflow-hidden border-b border-[var(--line)]">
+          <img
+            src={sheets[0]?.data.pages[0] || '/images/sheets/romance-p1.svg'}
+            alt="Music Sheets preview"
+            class="w-full h-full object-cover object-top"
+          />
+        </div>
+        <div class="p-6">
+          <p class="eyebrow">{sheets.length} Pieces</p>
+          <h2 class="text-2xl text-[var(--ink)] mt-1">Music Sheets</h2>
+          <p class="text-sm text-[var(--text)] mt-2">Image-based sheet viewer with 1-page / 2-page spread, zoom, warm paper, and night-invert modes.</p>
+        </div>
+      </a>
+
+      <a href="/notes/" class="card card-hover overflow-hidden flex flex-col">
+        <div class="aspect-[4/3] bg-[var(--surface)] flex items-center justify-center border-b border-[var(--line)] p-8 text-center">
+          <div>
+            <p class="font-serif-editorial text-3xl text-[var(--ink)]">Paintings, Films &amp; Books</p>
+            <p class="text-xs text-[var(--muted)] mt-2">Browse everything in Notes &amp; Habits</p>
+          </div>
+        </div>
+        <div class="p-6">
+          <p class="eyebrow">Coming &amp; Ongoing</p>
+          <h2 class="text-2xl text-[var(--ink)] mt-1">Creative Log</h2>
+          <p class="text-sm text-[var(--text)] mt-2">Paintings, guitar practice reflections, movie notes, and book excerpts live cleanly in Notes.</p>
+        </div>
+      </a>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  fetch('/api/auth/status')
+    .then((r) => (r.ok ? r.json() : null))
+    .then((d) => {
+      if (d?.authenticated) document.getElementById('col-media-btn')?.classList.remove('hidden');
+    })
+    .catch(() => {});
+</script>

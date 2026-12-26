@@ -1,0 +1,108 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../data/site';
+---
+
+<BaseLayout
+  title="About & Now | Kuan-Hsien Wu"
+  description="From physics and astrophysics research at National Tsing Hua University to applied AI systems at C-LINK."
+>
+  <section class="container-editorial page-hero pb-16 max-w-5xl">
+    <p class="eyebrow">About Me</p>
+    <h1 class="page-title" data-copy-path="aboutHeading">
+      {SITE.aboutHeading}
+    </h1>
+    <p class="page-lead" data-copy-path="aboutBio">
+      {SITE.aboutBio}
+    </p>
+
+    <dl class="mt-8 surface-panel divide-y divide-[var(--line)] px-6 max-w-3xl">
+      <div class="py-4 grid sm:grid-cols-[10rem_1fr] gap-1">
+        <dt class="text-xs font-bold uppercase tracking-wider text-[var(--muted)]">Experience</dt>
+        <dd class="text-sm text-[var(--ink)]">C-LINK <span lang="zh-Hant">訊力科技股份有限公司</span> · 2023–2026</dd>
+      </div>
+      <div class="py-4 grid sm:grid-cols-[10rem_1fr] gap-1">
+        <dt class="text-xs font-bold uppercase tracking-wider text-[var(--muted)]">Education</dt>
+        <dd class="text-sm text-[var(--ink)]">National Tsing Hua University · 2020–2022</dd>
+      </div>
+      <div class="py-4 grid sm:grid-cols-[10rem_1fr] gap-1">
+        <dt class="text-xs font-bold uppercase tracking-wider text-[var(--muted)]">Research</dt>
+        <dd class="text-sm text-[var(--ink)]">Astrophysics · Young stellar objects &amp; ALMA protoplanetary disks (2018–2022)</dd>
+      </div>
+      <div class="py-4 grid sm:grid-cols-[10rem_1fr] gap-1">
+        <dt class="text-xs font-bold uppercase tracking-wider text-[var(--muted)]">Outside Work</dt>
+        <dd class="text-sm text-[var(--ink)]">
+          <a href="/collections/sheets/" class="underline hover:text-[var(--accent)]">Classical music &amp; guitar</a>, painting, movies, books &amp; <a href="/collections/cats/" class="underline hover:text-[var(--accent)]">cats</a>
+        </dd>
+      </div>
+    </dl>
+
+    <!-- 8-Card Visual Capability Showcase (all editable inline!) -->
+    <section class="mt-16" aria-labelledby="c-link-capabilities">
+      <div class="flex flex-wrap items-end justify-between gap-4 mb-2">
+        <div>
+          <p class="eyebrow">Applied AI · Professional Experience · 2023–2026</p>
+          <h2 id="c-link-capabilities" class="section-title mt-1.5">C-LINK Capabilities</h2>
+        </div>
+        <a href={SITE.linkedin} target="_blank" rel="noopener" class="text-sm font-semibold text-[var(--accent)] hover:text-[var(--accent-hover)]">LinkedIn ↗</a>
+      </div>
+      <p class="text-xs text-[var(--muted)] mb-6">The thumbnails below are illustrative visuals.</p>
+
+      <div class="grid gap-5 md:grid-cols-2">
+        {SITE.capabilities.map((cap, idx) => (
+          <a href={cap.href} id={cap.id} class="group card card-hover overflow-hidden flex flex-col">
+            <div class="aspect-[16/9] overflow-hidden border-b border-[var(--line)] bg-[var(--surface)]">
+              <img
+                src={cap.image}
+                alt={cap.alt}
+                class="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
+                loading="lazy"
+              />
+            </div>
+            <div class="p-5 flex-1 flex flex-col">
+              <p class="eyebrow" data-copy-path={`capabilities.${idx}.eyebrow`}>{cap.eyebrow}</p>
+              <h3 class="mt-1.5 text-xl font-semibold text-[var(--ink)] group-hover:text-[var(--accent)] transition-colors" data-copy-path={`capabilities.${idx}.title`}>
+                {cap.title}
+              </h3>
+              <p class="mt-2 text-sm text-[var(--text)] leading-relaxed" data-copy-path={`capabilities.${idx}.summary`}>{cap.summary}</p>
+            </div>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <section class="mt-16 max-w-3xl">
+      <p class="eyebrow">Arc</p>
+      <h2 class="section-title mt-1.5 mb-5">Timeline</h2>
+      <ol class="space-y-4 border-l border-[var(--line-strong)] pl-6">
+        {SITE.timeline.map((t, idx) => (
+          <li class="relative">
+            <span class:list={['absolute -left-[1.85rem] top-1.5 h-3 w-3 rounded-full', idx === 0 ? 'bg-[var(--accent)]' : 'bg-[var(--line-strong)]']}></span>
+            <p class:list={['text-xs font-mono', idx === 0 ? 'text-[var(--accent)]' : 'text-[var(--muted)]']} data-copy-path={`timeline.${idx}.period`}>{t.period}</p>
+            <h3 class="text-lg font-semibold text-[var(--ink)] mt-0.5" data-copy-path={`timeline.${idx}.title`}>{t.title}</h3>
+            <p class="text-sm text-[var(--text)] mt-1 leading-relaxed" data-copy-path={`timeline.${idx}.summary`}>{t.summary}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section id="now" class="mt-16 surface-panel p-6 sm:p-8 max-w-4xl">
+      <div class="flex flex-wrap items-baseline justify-between gap-2 mb-5">
+        <div>
+          <p class="eyebrow">Living Snapshot</p>
+          <h2 class="text-3xl text-[var(--ink)] mt-1">Now</h2>
+        </div>
+        <span class="text-xs text-[var(--muted)] font-mono">Updated Dec 2026</span>
+      </div>
+      <div class="grid gap-4 sm:grid-cols-2">
+        {SITE.currently.map((item, idx) => (
+          <a href={item.href} class="rounded-xl border border-[var(--line)] bg-[var(--card)] p-4 hover:border-[var(--accent-soft)] transition-colors">
+            <p class="eyebrow" data-copy-path={`currently.${idx}.label`}>{item.label}</p>
+            <h3 class="text-base font-semibold text-[var(--ink)] mt-1" data-copy-path={`currently.${idx}.title`}>{item.title}</h3>
+            <p class="text-xs text-[var(--muted)] mt-1" data-copy-path={`currently.${idx}.detail`}>{item.detail}</p>
+          </a>
+        ))}
+      </div>
+    </section>
+  </section>
+</BaseLayout>

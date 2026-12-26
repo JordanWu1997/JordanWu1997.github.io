@@ -1,0 +1,405 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HeroSlideshow from '../components/HeroSlideshow.astro';
+import ArchitectureDiagram from '../components/ArchitectureDiagram.astro';
+import { SITE } from '../data/site';
+
+const allProjects = await getCollection('projects');
+const featuredProjects = allProjects
+  .filter((p) => p.data.featured)
+  .sort((a, b) => a.data.order - b.data.order)
+  .slice(0, 3);
+
+const recentNotes = (await getCollection('notes'))
+  .filter((n) => !n.data.draft && n.data.type !== 'build-log' && n.id !== 'building-an-agent-native-portfolio')
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
+  .slice(0, 3);
+
+const cats = await getCollection('cats');
+const sheets = await getCollection('sheets');
+
+const typeLabels: Record<string, string> = {
+  engineering: 'Engineering',
+  'build-log': 'Build Log',
+  movie: 'Movie',
+  book: 'Book',
+  diary: 'Diary',
+};
+
+function fmtDate(d: Date) {
+  return d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+}
+---
+
+<BaseLayout>
+  <!-- Hero with Live Slideshow -->
+  <section class="container-editorial pt-12 pb-10 md:pt-16 md:pb-12">
+    <div class="grid gap-10 lg:grid-cols-[1fr_1.05fr] items-center">
+      <div>
+        <div class="flex flex-wrap items-center gap-3 mb-5">
+          <span class="eyebrow">{SITE.location}</span>
+          {SITE.openToWork && (
+            <span class="inline-flex items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--ok-tint)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--ok)]">
+              <span class="h-1.5 w-1.5 rounded-full bg-[var(--ok)] animate-pulse"></span>
+              <span data-copy-path="openToWorkLabel">{SITE.openToWorkLabel}</span>
+            </span>
+          )}
+        </div>
+
+        <h1 class="text-[clamp(3rem,6.4vw,5.2rem)] leading-[0.98] text-[var(--ink)]">
+          Kuan-Hsien Wu<span class="text-[var(--accent)]">.</span>
+        </h1>
+        <p class="mt-4 text-lg md:text-xl font-medium tracking-tight text-[var(--ink)]" data-copy-path="subtagline">
+          {SITE.subtagline}
+        </p>
+        <p class="mt-4 max-w-[52ch] text-[var(--text)] leading-relaxed" data-copy-path="heroIntro">
+          {SITE.heroIntro}
+        </p>
+
+        <div class="mt-7 flex flex-wrap items-center gap-3">
+          <a href="/work/" class="btn btn-primary">Explore Work</a>
+          <a href="/resume/" class="btn btn-secondary">Interactive Resume</a>
+          <a href="/llms.txt" class="btn btn-ghost font-mono text-xs" target="_blank" rel="noopener">llms.txt ↗</a>
+        </div>
+      </div>
+
+      <HeroSlideshow slides={SITE.heroSlides} />
+    </div>
+
+    <!-- Flagship All-in-One Noir AI Console (Voice-First + Zero Jargon for PC & Phone!) -->
+    <div class="mt-10 rounded-2xl border border-[var(--accent-soft)]/50 bg-[var(--dark-panel)] text-[var(--dark-panel-ink)] p-5 sm:p-6 shadow-[var(--shadow-lg)]">
+      <div class="flex flex-col lg:flex-row lg:items-center gap-5">
+        <div class="lg:w-[36%] shrink-0 space-y-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--dark-panel-accent)]">
+              ✦ Live Local AI · <span data-cat-name-only>Noir</span>
+            </span>
+            <span id="hero-llm-pill" class="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-2.5 py-0.5 text-[10px] font-mono text-[var(--dark-panel-muted)]">
+              <span id="hero-llm-dot" class="h-1.5 w-1.5 rounded-full bg-[var(--muted)]"></span>
+              <span id="hero-llm-label">Connecting local LLM…</span>
+            </span>
+          </div>
+          <p class="text-sm text-[var(--dark-panel-muted)] leading-relaxed" data-copy-path="conciergeDesc">
+            {SITE.conciergeDesc}
+          </p>
+        </div>
+
+        <div class="flex-1 space-y-3">
+          <form id="hero-ask-form" class="flex items-center gap-2">
+            <button
+              type="button"
+              id="hero-voice-btn"
+              class="h-11 w-11 shrink-0 rounded-xl border border-white/25 bg-white/10 hover:border-[var(--dark-panel-accent)] hover:bg-white/15 text-white flex items-center justify-center cursor-pointer transition-colors"
+              aria-label="Speak a question to Noir AI"
+              title="Tap to speak a question with voice"
+            >
+              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                <line x1="12" x2="12" y1="19" y2="22" />
+              </svg>
+            </button>
+            <input
+              type="text"
+              id="hero-ask-input"
+              placeholder="Tap 🎤 to speak or ask anything — projects, JD fit, site search…"
+              class="flex-1 min-w-0 min-h-[2.75rem] rounded-xl border border-white/20 bg-white/10 px-3.5 sm:px-4 py-2.5 text-base sm:text-sm text-white placeholder:text-white/55 focus:border-[var(--dark-panel-accent)] focus:outline-none"
+            />
+            <button type="submit" class="btn btn-primary shrink-0 px-3.5 sm:px-5 min-h-[2.75rem] rounded-xl">Ask ✦</button>
+          </form>
+          <div class="flex flex-wrap gap-1.5">
+            <button
+              type="button"
+              class="min-h-[2.3rem] sm:min-h-0 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs text-[var(--dark-panel-muted)] hover:border-[var(--dark-panel-accent)] hover:text-white cursor-pointer transition-colors"
+              data-hero-prompt="Summarize Kuan-Hsien's experience with Local LLMs, RAG, and agentic AI."
+            >
+              ✨ Tour Projects
+            </button>
+            <button
+              type="button"
+              class="min-h-[2.3rem] sm:min-h-0 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs text-[var(--dark-panel-muted)] hover:border-[var(--dark-panel-accent)] hover:text-white cursor-pointer transition-colors"
+              data-open-nyx="jd-match"
+            >
+              🎯 Match a Job Description
+            </button>
+            <button
+              type="button"
+              class="min-h-[2.3rem] sm:min-h-0 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs text-[var(--dark-panel-muted)] hover:border-[var(--dark-panel-accent)] hover:text-white cursor-pointer transition-colors"
+              data-hero-prompt="How does his astrophysics background help his AI engineering?"
+            >
+              Physics → AI
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Credentials Strip -->
+  <section class="container-editorial border-y border-[var(--line)] py-6 grid gap-6 sm:grid-cols-3" aria-label="Background">
+    {SITE.credentials.map((cred, idx) => (
+      <div class:list={[idx > 0 && 'sm:border-l sm:border-[var(--line)] sm:pl-6']}>
+        <p class="eyebrow" data-copy-path={`credentials.${idx}.eyebrow`}>{cred.eyebrow}</p>
+        <p class="mt-1 font-medium text-[var(--ink)]" data-copy-path={`credentials.${idx}.title`}>{cred.title}</p>
+        <p class="text-xs text-[var(--muted)] mt-0.5" data-copy-path={`credentials.${idx}.subtitle`}>{cred.subtitle}</p>
+      </div>
+    ))}
+  </section>
+
+  <!-- Agent-Native Platform Architecture Strip (Distinct from Hero Console — Links to System, Graph & Machine Endpoints) -->
+  <section class="container-editorial mt-14 md:mt-16" aria-label="Agent-Native AI Platform">
+    <div class="card p-5 sm:p-7 bg-gradient-to-br from-[var(--surface)] via-[var(--card)] to-[var(--accent-tint)]/30 border-[var(--line-strong)]">
+      <div class="flex flex-wrap items-end justify-between gap-3 mb-5">
+        <div>
+          <p class="eyebrow">Built for the Agentic AI Era</p>
+          <h2 class="section-title mt-1">Open System Architecture &amp; Agent-Readable Surface</h2>
+        </div>
+        <a href="/engineering/" class="text-xs sm:text-sm font-semibold text-[var(--accent)] hover:text-[var(--accent-hover)]">
+          Inspect Architecture &amp; SOP ↗
+        </a>
+      </div>
+
+      <div class="grid gap-3.5 sm:grid-cols-3 text-xs">
+        <a href="/engineering/" class="card card-hover p-4 text-left space-y-1.5 block">
+          <span class="eyebrow">01 · Private Local LLM &amp; MCP</span>
+          <h3 class="text-sm font-semibold text-[var(--ink)]">Live RAG, Evals &amp; Safety Gate</h3>
+          <p class="text-[var(--muted)] leading-relaxed">Hybrid BM25+CJK retrieval, live JSON-RPC 2.0 <code class="font-mono">/api/mcp</code>, 5-case RAG evals, and human approval before any deletion.</p>
+        </a>
+
+        <a href="/graph/" class="card card-hover p-4 text-left space-y-1.5 block">
+          <span class="eyebrow">02 · Connected Knowledge</span>
+          <h3 class="text-sm font-semibold text-[var(--ink)]">Interactive Knowledge Graph</h3>
+          <p class="text-[var(--muted)] leading-relaxed">Explore how case studies, engineering notes, movies, books, and build logs connect across the site.</p>
+        </a>
+
+        <a href="/llms.txt" target="_blank" rel="noopener" class="card card-hover p-4 text-left space-y-1.5 block">
+          <span class="eyebrow">03 · Agent-Readable</span>
+          <h3 class="text-sm font-semibold text-[var(--ink)]">/llms.txt &amp; v4.1 Manifest</h3>
+          <p class="text-[var(--muted)] leading-relaxed">Clean Markdown &amp; JSON endpoints (<code class="font-mono">/llms.txt</code>, <code class="font-mono">/resume.md</code>, <code class="font-mono">/api/agent/manifest.json</code>) for external AI agents.</p>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Flagship Work -->
+  <section class="container-editorial mt-16 md:mt-20">
+    <div class="flex flex-wrap items-end justify-between gap-4 mb-7">
+      <div>
+        <p class="eyebrow">Case Studies</p>
+        <h2 class="section-title mt-1.5">Flagship work</h2>
+      </div>
+      <a href="/work/" class="text-sm font-semibold text-[var(--accent)] hover:text-[var(--accent-hover)]">All projects &amp; research ↗</a>
+    </div>
+
+    <div class="grid gap-5 md:grid-cols-3">
+      {featuredProjects.map((project) => (
+        <a
+          href={`/work/${project.id}/`}
+          class="group card card-hover overflow-hidden flex flex-col"
+        >
+          {project.data.image ? (
+            <div class="relative aspect-[16/10] overflow-hidden border-b border-[var(--line)] bg-[var(--surface)]">
+              <img
+                src={project.data.image}
+                alt={project.data.title}
+                class="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
+                loading="lazy"
+              />
+            </div>
+          ) : (
+            <div class="p-4 pb-0">
+              <ArchitectureDiagram type={project.data.diagram} compact />
+            </div>
+          )}
+          <div class="p-5 flex-1 flex flex-col">
+            <p class="eyebrow">{project.data.organization || project.data.period}</p>
+            <h3 class="mt-1.5 text-xl font-semibold text-[var(--ink)] group-hover:text-[var(--accent)] transition-colors">
+              {project.data.title}
+            </h3>
+            <p class="mt-2 text-sm text-[var(--text)] leading-relaxed">{project.data.summary}</p>
+            <div class="mt-auto pt-4 flex flex-wrap gap-1.5">
+              {project.data.tags.slice(0, 5).map((tag) => (
+                <span class="chip">{tag}</span>
+              ))}
+            </div>
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <!-- Currently Bento Strip -->
+  <section class="container-editorial mt-16 md:mt-20">
+    <div class="flex flex-wrap items-end justify-between gap-4 mb-7">
+      <div>
+        <p class="eyebrow">Life Outside Work</p>
+        <h2 class="section-title mt-1.5">Currently</h2>
+      </div>
+      <a href="/about/#now" class="text-sm font-semibold text-[var(--accent)] hover:text-[var(--accent-hover)]">Full /now page ↗</a>
+    </div>
+
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {SITE.currently.map((item, idx) => {
+        const isPersonalHref = item.href.startsWith('/notes') || item.href.startsWith('/collections');
+        const resolvedHref = SITE.showcaseOnly && isPersonalHref
+          ? (SITE.liveObservatoryUrl ? `${SITE.liveObservatoryUrl}${item.href}` : '/work/')
+          : item.href;
+        const isExternal = resolvedHref.startsWith('http');
+        return (
+          <a href={resolvedHref} target={isExternal ? '_blank' : undefined} rel={isExternal ? 'noopener' : undefined} class="card card-hover p-5 flex flex-col gap-1.5">
+            <span class="eyebrow" data-copy-path={`currently.${idx}.label`}>{item.label}</span>
+            <h3 class="text-base font-semibold text-[var(--ink)] mt-1" data-copy-path={`currently.${idx}.title`}>{item.title}</h3>
+            <p class="text-xs text-[var(--muted)] leading-relaxed" data-copy-path={`currently.${idx}.detail`}>{item.detail}</p>
+          </a>
+        );
+      })}
+    </div>
+  </section>
+
+  {SITE.showcaseOnly ? (
+    <section class="container-editorial mt-16 md:mt-20">
+      <div class="card p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[var(--surface)]/75 border-[var(--line-strong)]">
+        <div class="space-y-1.5">
+          <p class="eyebrow text-[var(--accent)]">System Architecture &amp; Full Observatory</p>
+          <h2 class="text-2xl text-[var(--ink)]">Built with Astro 5, Local LLMs &amp; Dual-Track SOP</h2>
+          <p class="text-sm text-[var(--text)] max-w-[60ch]">
+            This GitHub Pages edition showcases my engineering work, interactive resume, and system blueprints. Personal notes, cat albums, music sheets, and live local AI co-work run on my self-hosted Observatory.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2 shrink-0">
+          <a href="/engineering/" class="btn btn-secondary text-xs">Explore System &amp; SOP →</a>
+          {SITE.liveObservatoryUrl && (
+            <a href={SITE.liveObservatoryUrl} target="_blank" rel="noopener" class="btn btn-primary text-xs">
+              Open Full Observatory ↗
+            </a>
+          )}
+        </div>
+      </div>
+    </section>
+  ) : (
+  <!-- Latest Notes + Collections Preview -->
+  <section class="container-editorial mt-16 md:mt-20 grid gap-10 lg:grid-cols-[1.35fr_0.65fr]">
+    <div>
+      <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+        <div>
+          <p class="eyebrow">Blog &amp; Daily Log</p>
+          <h2 class="section-title mt-1">Latest notes</h2>
+        </div>
+        <a href="/notes/" class="text-sm font-semibold text-[var(--accent)] hover:text-[var(--accent-hover)]">All notes ↗</a>
+      </div>
+
+      <div class="space-y-3">
+        {recentNotes.map((note) => (
+          <a href={`/notes/${note.id}/`} class="card card-hover p-5 block">
+            <div class="flex flex-wrap items-center gap-2 text-xs text-[var(--muted)]">
+              <span class="chip text-[var(--accent)] border-[var(--accent-soft)]/40 bg-[var(--accent-tint)]">
+                {typeLabels[note.data.type]}
+              </span>
+              <span>{fmtDate(note.data.date)}</span>
+              {note.data.authorRole === 'agent' && (
+                <span class="chip text-[var(--ok)] bg-[var(--ok-tint)] border-[var(--ok)]/30">
+                  ✦ {note.data.author || 'AI Agent'}
+                </span>
+              )}
+              {note.data.rating && <span class="text-[var(--accent)]">{'★'.repeat(note.data.rating)}</span>}
+              {note.data.lang !== 'en' && <span class="chip">{note.data.lang === 'zh-Hant' ? '繁中' : 'EN / 繁中'}</span>}
+            </div>
+            <h3 class="mt-2 text-lg font-semibold text-[var(--ink)]" lang={note.data.lang === 'zh-Hant' ? 'zh-Hant' : 'en'}>
+              {note.data.title}
+            </h3>
+            <p class="mt-1 text-sm text-[var(--text)]" lang={note.data.lang === 'zh-Hant' ? 'zh-Hant' : 'en'}>
+              {note.data.summary}
+            </p>
+          </a>
+        ))}
+      </div>
+    </div>
+
+    <div>
+      <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+        <div>
+          <p class="eyebrow">Visual Archive</p>
+          <h2 class="section-title mt-1">Collections</h2>
+        </div>
+        <a href="/collections/" class="text-sm font-semibold text-[var(--accent)] hover:text-[var(--accent-hover)]">Explore ↗</a>
+      </div>
+
+      <div class="space-y-3">
+        <a href="/collections/cats/" class="card card-hover p-4 flex items-center gap-4">
+          <img
+            src={cats[0]?.data.image || '/images/cats/cat-nap-placeholder.svg'}
+            alt="Cat albums preview"
+            class="w-16 h-16 rounded-lg object-cover border border-[var(--line)] shrink-0"
+          />
+          <div>
+            <h3 class="font-semibold text-[var(--ink)]">Cat Albums</h3>
+            <p class="text-xs text-[var(--muted)] mt-0.5">{cats.length} snapshots · Lightbox gallery</p>
+          </div>
+        </a>
+
+        <a href="/collections/sheets/" class="card card-hover p-4 flex items-center gap-4">
+          <img
+            src={sheets[0]?.data.pages[0] || '/images/sheets/romance-p1.svg'}
+            alt="Music sheets preview"
+            class="w-16 h-16 rounded-lg object-cover object-top border border-[var(--line)] sheet-paper shrink-0"
+          />
+          <div>
+            <h3 class="font-semibold text-[var(--ink)]">Music Sheets</h3>
+            <p class="text-xs text-[var(--muted)] mt-0.5">{sheets.length} pieces · Spread &amp; night-dim viewer</p>
+          </div>
+        </a>
+
+        <a href="/engineering/" class="card card-hover p-4 flex items-center gap-4 bg-[var(--surface)]/75">
+          <div class="w-16 h-16 rounded-lg border border-[var(--accent-soft)]/50 bg-[var(--accent-tint)] text-[var(--accent)] flex items-center justify-center font-mono text-lg font-bold shrink-0">
+            SOP
+          </div>
+          <div>
+            <h3 class="font-semibold text-[var(--ink)]">System &amp; AI Architecture</h3>
+            <p class="text-xs text-[var(--muted)] mt-0.5">Live MCP, RAG Evals, ADRs, DESIGN.md &amp; Build Logs</p>
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+  )}
+</BaseLayout>
+
+<script>
+  const form = document.getElementById('hero-ask-form') as HTMLFormElement | null;
+  const input = document.getElementById('hero-ask-input') as HTMLInputElement | null;
+
+  form?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const q = input?.value.trim() || '';
+    window.dispatchEvent(new CustomEvent('floating-agent:open', { detail: q ? { mode: 'ask', prompt: q } : { mode: 'ask' } }));
+    if (input) input.value = '';
+  });
+
+  document.getElementById('hero-voice-btn')?.addEventListener('click', () => {
+    window.dispatchEvent(new CustomEvent('floating-agent:open', { detail: { mode: 'voice' } }));
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-hero-prompt]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const q = btn.dataset.heroPrompt || '';
+      window.dispatchEvent(new CustomEvent('floating-agent:open', { detail: { mode: 'ask', prompt: q } }));
+    });
+  });
+
+  // Live Local LLM badge on Home hero console
+  fetch('/api/health')
+    .then((r) => (r.ok ? r.json() : null))
+    .then((h) => {
+      const dot = document.getElementById('hero-llm-dot');
+      const lbl = document.getElementById('hero-llm-label');
+      if (h?.llm_online) {
+        if (dot) dot.style.backgroundColor = 'var(--ok)';
+        if (lbl) lbl.textContent = `Online · ${h.model || 'Local LLM'}`;
+      } else {
+        if (dot) dot.style.backgroundColor = 'var(--accent-soft)';
+        if (lbl) lbl.textContent = 'Offline · Instant Search ready';
+      }
+    })
+    .catch(() => {});
+</script>

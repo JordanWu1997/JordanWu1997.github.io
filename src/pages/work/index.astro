@@ -1,0 +1,250 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArchitectureDiagram from '../../components/ArchitectureDiagram.astro';
+
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+
+const categories = [
+  { id: 'all', label: 'All Work' },
+  { id: 'applied-ai', label: 'Applied AI' },
+  { id: 'side-project', label: 'Side Projects' },
+  { id: 'astrophysics', label: 'Astrophysics' },
+  { id: 'coursework', label: 'Coursework' },
+];
+
+const catLabels: Record<string, string> = {
+  'applied-ai': 'Applied AI',
+  'side-project': 'Side Project',
+  astrophysics: 'Astrophysics',
+  coursework: 'Coursework',
+};
+
+const allTags = Array.from(new Set(projects.flatMap((p) => p.data.tags))).sort();
+
+function periodYear(period: string): number {
+  if (/present|current|now/i.test(period)) return 9999;
+  const years = period.match(/\d{4}/g);
+  if (!years) return 0;
+  return Math.max(...years.map(Number));
+}
+---
+
+<BaseLayout
+  title="Work & Case Studies | Kuan-Hsien Wu"
+  description="Applied AI systems, computer vision, local LLM & RAG projects, side projects, and astrophysics research by Kuan-Hsien Wu."
+>
+  <section class="container-editorial page-hero">
+    <p class="eyebrow">Portfolio</p>
+    <h1 class="page-title">
+      Work &amp; Case Studies
+    </h1>
+    <p class="page-lead">
+      From production computer vision, edge deployment, and local RAG/agentic systems at C-LINK to independent tools and earlier ALMA astrophysics research.
+    </p>
+
+    <div class="mt-7 tab-strip" role="group" aria-label="Filter projects by category">
+      {categories.map((cat, idx) => (
+        <button
+          type="button"
+          class:list={['pill-filter', idx === 0 && 'is-active']}
+          data-filter={cat.id}
+          aria-pressed={idx === 0 ? 'true' : 'false'}
+        >
+          {cat.label}
+        </button>
+      ))}
+    </div>
+    <div class="mt-4 grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 text-xs">
+      <input
+        type="search"
+        id="work-q"
+        placeholder="Filter projects, tech stack, org…"
+        class="field-control col-span-2 sm:flex-1 min-w-0 sm:min-w-[180px]"
+      />
+      <select
+        id="work-tag"
+        aria-label="Filter projects by tag"
+        class="field-control"
+      >
+        <option value="all">All Tags</option>
+        {allTags.map((tag) => (
+          <option value={tag.toLowerCase()}>{tag}</option>
+        ))}
+      </select>
+      <select
+        id="work-sort"
+        aria-label="Sort projects"
+        class="field-control"
+      >
+        <option value="order-asc">Curated / Featured</option>
+        <option value="period-desc">Newest period</option>
+        <option value="period-asc">Oldest period</option>
+        <option value="title-asc">Title A → Z</option>
+        <option value="title-desc">Title Z → A</option>
+      </select>
+      <span id="work-count" class="font-mono text-[11px] text-[var(--muted)] ml-auto">
+        {projects.length} {projects.length === 1 ? 'project' : 'projects'}
+      </span>
+    </div>
+  </section>
+
+  <section class="container-editorial pb-12">
+    <div id="work-grid" class="grid gap-5 md:grid-cols-2">
+      {projects.map((p) => (
+        <article
+          class="group card card-hover overflow-hidden flex flex-col"
+          data-category={p.data.category}
+          data-order={p.data.order}
+          data-year={periodYear(p.data.period)}
+          data-title={p.data.title.toLowerCase()}
+          data-tags={p.data.tags.map((t) => t.toLowerCase()).join(',')}
+          data-search={`${p.data.title} ${p.data.summary} ${p.data.tags.join(' ')} ${p.data.organization || ''} ${p.data.role || ''} ${p.data.period}`.toLowerCase()}
+        >
+          {p.data.image ? (
+            <a href={`/work/${p.id}/`} class="block aspect-[16/9] overflow-hidden border-b border-[var(--line)] bg-[var(--surface)]">
+              <img
+                src={p.data.image}
+                alt={p.data.title}
+                class="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
+                loading="lazy"
+              />
+            </a>
+          ) : p.data.diagram !== 'none' ? (
+            <div class="p-4 pb-0">
+              <ArchitectureDiagram type={p.data.diagram} compact />
+            </div>
+          ) : null}
+
+          <div class="p-6 flex-1 flex flex-col">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span class="eyebrow">{catLabels[p.data.category]} · {p.data.period}</span>
+              {p.data.repoUrl && (
+                <a
+                  href={p.data.repoUrl}
+                  target="_blank"
+                  rel="noopener"
+                  data-gh-repo={p.data.repoUrl.replace(/\/+$/, '').split('/').pop()?.toLowerCase()}
+                  class="inline-flex items-center gap-1.5 text-[var(--muted)] hover:text-[var(--accent)]"
+                >
+                  <span>GitHub ↗</span>
+                  <span data-gh-meta class="hidden font-mono text-[10px] rounded-full border border-[var(--line)] bg-[var(--surface)] px-1.5 py-0.5 text-[var(--ink)]"></span>
+                </a>
+              )}
+            </div>
+            <h2 class="mt-2 text-2xl text-[var(--ink)] leading-snug">
+              <a
+                href={`/work/${p.id}/`}
+                class="hover:text-[var(--accent)] transition-colors"
+                data-md-file={`src/content/projects/${p.id}.md`}
+                data-md-field="title"
+              >{p.data.title}</a>
+            </h2>
+            {p.data.organization && (
+              <p class="text-xs text-[var(--muted)] mt-1">{p.data.organization}{p.data.role ? ` · ${p.data.role}` : ''}</p>
+            )}
+            <p
+              class="mt-3 text-sm text-[var(--text)] leading-relaxed"
+              data-md-file={`src/content/projects/${p.id}.md`}
+              data-md-field="summary"
+            >{p.data.summary}</p>
+            <div class="mt-auto pt-4 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-wrap gap-1.5">
+                {p.data.tags.slice(0, 5).map((tag) => (
+                  <span class="chip">{tag}</span>
+                ))}
+              </div>
+              <a href={`/work/${p.id}/`} class="text-xs font-semibold text-[var(--accent)] hover:text-[var(--accent-hover)] shrink-0">
+                Read case study →
+              </a>
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+    <p id="work-empty" class="hidden card p-8 text-center text-sm text-[var(--muted)] mt-4">
+      No projects match your current filters.
+    </p>
+  </section>
+</BaseLayout>
+
+<script>
+  const grid = document.getElementById('work-grid');
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('#work-grid [data-category]'));
+  const qInput = document.getElementById('work-q') as HTMLInputElement | null;
+  const tagSel = document.getElementById('work-tag') as HTMLSelectElement | null;
+  const sortSel = document.getElementById('work-sort') as HTMLSelectElement | null;
+  const countEl = document.getElementById('work-count');
+  const emptyEl = document.getElementById('work-empty');
+
+  let activeCat = 'all';
+
+  function applyWorkFilterSort() {
+    if (!grid) return;
+    const q = (qInput?.value || '').trim().toLowerCase();
+    const tag = tagSel?.value || 'all';
+    const sort = sortSel?.value || 'order-asc';
+
+    let visible = 0;
+    cards.forEach((card) => {
+      const okCat = activeCat === 'all' || card.dataset.category === activeCat;
+      const tags = (card.dataset.tags || '').split(',').filter(Boolean);
+      const okTag = tag === 'all' || tags.includes(tag);
+      const okQ = !q || (card.dataset.search || '').includes(q);
+      const show = okCat && okTag && okQ;
+      card.classList.toggle('hidden', !show);
+      if (show) visible++;
+    });
+
+    const sorted = [...cards].sort((a, b) => {
+      if (sort === 'period-desc') return Number(b.dataset.year || 0) - Number(a.dataset.year || 0);
+      if (sort === 'period-asc') return Number(a.dataset.year || 0) - Number(b.dataset.year || 0);
+      if (sort === 'title-asc') return (a.dataset.title || '').localeCompare(b.dataset.title || '');
+      if (sort === 'title-desc') return (b.dataset.title || '').localeCompare(a.dataset.title || '');
+      return Number(a.dataset.order || 0) - Number(b.dataset.order || 0);
+    });
+    sorted.forEach((c) => grid.append(c));
+
+    if (countEl) countEl.textContent = `${visible} ${visible === 1 ? 'project' : 'projects'}`;
+    emptyEl?.classList.toggle('hidden', visible > 0);
+  }
+
+  buttons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeCat = btn.dataset.filter || 'all';
+      buttons.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-pressed', String(active));
+      });
+      applyWorkFilterSort();
+    });
+  });
+
+  qInput?.addEventListener('input', applyWorkFilterSort);
+  tagSel?.addEventListener('change', applyWorkFilterSort);
+  sortSel?.addEventListener('change', applyWorkFilterSort);
+
+  // Track G2: Hydrate live cached GitHub stars & last-updated badges (zero blocking if offline)
+  fetch('/api/github/stats')
+    .then((r) => (r.ok ? r.json() : null))
+    .then((data) => {
+      const repos = data?.repos;
+      if (!repos || typeof repos !== 'object') return;
+      document.querySelectorAll<HTMLElement>('[data-gh-repo]').forEach((link) => {
+        const key = (link.dataset.ghRepo || '').toLowerCase();
+        const info = repos[key];
+        const badge = link.querySelector<HTMLElement>('[data-gh-meta]');
+        if (!info || !badge) return;
+        const parts: string[] = [];
+        if (typeof info.stars === 'number' && info.stars > 0) parts.push(`★ ${info.stars}`);
+        if (info.pushedAt) parts.push(String(info.pushedAt).slice(0, 7));
+        if (parts.length) {
+          badge.textContent = parts.join(' · ');
+          badge.classList.remove('hidden');
+        }
+      });
+    })
+    .catch(() => {});
+</script>

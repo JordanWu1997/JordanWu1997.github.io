@@ -1,0 +1,16 @@
+[Unit]
+Description=Kuan-Hsien Wu Portfolio & Agent Co-Work Studio (server.py)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/ubuntu/Desktop/Web
+ExecStart=/usr/bin/python3 /home/ubuntu/Desktop/Web/server.py --port 8000 --bind 127.0.0.1 --dir /home/ubuntu/Desktop/Web/dist
+Restart=always
+RestartSec=3
+Environment=PYTHONUNBUFFERED=1
+Environment=PATH=/home/ubuntu/.local/node/bin:/usr/local/bin:/usr/bin:/bin
+
+[Install]
+WantedBy=default.target

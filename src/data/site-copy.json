@@ -1,0 +1,202 @@
+{
+  "openToWorkLabel": "Open to Applied AI & ML roles",
+  "subtagline": "Physics → Vision, Local LLMs & Agentic Systems",
+  "heroIntro": "I use data science to uncover patterns in the physical world. Today my focus is applied AI—building models and production systems that extract meaningful information from images, video, documents, and language. Earlier research in physics and astrophysics shaped this approach.",
+  "conciergeDesc": "Ask about my work or paste a JD — powered by a private Tailscale LLM with search fallback.",
+  "credentials": [
+    {
+      "eyebrow": "Experience",
+      "title": "C-LINK 訊力科技 · 2023–2026",
+      "subtitle": "CV, VLMs, Local LLMs, RAG & Edge AI"
+    },
+    {
+      "eyebrow": "Education",
+      "title": "National Tsing Hua University",
+      "subtitle": "Physics & Astrophysics · 2020–2022"
+    },
+    {
+      "eyebrow": "Earlier Research",
+      "title": "ALMA Disks & Young Stars",
+      "subtitle": "Interferometric data & numerical modeling"
+    }
+  ],
+  "currently": [
+    {
+      "label": "Building",
+      "title": "Agent-native workflows",
+      "detail": "Local LLM tooling, RAG pipelines, and this site’s Tailscale AI concierge.",
+      "href": "/work/local-llm-rag-agentic/"
+    },
+    {
+      "label": "Reading",
+      "title": "Designing Data-Intensive Applications",
+      "detail": "Martin Kleppmann · Systems foundations for reliable AI pipelines.",
+      "href": "/notes/designing-data-intensive-applications/"
+    },
+    {
+      "label": "Watching",
+      "title": "Interstellar (rewatch)",
+      "detail": "Christopher Nolan · 5/5 · Science, time, and sound design.",
+      "href": "/notes/interstellar-rewatch/"
+    },
+    {
+      "label": "Practicing",
+      "title": "Romance Anónimo",
+      "detail": "Classical guitar · Standard tuning · Arpeggio phrasing.",
+      "href": "/collections/sheets/romance-anonimo/"
+    }
+  ],
+  "aboutHeading": "Data science, from physics to applied AI.",
+  "aboutBio": "I’m Kuan-Hsien Wu, based in New Taipei City, Taiwan. I’m interested in discovering the patterns that underlie our physical world and using data to understand them. My earlier research in physics and astrophysics involved observations, mathematical modeling, and computational analysis. Today I apply that perspective to building AI systems that solve practical problems.",
+  "capabilities": [
+    {
+      "id": "local-ai",
+      "image": "/images/local-ai.jpg",
+      "alt": "Workstation with a local AI server and an abstract knowledge retrieval visualization",
+      "eyebrow": "LLM · RAG · VLM · Agentic AI",
+      "title": "Local LLMs, RAG & agentic AI",
+      "summary": "Led the development of a locally deployed expert system from proof of concept through completed delivery, working with teammates on system architecture and RAG implementation. Established a reusable knowledge-base construction workflow and began designing an agentic AI extension. Evaluated local language-model platforms and speech-enabled interactions.",
+      "href": "/work/local-llm-rag-agentic/"
+    },
+    {
+      "id": "behavior",
+      "image": "/images/behavior-analysis.jpg",
+      "alt": "Illustration of a person walking with pose landmarks and a movement trajectory",
+      "eyebrow": "Computer vision · VLM · YOLO-Pose",
+      "title": "Video & behavior analysis",
+      "summary": "Led video-analysis initiatives combining computer vision and vision-language models for activity recognition and workflow assessment. Built offline development environments, contributed to on-site implementation, established internal behavior datasets, and delivered documentation and training for a completed proof of concept.",
+      "href": "/work/video-behavior-vlm/"
+    },
+    {
+      "id": "recognition",
+      "image": "/images/recognition-ocr.jpg",
+      "alt": "Machine vision camera examining a document and a generic plate-shaped test target",
+      "eyebrow": "LPR · OCR · Detection · Model training",
+      "title": "License plate recognition & OCR",
+      "summary": "Developed and optimized recognition models for CPU and GPU deployment, collaborating with software teams to integrate them into operational systems. Built OCR workflows for document extraction and filing, sensitive-information redaction, and industrial identifier verification. Integrated production-line validation and alerting, and supported model updates and service packaging.",
+      "href": "/work/lpr-ocr-edge-deployment/"
+    },
+    {
+      "id": "detection",
+      "image": "/images/computer-vision.jpg",
+      "alt": "Industrial camera with object detection boxes around packages",
+      "eyebrow": "YOLO · OWL-ViT · YOLOE · DINO · torchreid",
+      "title": "Detection, feature engineering & traditional CV",
+      "summary": "Developed detection and image-similarity prototypes, applied feature engineering and traditional vision techniques such as background detection and optical flow, and evaluated open-vocabulary detection. Built a reusable OWL-ViT assisted annotation workflow to reduce manual dataset collection effort.",
+      "href": "/work/lpr-ocr-edge-deployment/"
+    },
+    {
+      "id": "analytics",
+      "image": "/images/data-analytics.jpg",
+      "alt": "Screen visualizing branching trajectories and a statistical histogram",
+      "eyebrow": "Data annotation · Trajectory analysis · Python",
+      "title": "Data engineering & applied analytics",
+      "summary": "Organized dataset collection, annotation training, and model-training workflows. Translated mathematical traffic-conflict indicators into software for analysis of aerial trajectory data and implemented new measures in an existing analysis platform.",
+      "href": "/work/analytics-and-leadership/"
+    },
+    {
+      "id": "deployment",
+      "image": "/images/edge-ai.jpg",
+      "alt": "Embedded AI development board and camera on a test bench",
+      "eyebrow": "Linux · Docker · OpenVINO · NVIDIA Jetson",
+      "title": "System design & edge deployment",
+      "summary": "Designed and maintained Linux training environments, ported applications to embedded and edge devices, and evaluated CPU, GPU and accelerator inference performance. Developed cross-platform benchmarking scripts, tested deployment environments, and supported system integration and field troubleshooting.",
+      "href": "/work/lpr-ocr-edge-deployment/"
+    },
+    {
+      "id": "leadership",
+      "image": "/images/technical-leadership.jpg",
+      "alt": "Team members discussing engineering plans and checklists at a shared desk",
+      "eyebrow": "Project leadership · Documentation · ISO 27001",
+      "title": "Technical leadership & engineering practices",
+      "summary": "Led technical workstreams, mentored interns, collaborated with software and field teams, and supported requirements discovery, feasibility evaluations, demonstrations, and user training. Contributed to Git workflows, Linux security configuration, vulnerability remediation, and engineering documentation for ISO/IEC 27001. Presented AI work in invited technical talks and demonstrations.",
+      "href": "/work/analytics-and-leadership/"
+    },
+    {
+      "id": "speech",
+      "image": "/images/speech-ai.jpg",
+      "alt": "Microphone and workstation displaying an audio waveform",
+      "eyebrow": "TTS · STT · Whisper",
+      "title": "Speech & multimodal interfaces",
+      "summary": "Worked with text-to-speech and speech-to-text, including Whisper, and demonstrated local LLM-based spoken interaction. Explored combining speech, vision, and language models in practical user-facing workflows.",
+      "href": "/work/local-llm-rag-agentic/"
+    }
+  ],
+  "timeline": [
+    {
+      "period": "2023–2026",
+      "title": "Applied AI & Technical Lead · C-LINK",
+      "summary": "Progressed from model development (LPR, OCR, detection, data engineering) to leading local LLM/RAG/agentic expert systems, CV+VLM video analysis, edge deployment (OpenVINO, Jetson), intern mentoring, and ISO/IEC 27001 engineering practices."
+    },
+    {
+      "period": "2020–2022",
+      "title": "National Tsing Hua University",
+      "summary": "Studied physics and astrophysics—modeling protoplanetary disks with ALMA DSHARP data, RADMC-3D radiative transfer simulations, and multi-band YSO classification."
+    },
+    {
+      "period": "2018–2020",
+      "title": "Computational Physics & Early Research",
+      "summary": "Numerical analysis, waveguide simulations, and Python scientific tooling—building strong habits in verifying models against physical reality."
+    }
+  ],
+  "resumeRole": "Applied AI & Data Science Engineer",
+  "resumeSummary": "Applied AI & Data Science engineer with a foundation in physics and astrophysics. Experienced delivering real-world computer vision, OCR/LPR, VLM, local LLM/RAG, and edge-deployed AI systems from dataset curation and model training through Linux/Docker packaging and on-site integration at C-LINK.",
+  "resumeExperience": [
+    {
+      "title": "Local LLMs, RAG & Agentic AI Expert System",
+      "domain": [
+        "llm"
+      ],
+      "period": "2023–2026",
+      "bullets": [
+        "Led end-to-end delivery of a locally deployed expert system from proof of concept through completed delivery.",
+        "Co-designed system architecture and implemented retrieval-augmented generation (RAG) and reusable knowledge-base construction workflows.",
+        "Began designing an agentic AI extension and evaluated local LLM platforms alongside Whisper STT / TTS spoken interaction."
+      ]
+    },
+    {
+      "title": "Video & Behavior Analysis (CV + VLM)",
+      "domain": [
+        "cv",
+        "llm"
+      ],
+      "period": "2023–2026",
+      "bullets": [
+        "Led video-analysis initiatives combining computer vision, YOLO-Pose landmarks, and vision-language models (VLMs) for activity recognition and workflow assessment.",
+        "Built offline development environments, contributed to on-site implementation, established internal behavior datasets, and delivered documentation and training."
+      ]
+    },
+    {
+      "title": "License Plate Recognition, OCR & Open-Vocab Detection",
+      "domain": [
+        "cv"
+      ],
+      "period": "2023–2026",
+      "bullets": [
+        "Developed and optimized LPR and OCR models for CPU/GPU deployment across document extraction, sensitive-data redaction, and industrial identifier verification.",
+        "Applied YOLO, OWL-ViT, YOLOE, DINO, torchreid, optical flow, and built an OWL-ViT-assisted annotation workflow to reduce manual labeling effort."
+      ]
+    },
+    {
+      "title": "Edge Deployment, Data Engineering & Technical Leadership",
+      "domain": [
+        "cv",
+        "physics"
+      ],
+      "period": "2023–2026",
+      "bullets": [
+        "Designed Linux/Docker training environments and ported workloads to OpenVINO and NVIDIA Jetson with cross-platform benchmarking.",
+        "Translated mathematical traffic-conflict indicators into software for aerial trajectory analysis.",
+        "Led technical workstreams, mentored interns, presented invited AI talks, and contributed to Git workflows, Linux security, and ISO/IEC 27001 documentation."
+      ]
+    }
+  ],
+  "resumeEducation": {
+    "school": "National Tsing Hua University (NTHU)",
+    "period": "2020–2022",
+    "summary": "Physics & Astrophysics research — multi-band photometric classification of young stellar objects (2018–2022), ALMA DSHARP protoplanetary disk substructure analysis (2019–2022), and RADMC-3D radiative transfer modeling (HD 163296)."
+  },
+  "contactIntro": "I welcome conversations about applied AI / ML engineering roles, local LLM & agentic systems, computer vision collaborations, or interesting books and classical guitar pieces.",
+  "contactLinkedInDesc": "Career background, recommendations, and direct messages.",
+  "contactGitHubDesc": "Side projects, local LLM tools, Linux configs, and astrophysics code."
+}

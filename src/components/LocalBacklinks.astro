@@ -1,0 +1,91 @@
+---
+interface Props {
+  nodeId: string;
+}
+
+const { nodeId } = Astro.props;
+---
+
+<section
+  class="local-backlinks mt-12 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 no-print"
+  data-node-id={nodeId}
+>
+  <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+    <div>
+      <p class="eyebrow">Obsidian-Style Connections</p>
+      <h2 class="text-lg font-semibold text-[var(--ink)] mt-0.5">Connected in Knowledge Graph</h2>
+    </div>
+    <a href="/graph/" class="text-xs font-semibold text-[var(--accent)] hover:text-[var(--accent-hover)]">
+      Explore full graph ↗
+    </a>
+  </div>
+  <div class="lb-links flex flex-wrap gap-2 text-xs text-[var(--muted)]">
+    <span>Loading connections…</span>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.local-backlinks').forEach(async (el) => {
+    const id = el.dataset.nodeId;
+    const container = el.querySelector<HTMLElement>('.lb-links');
+    if (!id || !container) return;
+    try {
+      const res = await fetch('/api/graph.json');
+      if (!res.ok) return;
+      const { nodes, edges } = await res.json();
+      const map = new Map<string, any>(nodes.map((n: any) => [n.id, n]));
+      const direct = new Set<string>();
+      const sharedViaTag = new Set<string>();
+
+      for (const e of edges) {
+        if (e.source === id) direct.add(e.target);
+        else if (e.target === id) direct.add(e.source);
+      }
+      // Pull 1-hop related entries via shared tags
+      for (const tid of Array.from(direct)) {
+        if (!tid.startsWith('tag:')) continue;
+        for (const e of edges) {
+          if (e.source === tid && e.target !== id) sharedViaTag.add(e.target);
+          else if (e.target === tid && e.source !== id) sharedViaTag.add(e.source);
+        }
+      }
+
+      const related: any[] = [];
+      for (const rid of [...direct, ...sharedViaTag]) {
+        if (rid.startsWith('tag:')) continue;
+        const node = map.get(rid);
+        if (node && !related.some((x) => x.id === node.id)) related.push(node);
+      }
+
+      const topics = Array.from(direct)
+        .filter((x) => x.startsWith('tag:'))
+        .map((x) => map.get(x))
+        .filter(Boolean);
+
+      if (!related.length && !topics.length) {
+        el.classList.add('hidden');
+        return;
+      }
+
+      const badges = related
+        .slice(0, 8)
+        .map(
+          (n) =>
+            `<a href="${n.url}" class="inline-flex items-center gap-1.5 rounded-lg border border-[var(--line)] bg-[var(--card)] px-3 py-1.5 text-xs text-[var(--ink)] hover:border-[var(--accent)] transition-colors">
+              <span class="text-[10px] uppercase tracking-wider text-[var(--accent)] font-bold">${n.group}</span>
+              <span>${n.label}</span>
+            </a>`
+        )
+        .join('');
+
+      const topicBadges = topics
+        .slice(0, 6)
+        .map((t: any) => `<span class="chip">${t.label}</span>`)
+        .join('');
+
+      container.innerHTML = badges + (topicBadges ? `<div class="w-full flex flex-wrap gap-1.5 pt-2">${topicBadges}</div>` : '');
+    } catch {
+      el.classList.add('hidden');
+    }
+  });
+</script>

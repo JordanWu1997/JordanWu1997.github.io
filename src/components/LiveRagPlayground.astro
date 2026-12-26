@@ -1,0 +1,146 @@
+<!-- Track D: Live Interactive Hybrid RAG Inspector (Embedded on /work/local-llm-rag-agentic/) -->
+<section id="live-rag-playground" class="my-8 card p-5 sm:p-6 space-y-4 border-[var(--accent-soft)] bg-[var(--surface)]/65 no-print">
+  <div class="flex flex-wrap items-start justify-between gap-3">
+    <div>
+      <p class="eyebrow text-[var(--accent)]">Live Interactive Demo · Hybrid RRF Retriever</p>
+      <h2 class="text-xl sm:text-2xl text-[var(--ink)] mt-1">Try My Live RAG Retrieval Pipeline</h2>
+      <p class="text-xs text-[var(--muted)] mt-1">
+        Query the actual production <strong>Okapi BM25 + Semantic TF-IDF Cosine + Bilingual Concept Expansion (RRF)</strong> retriever powering this site. Watch chunk scores, expanded concepts, and latency live.
+      </p>
+    </div>
+    <span id="rag-pg-meta" class="font-mono text-[11px] rounded-full border border-[var(--line)] bg-[var(--card)] px-2.5 py-1 text-[var(--muted)] shrink-0">
+      Ready · 0 ms
+    </span>
+  </div>
+
+  <!-- 1-Tap Sample Queries (EN + 繁體中文) -->
+  <div class="flex flex-wrap gap-1.5 text-xs">
+    {[
+      'local LLM RAG Tailscale architecture',
+      'edge OCR Jetson OpenVINO latency',
+      'ALMA protoplanetary disk DSHARP',
+      '天文 行星盤 研究 筆記',
+    ].map((sample) => (
+      <button
+        type="button"
+        data-rag-sample={sample}
+        class="pill-filter py-1 px-2.5 text-[11px] cursor-pointer"
+      >
+        {sample}
+      </button>
+    ))}
+  </div>
+
+  <form id="rag-pg-form" class="flex flex-col sm:flex-row gap-2">
+    <input
+      type="search"
+      id="rag-pg-input"
+      value="local LLM RAG Tailscale architecture"
+      placeholder="Type any English or 繁體中文 query to inspect live RAG ranking…"
+      class="flex-1 min-w-0 rounded-xl border border-[var(--line-strong)] bg-[var(--card)] px-3.5 py-2.5 sm:py-2 text-base sm:text-xs text-[var(--ink)] placeholder:text-[var(--muted)] focus:border-[var(--accent)] focus:outline-none"
+    />
+    <div class="flex gap-2 shrink-0">
+      <button type="submit" id="rag-pg-run" class="btn btn-primary min-h-[2.65rem] sm:min-h-[2.2rem] px-4 text-xs flex-1 sm:flex-none">
+        ▶ Retrieve Chunks
+      </button>
+      <button type="button" id="rag-pg-ask-noir" class="btn btn-secondary min-h-[2.65rem] sm:min-h-[2.2rem] px-3 text-xs flex-1 sm:flex-none">
+        ✦ Ask Noir
+      </button>
+    </div>
+  </form>
+
+  <div id="rag-pg-tokens" class="hidden flex flex-wrap items-center gap-1.5 text-[11px]"></div>
+  <div id="rag-pg-results" class="space-y-2.5"></div>
+</section>
+
+<script>
+  const form = document.getElementById('rag-pg-form') as HTMLFormElement | null;
+  const input = document.getElementById('rag-pg-input') as HTMLInputElement | null;
+  const runBtn = document.getElementById('rag-pg-run') as HTMLButtonElement | null;
+  const askBtn = document.getElementById('rag-pg-ask-noir');
+  const metaEl = document.getElementById('rag-pg-meta');
+  const tokensEl = document.getElementById('rag-pg-tokens');
+  const resultsEl = document.getElementById('rag-pg-results');
+
+  function esc(s: string): string {
+    return String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] || c));
+  }
+
+  async function runRagInspect() {
+    const q = (input?.value || '').trim();
+    if (!q || !resultsEl) return;
+    if (runBtn) runBtn.disabled = true;
+    if (metaEl) metaEl.textContent = 'Retrieving…';
+    try {
+      const r = await fetch('/api/rag/inspect', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ query: q, limit: 5 }),
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || !d.ok) throw new Error(d.error || 'Retrieval failed.');
+      if (metaEl) metaEl.textContent = `${d.results?.length || 0} / ${d.totalChunks || 0} chunks · ${d.latencyMs || 1} ms`;
+
+      if (tokensEl) {
+        const qToks = (d.queryTokens || []).map((t: string) => `<span class="chip font-mono text-[10px] border-[var(--accent-soft)] bg-[var(--accent-tint)] text-[var(--ink)]">${esc(t)}</span>`);
+        const expToks = (d.expandedConcepts || []).slice(0, 6).map((t: string) => `<span class="chip font-mono text-[10px] text-[var(--muted)]">+${esc(t)}</span>`);
+        tokensEl.innerHTML = `<span class="font-mono text-[10px] uppercase tracking-wider text-[var(--muted)]">Tokens:</span> ${qToks.join('')} ${expToks.length ? `<span class="font-mono text-[10px] text-[var(--muted)] ml-1">Concepts:</span> ${expToks.join('')}` : ''}`;
+        tokensEl.classList.remove('hidden');
+      }
+
+      const items = Array.isArray(d.results) ? d.results : [];
+      if (!items.length) {
+        resultsEl.innerHTML = '<p class="text-xs text-[var(--muted)] py-2">No matching chunks found — try broader terms.</p>';
+        return;
+      }
+      resultsEl.innerHTML = items
+        .map(
+          (it: any, idx: number) => `
+          <div class="rounded-xl border border-[var(--line)] bg-[var(--card)] p-3.5 space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="font-mono text-[10px] rounded-full bg-[var(--accent-tint)] text-[var(--accent)] px-2 py-0.5 font-semibold shrink-0">#${idx + 1}</span>
+                <a href="${esc(it.route || '/')}" class="font-semibold text-[var(--ink)] hover:text-[var(--accent)] truncate">${esc(it.title || 'Chunk')}</a>
+              </div>
+              <span class="font-mono text-[11px] text-[var(--accent)] shrink-0">RRF ${Number(it.score || 0).toFixed(2)}</span>
+            </div>
+            <div class="h-1.5 w-full rounded-full bg-[var(--line)] overflow-hidden">
+              <div class="h-full rounded-full bg-[var(--accent)]" style="width: ${Math.max(8, Math.min(100, Number(it.relPct || 20)))}%"></div>
+            </div>
+            <p class="text-xs text-[var(--text)] leading-relaxed">${esc(it.snippet || '')}</p>
+            <div class="flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono text-[var(--muted)]">
+              <span>${esc(it.route || '/')}</span>
+              <span>Matched: ${(it.matchedTerms || []).map(esc).join(', ')}</span>
+            </div>
+          </div>`
+        )
+        .join('');
+    } catch (err: any) {
+      if (metaEl) metaEl.textContent = 'Unavailable';
+      resultsEl.innerHTML = `<p class="text-xs text-red-500">${esc(err?.message || 'Could not inspect RAG chunks.')}</p>`;
+    } finally {
+      if (runBtn) runBtn.disabled = false;
+    }
+  }
+
+  form?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    runRagInspect();
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-rag-sample]').forEach((b) => {
+    b.addEventListener('click', () => {
+      if (input) input.value = b.dataset.ragSample || '';
+      runRagInspect();
+    });
+  });
+
+  askBtn?.addEventListener('click', () => {
+    const q = (input?.value || '').trim();
+    const opener = (window as any).openPortfolioPalette;
+    if (typeof opener === 'function') opener({ tab: 'ask', prompt: q || undefined });
+  });
+
+  // Auto-run initial sample on load so recruiters immediately see real scores!
+  runRagInspect();
+</script>

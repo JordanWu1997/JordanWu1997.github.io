@@ -1,0 +1,241 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const cats = (await getCollection('cats')).sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+const albums = Array.from(new Set(cats.map((c) => c.data.album)));
+---
+
+<BaseLayout title="Cat Albums | Kuan-Hsien Wu" description="A masonry photo gallery of everyday cat moments.">
+  <section class="container-editorial page-hero">
+    <a href="/collections/" class="inline-flex items-center gap-1.5 text-sm text-[var(--muted)] hover:text-[var(--accent)] mb-4">
+      ← Back to Collections
+    </a>
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <p class="eyebrow">Photo Archive</p>
+        <h1 class="page-title">Cat Albums</h1>
+      </div>
+      <a
+        href="/studio/?action=new-cat"
+        id="cats-upload-btn"
+        class="hidden btn btn-primary text-xs min-h-[2.4rem]"
+      >
+        + Upload Cat Photo
+      </a>
+    </div>
+    <p class="page-lead">
+      Everyday naps, window watches, and tiny moments. Tap any photo to open the lightbox (swipe left/right on phone, or use ← / → and Esc).
+    </p>
+
+    <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
+      <div class="tab-strip w-full sm:w-auto" role="group" aria-label="Filter by album">
+        <button type="button" class="pill-filter is-active" data-album-filter="all" aria-pressed="true">All Albums</button>
+        {albums.map((album) => (
+          <button type="button" class="pill-filter" data-album-filter={album} aria-pressed="false">{album}</button>
+        ))}
+      </div>
+      <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 text-xs w-full sm:w-auto">
+        <input
+          type="search"
+          id="cats-q"
+          placeholder="Filter caption, title, cat name…"
+          class="field-control col-span-2 sm:flex-1 min-w-0 sm:min-w-[170px]"
+        />
+        <select
+          id="cats-sort"
+          aria-label="Sort cat photos"
+          class="field-control"
+        >
+          <option value="date-desc">Newest first</option>
+          <option value="date-asc">Oldest first</option>
+          <option value="title-asc">Title A → Z</option>
+          <option value="album-asc">Album A → Z</option>
+        </select>
+        <span id="cats-count" class="font-mono text-[11px] text-[var(--muted)]">
+          {cats.length} {cats.length === 1 ? 'photo' : 'photos'}
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <section class="container-editorial pb-16">
+    <div id="cat-grid" class="columns-1 sm:columns-2 lg:columns-3 gap-5 space-y-5">
+      {cats.map((cat, idx) => (
+        <figure
+          class="break-inside-avoid card card-hover overflow-hidden cursor-pointer"
+          data-album={cat.data.album}
+          data-date={cat.data.date.getTime()}
+          data-sort-title={cat.data.title.toLowerCase()}
+          data-search={`${cat.data.title} ${cat.data.caption} ${cat.data.album} ${cat.data.catName || ''}`.toLowerCase()}
+          data-lightbox-idx={idx}
+          data-src={cat.data.image}
+          data-title={cat.data.title}
+          data-caption={cat.data.caption}
+          data-meta={`${cat.data.album}${cat.data.catName ? ` · ${cat.data.catName}` : ''} · ${cat.data.date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}`}
+        >
+          <img
+            src={cat.data.image}
+            alt={cat.data.caption || cat.data.title}
+            class="w-full h-auto block bg-[var(--surface)]"
+            loading="lazy"
+          />
+          <figcaption class="p-4">
+            <div class="flex items-baseline justify-between gap-2">
+              <h2
+                class="text-base font-semibold text-[var(--ink)]"
+                data-md-file={`src/content/cats/${cat.id}.md`}
+                data-md-field="title"
+              >{cat.data.title}</h2>
+              <span class="chip text-[10px]">{cat.data.album}</span>
+            </div>
+            <p
+              class="mt-1 text-xs text-[var(--muted)] leading-relaxed"
+              data-md-file={`src/content/cats/${cat.id}.md`}
+              data-md-field="caption"
+            >{cat.data.caption}</p>
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+  </section>
+
+  <!-- Lightbox (Desktop + Mobile Touch Swipe) -->
+  <div id="cat-lightbox" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/90 p-4 touch-pan-y" role="dialog" aria-modal="true" aria-label="Image lightbox">
+    <button type="button" id="lb-close" class="fixed top-4 right-4 h-11 w-11 rounded-full bg-white/15 text-white hover:bg-white/25 text-lg cursor-pointer" aria-label="Close lightbox">✕</button>
+    <button type="button" id="lb-prev" class="fixed left-3 sm:left-4 top-1/2 -translate-y-1/2 h-11 w-11 rounded-full bg-white/15 text-white hover:bg-white/25 text-xl cursor-pointer" aria-label="Previous photo">‹</button>
+    <button type="button" id="lb-next" class="fixed right-3 sm:right-4 top-1/2 -translate-y-1/2 h-11 w-11 rounded-full bg-white/15 text-white hover:bg-white/25 text-xl cursor-pointer" aria-label="Next photo">›</button>
+    <div class="max-w-4xl w-full flex flex-col items-center">
+      <img id="lb-img" src="" alt="" class="max-h-[72vh] w-auto max-w-full rounded-xl shadow-2xl select-none" />
+      <div class="mt-4 text-center text-white max-w-xl px-4">
+        <p id="lb-title" class="font-semibold text-base"></p>
+        <p id="lb-meta" class="text-xs text-white/70 mt-0.5"></p>
+        <p id="lb-caption" class="text-sm text-white/85 mt-1.5"></p>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  const gridEl = document.getElementById('cat-grid');
+  const filterBtns = document.querySelectorAll<HTMLButtonElement>('[data-album-filter]');
+  const figures = Array.from(document.querySelectorAll<HTMLElement>('#cat-grid figure'));
+  const qInput = document.getElementById('cats-q') as HTMLInputElement | null;
+  const sortSel = document.getElementById('cats-sort') as HTMLSelectElement | null;
+  const countEl = document.getElementById('cats-count');
+  let activeAlbum = 'all';
+
+  function applyCatsFilterSort() {
+    if (!gridEl) return;
+    const q = (qInput?.value || '').trim().toLowerCase();
+    const sort = sortSel?.value || 'date-desc';
+    let visible = 0;
+
+    figures.forEach((fig) => {
+      const okAlbum = activeAlbum === 'all' || fig.dataset.album === activeAlbum;
+      const okQ = !q || (fig.dataset.search || '').includes(q);
+      const show = okAlbum && okQ;
+      fig.classList.toggle('hidden', !show);
+      if (show) visible++;
+    });
+
+    const sorted = [...figures].sort((a, b) => {
+      if (sort === 'date-asc') return Number(a.dataset.date || 0) - Number(b.dataset.date || 0);
+      if (sort === 'title-asc') return (a.dataset.sortTitle || '').localeCompare(b.dataset.sortTitle || '');
+      if (sort === 'album-asc') {
+        const ac = (a.dataset.album || '').localeCompare(b.dataset.album || '');
+        return ac !== 0 ? ac : Number(b.dataset.date || 0) - Number(a.dataset.date || 0);
+      }
+      return Number(b.dataset.date || 0) - Number(a.dataset.date || 0);
+    });
+    sorted.forEach((fig) => gridEl.append(fig));
+
+    if (countEl) countEl.textContent = `${visible} ${visible === 1 ? 'photo' : 'photos'}`;
+  }
+
+  filterBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeAlbum = btn.dataset.albumFilter || 'all';
+      filterBtns.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-pressed', String(active));
+      });
+      applyCatsFilterSort();
+    });
+  });
+
+  qInput?.addEventListener('input', applyCatsFilterSort);
+  sortSel?.addEventListener('change', applyCatsFilterSort);
+
+  const lb = document.getElementById('cat-lightbox');
+  const lbImg = document.getElementById('lb-img') as HTMLImageElement | null;
+  const lbTitle = document.getElementById('lb-title');
+  const lbMeta = document.getElementById('lb-meta');
+  const lbCaption = document.getElementById('lb-caption');
+  let activeIdx = 0;
+
+  function visibleFigures() {
+    // Re-query in current DOM order so lightbox arrows match sorted grid
+    return Array.from(document.querySelectorAll<HTMLElement>('#cat-grid figure:not(.hidden)'));
+  }
+
+  function showAt(index: number) {
+    const list = visibleFigures();
+    if (!list.length || !lb || !lbImg) return;
+    activeIdx = ((index % list.length) + list.length) % list.length;
+    const fig = list[activeIdx];
+    lbImg.src = fig.dataset.src || '';
+    lbImg.alt = fig.dataset.title || '';
+    if (lbTitle) lbTitle.textContent = fig.dataset.title || '';
+    if (lbMeta) lbMeta.textContent = fig.dataset.meta || '';
+    if (lbCaption) lbCaption.textContent = fig.dataset.caption || '';
+    lb.classList.remove('hidden');
+    lb.classList.add('flex');
+  }
+
+  function closeLb() {
+    lb?.classList.add('hidden');
+    lb?.classList.remove('flex');
+  }
+
+  figures.forEach((fig) => {
+    fig.addEventListener('click', (e) => {
+      if (document.body.classList.contains('notion-edit-on')) {
+        if ((e.target as HTMLElement)?.closest('[data-md-file]')) return;
+      }
+      const list = visibleFigures();
+      const idx = list.indexOf(fig);
+      showAt(idx >= 0 ? idx : 0);
+    });
+  });
+
+  document.getElementById('lb-close')?.addEventListener('click', closeLb);
+  document.getElementById('lb-prev')?.addEventListener('click', () => showAt(activeIdx - 1));
+  document.getElementById('lb-next')?.addEventListener('click', () => showAt(activeIdx + 1));
+  lb?.addEventListener('click', (e) => {
+    if (e.target === lb) closeLb();
+  });
+
+  // Mobile swipe navigation
+  let touchStartX = 0;
+  lb?.addEventListener('touchstart', (e) => { touchStartX = e.changedTouches[0]?.clientX || 0; }, { passive: true });
+  lb?.addEventListener('touchend', (e) => {
+    const dx = (e.changedTouches[0]?.clientX || 0) - touchStartX;
+    if (Math.abs(dx) > 45) showAt(dx > 0 ? activeIdx - 1 : activeIdx + 1);
+  }, { passive: true });
+
+  window.addEventListener('keydown', (e) => {
+    if (!lb || lb.classList.contains('hidden')) return;
+    if (e.key === 'Escape') closeLb();
+    if (e.key === 'ArrowLeft') showAt(activeIdx - 1);
+    if (e.key === 'ArrowRight') showAt(activeIdx + 1);
+  });
+
+  fetch('/api/auth/status')
+    .then((r) => (r.ok ? r.json() : null))
+    .then((d) => {
+      if (d?.authenticated) document.getElementById('cats-upload-btn')?.classList.remove('hidden');
+    })
+    .catch(() => {});
+</script>

@@ -1,0 +1,235 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import LocalBacklinks from '../../components/LocalBacklinks.astro';
+
+export async function getStaticPaths() {
+  const notes = (await getCollection('notes'))
+    .filter((n) => !n.data.draft)
+    .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+
+  return notes.map((note, idx) => {
+    const tagSet = new Set(note.data.tags.map((t) => t.toLowerCase()));
+    const related = notes
+      .filter((other) => other.id !== note.id)
+      .map((other) => {
+        const sharedTags = other.data.tags.filter((t) => tagSet.has(t.toLowerCase())).length;
+        const sameType = other.data.type === note.data.type ? 1 : 0;
+        return { note: other, score: sharedTags * 3 + sameType };
+      })
+      .filter((x) => x.score > 0)
+      .sort((a, b) => b.score - a.score || b.note.data.date.getTime() - a.note.data.date.getTime())
+      .slice(0, 3)
+      .map((x) => x.note);
+
+    return {
+      params: { slug: note.id },
+      props: {
+        note,
+        prevNote: notes[idx + 1] || null,
+        nextNote: notes[idx - 1] || null,
+        related,
+      },
+    };
+  });
+}
+
+const { note, prevNote, nextNote, related } = Astro.props;
+const { Content, headings } = await render(note);
+const formattedDate = note.data.date.toLocaleDateString('en-US', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+});
+const notePath = `src/content/notes/${note.id}.md`;
+
+// Reading time estimate (handles both English words and CJK characters)
+const rawBody = note.body || '';
+const enWords = (rawBody.match(/[A-Za-z0-9_]+/g) || []).length;
+const cjkChars = (rawBody.match(/[\u4e00-\u9fff]/g) || []).length;
+const readMins = Math.max(1, Math.round(enWords / 220 + cjkChars / 420));
+const tocHeadings = (headings || []).filter((h) => h.depth >= 2 && h.depth <= 3);
+const hasMathLike = /(\$\$[\s\S]+?\$\$|\\[a-zA-Z]{2,}|\$[^$\n]{2,}\$)/.test(rawBody);
+---
+
+<BaseLayout
+  title={`${note.data.title} | Notes`}
+  description={note.data.summary}
+  image={`/og/notes/${note.id}.svg`}
+>
+  <article class="container-editorial pt-10 sm:pt-12 pb-16 max-w-3xl" data-note-path={notePath} data-notion-md-file={notePath}>
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+      <a href="/notes/" class="inline-flex items-center gap-1.5 text-sm text-[var(--muted)] hover:text-[var(--accent)]">
+        ← Back to Notes
+      </a>
+      <div id="note-owner-bar" class="hidden flex items-center gap-2 no-print">
+        <button
+          type="button"
+          id="note-quick-edit-btn"
+          class="btn btn-secondary min-h-[2.1rem] py-1 px-3 text-xs"
+        >
+          ✎ Edit Page
+        </button>
+        <a
+          href={`/studio/?file=${encodeURIComponent(notePath)}`}
+          class="text-xs font-mono text-[var(--muted)] hover:text-[var(--accent)]"
+        >
+          Studio ↗
+        </a>
+      </div>
+    </div>
+
+    <header class="pb-8 border-b border-[var(--line)]">
+      <div class="flex flex-wrap items-center gap-2 text-xs text-[var(--muted)] mb-3">
+        <span class="chip text-[var(--accent)] border-[var(--accent-soft)]/40 bg-[var(--accent-tint)] capitalize">
+          {note.data.type.replace('-', ' ')}
+        </span>
+        <time datetime={note.data.date.toISOString()}>{formattedDate}</time>
+        <span class="font-mono text-[11px]" aria-label="Estimated reading time">· ~{readMins} min read</span>
+        {note.data.authorRole === 'agent' && (
+          <span class="chip text-[var(--ok)] bg-[var(--ok-tint)] border-[var(--ok)]/30">
+            ✦ Signed by {note.data.author || 'AI Agent'} · AI Co-Worker
+          </span>
+        )}
+        {note.data.status && <span class="chip capitalize">{note.data.status}</span>}
+        {note.data.rating && (
+          <span class="text-[var(--accent)] font-medium">{'★'.repeat(note.data.rating)}{'☆'.repeat(5 - note.data.rating)}</span>
+        )}
+      </div>
+
+      <h1
+        class="page-title mt-0"
+        lang={note.data.lang === 'zh-Hant' ? 'zh-Hant' : 'en'}
+        data-md-file={notePath}
+        data-md-field="title"
+      >
+        {note.data.title}
+      </h1>
+
+      {(note.data.creator || note.data.year) && (
+        <p class="mt-3 text-sm text-[var(--muted)]">
+          {note.data.creator}{note.data.year ? ` · ${note.data.year}` : ''}
+        </p>
+      )}
+
+      {note.data.tags.length > 0 && (
+        <div class="mt-4 flex flex-wrap gap-1.5">
+          {note.data.tags.map((tag) => <span class="chip">#{tag}</span>)}
+        </div>
+      )}
+    </header>
+
+    {/* Collapsible Table of Contents for long notes (>= 3 headings) */}
+    {tocHeadings.length >= 3 && (
+      <details id="note-toc" class="mt-6 rounded-2xl border border-[var(--line)] bg-[var(--surface)]/70 p-4 no-print" open={tocHeadings.length <= 12}>
+        <summary class="cursor-pointer text-xs font-semibold uppercase tracking-wider text-[var(--accent)] font-mono flex items-center justify-between select-none">
+          <span>📑 Table of Contents ({tocHeadings.length} sections)</span>
+          <span class="text-[10px] text-[var(--muted)] font-normal">Toggle</span>
+        </summary>
+        <nav aria-label="Table of contents" class="mt-3 max-h-60 overflow-y-auto pr-1">
+          <ol class="space-y-1.5 text-xs">
+            {tocHeadings.map((h) => (
+              <li class={h.depth === 3 ? 'pl-4' : ''}>
+                <a href={`#${h.slug}`} class="text-[var(--text)] hover:text-[var(--accent)] transition-colors block truncate">
+                  {h.text}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      </details>
+    )}
+
+    <!-- Rendered Article View -->
+    <div id="note-rendered-view" class="prose-editorial mt-8" data-notion-md-body data-has-math={hasMathLike ? '1' : '0'} lang={note.data.lang === 'zh-Hant' ? 'zh-Hant' : 'en'}>
+      <Content />
+    </div>
+
+    <div class="mt-10 pt-4 border-t border-[var(--line)] flex justify-end no-print">
+      <a href="#main" class="btn btn-ghost min-h-[2.1rem] py-1 px-3 text-xs text-[var(--muted)] hover:text-[var(--ink)]">
+        ↑ Back to top
+      </a>
+    </div>
+
+    <LocalBacklinks nodeId={`note:${note.id}`} />
+
+    {/* Related Notes & Prev/Next Archive Navigation */}
+    {related.length > 0 && (
+      <section class="mt-10 pt-8 border-t border-[var(--line)] no-print" aria-label="Related notes">
+        <p class="eyebrow mb-3">Related Notes</p>
+        <div class="grid gap-3 sm:grid-cols-3">
+          {related.map((r) => (
+            <a href={`/notes/${r.id}/`} class="card card-hover p-3.5 block">
+              <p class="text-[10px] font-mono text-[var(--muted)]">
+                {r.data.date.toLocaleDateString('en-US', { year: 'numeric', month: 'short' })} · {r.data.type}
+              </p>
+              <p class="mt-1 text-xs font-semibold text-[var(--ink)] line-clamp-2 leading-snug">{r.data.title}</p>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+
+    {(prevNote || nextNote) && (
+      <nav class="mt-8 pt-6 border-t border-[var(--line)] grid gap-3 sm:grid-cols-2 no-print" aria-label="Adjacent notes">
+        {prevNote ? (
+          <a href={`/notes/${prevNote.id}/`} class="card card-hover p-4 block">
+            <span class="text-[11px] font-mono text-[var(--muted)]">← Older Note</span>
+            <p class="mt-1 text-sm font-semibold text-[var(--ink)] line-clamp-1">{prevNote.data.title}</p>
+          </a>
+        ) : <div />}
+        {nextNote ? (
+          <a href={`/notes/${nextNote.id}/`} class="card card-hover p-4 block sm:text-right">
+            <span class="text-[11px] font-mono text-[var(--muted)]">Newer Note →</span>
+            <p class="mt-1 text-sm font-semibold text-[var(--ink)] line-clamp-1">{nextNote.data.title}</p>
+          </a>
+        ) : <div />}
+      </nav>
+    )}
+  </article>
+</BaseLayout>
+
+<script>
+  const ownerBar = document.getElementById('note-owner-bar');
+  const quickBtn = document.getElementById('note-quick-edit-btn');
+  quickBtn?.addEventListener('click', () => {
+    window.dispatchEvent(new CustomEvent('inline-edit:toggle'));
+  });
+  fetch('/api/auth/status')
+    .then((r) => (r.ok ? r.json() : null))
+    .then((d) => {
+      if (d?.authenticated) ownerBar?.classList.remove('hidden');
+    })
+    .catch(() => {});
+
+  // Progressive KaTeX Math Rendering (loads only on notes that contain LaTeX equations)
+  const noteView = document.getElementById('note-rendered-view');
+  if (noteView?.dataset.hasMath === '1') {
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = 'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css';
+    document.head.appendChild(link);
+    const s1 = document.createElement('script');
+    s1.src = 'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js';
+    s1.onload = () => {
+      const s2 = document.createElement('script');
+      s2.src = 'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js';
+      s2.onload = () => {
+        const fn = (window as any).renderMathInElement;
+        if (typeof fn === 'function') {
+          fn(noteView, {
+            delimiters: [
+              { left: '$$', right: '$$', display: true },
+              { left: '$', right: '$', display: false },
+              { left: '\\(', right: '\\)', display: false },
+              { left: '\\[', right: '\\]', display: true },
+            ],
+            throwOnError: false,
+          });
+        }
+      };
+      document.head.appendChild(s2);
+    };
+    document.head.appendChild(s1);
+  }
+</script>

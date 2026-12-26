@@ -1,0 +1,39 @@
+{
+  "name": "Purrfolio — Kuan-Hsien Wu's AI Observatory & Studio",
+  "short_name": "Purrfolio",
+  "description": "Purrfolio — Agent-native personal portfolio, Obsidian-linked notes, Sparks inbox & Noir observatory.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#faf9f5",
+  "theme_color": "#20201e",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Voice Ask Noir",
+      "short_name": "Voice Ask",
+      "description": "Open Noir AI with microphone ready",
+      "url": "/?open=voice"
+    },
+    {
+      "name": "Quick Spark",
+      "short_name": "Spark",
+      "description": "Capture an instant thought or voice spark",
+      "url": "/?open=spark"
+    },
+    {
+      "name": "Co-Work Studio",
+      "short_name": "Studio",
+      "description": "Open the Notion-style Markdown Studio",
+      "url": "/studio/"
+    }
+  ]
+}

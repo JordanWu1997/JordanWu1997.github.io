@@ -1,0 +1,150 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../data/site';
+---
+
+<BaseLayout
+  title="Contact | Kuan-Hsien Wu"
+  description="Get in touch with Kuan-Hsien Wu regarding applied AI roles, collaborations, or projects."
+>
+  <section class="container-editorial page-hero pb-20 max-w-4xl">
+    <p class="eyebrow">Get in Touch</p>
+    <h1 class="page-title">Contact</h1>
+    <p class="page-lead" data-copy-path="contactIntro">
+      {SITE.contactIntro}
+    </p>
+
+    <div class="mt-10 grid gap-5 sm:grid-cols-2">
+      <!-- Zero-Friction Direct Inquiry Form (Rate-Limited + Honeypot Protected -> Private Studio Inbox) -->
+      <div class="card p-6 sm:col-span-2 space-y-4 border-[var(--line-strong)]">
+        <div>
+          <p class="eyebrow">Instant Message</p>
+          <h2 class="text-2xl text-[var(--ink)] mt-1">Send a Direct Note</h2>
+          <p class="text-xs text-[var(--muted)] mt-1">No mail client needed — goes straight into Kuan-Hsien’s private Studio inbox.</p>
+        </div>
+        <form id="contact-form" class="space-y-3">
+          <input type="text" name="website" id="contact-hp" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true" />
+          <div class="grid gap-3 sm:grid-cols-2">
+            <label class="block text-xs font-semibold text-[var(--ink)]">
+              Your Name *
+              <input type="text" id="contact-name" required maxlength="100" placeholder="Jane Chen" class="mt-1 w-full rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] px-3 py-2 text-base sm:text-sm text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none" />
+            </label>
+            <label class="block text-xs font-semibold text-[var(--ink)]">
+              Email or LinkedIn *
+              <input type="text" id="contact-email" required maxlength="140" placeholder="jane@company.com or linkedin.com/in/..." class="mt-1 w-full rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] px-3 py-2 text-base sm:text-sm text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none" />
+            </label>
+          </div>
+          <label class="block text-xs font-semibold text-[var(--ink)]">
+            Topic / Role (Optional)
+            <input type="text" id="contact-subject" maxlength="140" placeholder="Applied AI Engineer role · Collaboration · Feedback" class="mt-1 w-full rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-base sm:text-sm text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none" />
+          </label>
+          <label class="block text-xs font-semibold text-[var(--ink)]">
+            Message *
+            <textarea id="contact-message" required rows="4" maxlength="4000" placeholder="Share a quick note, role details, or question…" class="mt-1 w-full rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] px-3 py-2 text-base sm:text-sm text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none resize-y"></textarea>
+          </label>
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <p id="contact-status" class="text-xs text-[var(--muted)]"></p>
+            <button type="submit" id="contact-submit-btn" class="btn btn-primary min-h-[2.75rem] sm:min-h-[2.3rem] px-5 text-xs">
+              Send Message →
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card p-6 sm:col-span-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[var(--surface)]">
+        <div>
+          <p class="eyebrow">Direct Email</p>
+          <p class="text-xl font-mono text-[var(--ink)] mt-1 break-all">{SITE.email}</p>
+        </div>
+        <div class="flex flex-wrap gap-2 shrink-0">
+          <button type="button" id="copy-email-btn" data-email={SITE.email} class="btn btn-primary">
+            Copy Email
+          </button>
+          <a href={`mailto:${SITE.email}`} class="btn btn-secondary">Open Mail App</a>
+        </div>
+      </div>
+
+      <article class="card card-hover p-6 flex flex-col gap-3">
+        <p class="eyebrow">Professional</p>
+        <h2 class="text-2xl text-[var(--ink)]">LinkedIn</h2>
+        <p class="text-sm text-[var(--text)]" data-copy-path="contactLinkedInDesc">{SITE.contactLinkedInDesc}</p>
+        <a href={SITE.linkedin} target="_blank" rel="noopener" class="btn btn-secondary mt-auto self-start">
+          Connect on LinkedIn ↗
+        </a>
+      </article>
+
+      <article class="card card-hover p-6 flex flex-col gap-3">
+        <p class="eyebrow">Code &amp; Research</p>
+        <h2 class="text-2xl text-[var(--ink)]">GitHub</h2>
+        <p class="text-sm text-[var(--text)]" data-copy-path="contactGitHubDesc">{SITE.contactGitHubDesc}</p>
+        <a href={SITE.github} target="_blank" rel="noopener" class="btn btn-secondary mt-auto self-start">
+          View GitHub ↗
+        </a>
+      </article>
+    </div>
+
+    <div class="mt-8 surface-panel p-5 flex flex-wrap items-center justify-between gap-3 text-sm">
+      <p class="text-[var(--text)]">Subscribing or reading via an AI agent?</p>
+      <div class="flex flex-wrap gap-2">
+        <a href="/rss.xml" class="chip hover:border-[var(--accent)]">RSS Feed</a>
+        <a href="/llms.txt" class="chip font-mono hover:border-[var(--accent)]">/llms.txt</a>
+        <a href="/api/mcp" class="chip font-mono hover:border-[var(--accent)]">/api/mcp</a>
+        <a href="/resume.md" class="chip font-mono hover:border-[var(--accent)]">/resume.md</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const btn = document.getElementById('copy-email-btn');
+  btn?.addEventListener('click', async () => {
+    const email = btn.dataset.email || '';
+    try {
+      await navigator.clipboard.writeText(email);
+      const prev = btn.textContent;
+      btn.textContent = 'Copied ✓';
+      setTimeout(() => (btn.textContent = prev), 1800);
+    } catch {
+      btn.textContent = email;
+    }
+  });
+
+  const cForm = document.getElementById('contact-form') as HTMLFormElement | null;
+  const cStatus = document.getElementById('contact-status');
+  const cSubmit = document.getElementById('contact-submit-btn') as HTMLButtonElement | null;
+  cForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const name = (document.getElementById('contact-name') as HTMLInputElement | null)?.value.trim() || '';
+    const email = (document.getElementById('contact-email') as HTMLInputElement | null)?.value.trim() || '';
+    const subject = (document.getElementById('contact-subject') as HTMLInputElement | null)?.value.trim() || '';
+    const message = (document.getElementById('contact-message') as HTMLTextAreaElement | null)?.value.trim() || '';
+    const website = (document.getElementById('contact-hp') as HTMLInputElement | null)?.value.trim() || '';
+    if (!name || !email || !message) return;
+    if (cSubmit) cSubmit.disabled = true;
+    if (cStatus) {
+      cStatus.className = 'text-xs text-[var(--muted)]';
+      cStatus.textContent = 'Sending…';
+    }
+    try {
+      const r = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, subject, message, website }),
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || !d.ok) throw new Error(d.error || 'Could not send message.');
+      cForm.reset();
+      if (cStatus) {
+        cStatus.className = 'text-xs font-semibold text-[var(--ok)]';
+        cStatus.textContent = '✓ Message delivered to Kuan-Hsien’s inbox — thank you!';
+      }
+    } catch (err: any) {
+      if (cStatus) {
+        cStatus.className = 'text-xs text-red-500';
+        cStatus.textContent = err?.message || 'Network error — please try emailing directly.';
+      }
+    } finally {
+      if (cSubmit) cSubmit.disabled = false;
+    }
+  });
+</script>

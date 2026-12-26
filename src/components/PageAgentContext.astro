@@ -1,0 +1,516 @@
+<!-- Agent-Natural Page Interaction Layer:
+     1) Highlight ANY text on ANY page -> sleek floating AI action pill (Explain, EN↔繁中, Ask, + Owner Spark / AI Edit)
+     2) Click/Tap "🎯 Pick Page" -> hover/tap ANY card, diagram, image, heading, or paragraph to interact directly with Nyx -->
+<div id="page-agent-root" class="no-print">
+  <!-- Active Element-Picker Top Banner -->
+  <div
+    id="pa-pick-banner"
+    class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-[9996] max-w-[94vw] rounded-full border border-[var(--accent)] bg-[var(--dark-panel)]/95 text-[var(--dark-panel-ink)] px-3.5 py-2 text-xs font-medium shadow-[var(--shadow-lg)] items-center gap-2.5 backdrop-blur-md"
+    role="status"
+    aria-live="polite"
+  >
+    <span class="inline-flex h-2 w-2 rounded-full bg-[var(--accent)] animate-ping shrink-0"></span>
+    <span class="truncate">🎯 Tap any paragraph, card, image, or diagram to ask <span data-cat-name-only>Noir</span></span>
+    <button
+      type="button"
+      id="pa-pick-cancel"
+      class="rounded-full bg-white/15 hover:bg-white/25 px-2.5 py-0.5 text-[11px] font-semibold text-white cursor-pointer shrink-0"
+    >
+      Cancel
+    </button>
+  </div>
+
+  <!-- Live Hover/Selection Highlight Frame (GPU positioned, pointer-events: none) -->
+  <div
+    id="pa-highlight-box"
+    class="hidden pointer-events-none fixed z-[9994] rounded-xl border-2 border-[var(--accent)] bg-[var(--accent)]/10 transition-all duration-75"
+    aria-hidden="true"
+  >
+    <span
+      id="pa-highlight-label"
+      class="absolute -top-6 left-0 rounded-md bg-[var(--accent)] text-white dark:text-[#141413] px-2 py-0.5 text-[10px] font-mono font-semibold whitespace-nowrap shadow-sm"
+    >
+      Element
+    </span>
+  </div>
+
+  <!-- Contextual Floating Action Pill (appears on Text Selection OR Element Pick!) -->
+  <div
+    id="pa-action-pill"
+    class="hidden fixed z-[9997] max-w-[94vw] rounded-2xl border border-[var(--line-strong)] bg-[var(--card)]/98 backdrop-blur-md shadow-[var(--shadow-lg)] p-1.5 text-xs"
+    role="toolbar"
+    aria-label="Interact with selected page content using AI Assistant"
+  >
+    <div id="pa-pill-preview" class="hidden px-2.5 pt-1 pb-1.5 mb-1 border-b border-[var(--line)] flex items-center justify-between gap-2 text-[11px] text-[var(--muted)]">
+      <span id="pa-pill-preview-text" class="truncate max-w-[240px] sm:max-w-[320px] font-medium text-[var(--ink)]"></span>
+      <button type="button" id="pa-pill-close" class="text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer px-1" aria-label="Dismiss">✕</button>
+    </div>
+    <div class="flex flex-wrap items-center gap-1.5 sm:gap-1">
+      <button
+        type="button"
+        data-pa-act="explain"
+        class="inline-flex items-center gap-1 min-h-[2.65rem] sm:min-h-0 rounded-xl bg-[var(--accent)] text-white dark:text-[#141413] px-3 sm:px-2.5 py-1.5 text-xs font-semibold hover:opacity-90 cursor-pointer transition-opacity"
+      >
+        ✦ Explain
+      </button>
+      <button
+        type="button"
+        data-pa-act="summarize"
+        class="inline-flex items-center gap-1 min-h-[2.65rem] sm:min-h-0 rounded-xl border border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] px-3 sm:px-2.5 py-1.5 text-xs font-medium hover:border-[var(--accent)] cursor-pointer transition-colors"
+      >
+        ✨ Summarize
+      </button>
+      <button
+        type="button"
+        data-pa-act="translate"
+        class="inline-flex items-center gap-1 min-h-[2.65rem] sm:min-h-0 rounded-xl border border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] px-3 sm:px-2.5 py-1.5 text-xs font-medium hover:border-[var(--accent)] cursor-pointer transition-colors"
+      >
+        🌐 EN↔繁中
+      </button>
+      <button
+        type="button"
+        data-pa-act="deep"
+        class="inline-flex items-center gap-1 min-h-[2.65rem] sm:min-h-0 rounded-xl border border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] px-3 sm:px-2.5 py-1.5 text-xs font-medium hover:border-[var(--accent)] cursor-pointer transition-colors"
+      >
+        🔍 Related
+      </button>
+      <button
+        type="button"
+        data-pa-act="ask"
+        class="inline-flex items-center gap-1 min-h-[2.65rem] sm:min-h-0 rounded-xl border border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] px-3 sm:px-2.5 py-1.5 text-xs font-medium hover:border-[var(--accent)] cursor-pointer transition-colors"
+      >
+        💬 Ask…
+      </button>
+      <button
+        type="button"
+        data-pa-act="listen"
+        class="inline-flex items-center gap-1 min-h-[2.65rem] sm:min-h-0 rounded-xl border border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] px-3 sm:px-2.5 py-1.5 text-xs font-medium hover:border-[var(--accent)] cursor-pointer transition-colors"
+        title="Read selected text or element aloud (auto EN / 繁中)"
+      >
+        🔊 Listen
+      </button>
+      <!-- Owner-Only Instant Actions (hidden until authenticated!) -->
+      <button
+        type="button"
+        id="pa-act-edit"
+        data-pa-act="edit"
+        class="hidden inline-flex items-center gap-1 min-h-[2.65rem] sm:min-h-0 rounded-xl border border-[var(--accent-soft)] bg-[var(--accent-tint)] text-[var(--accent)] px-3 sm:px-2.5 py-1.5 text-xs font-semibold hover:border-[var(--accent)] cursor-pointer transition-colors"
+      >
+        ✎ AI Edit
+      </button>
+      <button
+        type="button"
+        id="pa-act-spark"
+        data-pa-act="spark"
+        class="hidden inline-flex items-center gap-1 min-h-[2.65rem] sm:min-h-0 rounded-xl border border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] px-3 sm:px-2.5 py-1.5 text-xs font-medium hover:border-[var(--accent)] cursor-pointer transition-colors"
+      >
+        ⚡ Spark
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { toggleSpeakText } from '../lib/speechOut';
+
+  interface PageContextPayload {
+    kind: string;
+    label: string;
+    text: string;
+    pagePath: string;
+    pageTitle: string;
+    copyPath?: string;
+    mdFile?: string;
+    mdField?: string;
+    imageSrc?: string;
+  }
+
+  const pickBanner = document.getElementById('pa-pick-banner');
+  const pickCancelBtn = document.getElementById('pa-pick-cancel');
+  const hlBox = document.getElementById('pa-highlight-box');
+  const hlLabel = document.getElementById('pa-highlight-label');
+  const pill = document.getElementById('pa-action-pill');
+  const pillPreview = document.getElementById('pa-pill-preview');
+  const pillPreviewText = document.getElementById('pa-pill-preview-text');
+  const pillClose = document.getElementById('pa-pill-close');
+  const ownerEditBtn = document.getElementById('pa-act-edit');
+  const ownerSparkBtn = document.getElementById('pa-act-spark');
+
+  let paAuthed = false;
+  let pickActive = false;
+  let hoveredEl: HTMLElement | null = null;
+  let currentCtx: PageContextPayload | null = null;
+  let selTimer: number | null = null;
+
+  const PICK_SELECTORS =
+    'main figure, main img, main svg, main .card, main article, main pre, main table, main blockquote, main h1, main h2, main h3, main p, main li, main section';
+
+  function isIgnoredEl(el: HTMLElement | null): boolean {
+    if (!el) return true;
+    return Boolean(
+      el.closest('#floating-agent-root, #page-agent-root, #quick-spark-modal, #agent-view-modal, #inline-edit-banner, header, footer')
+    );
+  }
+
+  function classifyElement(el: HTMLElement): { kind: string; label: string; text: string; imageSrc?: string } {
+    const tag = el.tagName.toLowerCase();
+    const copyPath = el.getAttribute('data-copy-path') || el.closest('[data-copy-path]')?.getAttribute('data-copy-path') || undefined;
+    if (tag === 'img') {
+      const img = el as HTMLImageElement;
+      const alt = (img.alt || img.title || 'Page image').trim();
+      return { kind: 'Image', label: alt.slice(0, 48), text: `Image "${alt}" (${img.getAttribute('src') || ''})`, imageSrc: img.getAttribute('src') || undefined };
+    }
+    if (tag === 'svg' || el.querySelector(':scope > svg')) {
+      const aria = el.getAttribute('aria-label') || el.querySelector('svg')?.getAttribute('aria-label') || 'Architecture / System Diagram';
+      const txt = (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 900);
+      return { kind: 'Diagram', label: aria.slice(0, 48), text: `${aria}: ${txt}` };
+    }
+    if (tag === 'pre') {
+      const txt = (el.textContent || '').trim().slice(0, 900);
+      return { kind: 'Code', label: txt.split('\n')[0].slice(0, 44), text: txt };
+    }
+    if (tag === 'table') {
+      const txt = (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 900);
+      return { kind: 'Table', label: 'Data Table', text: txt };
+    }
+    if (tag === 'figure') {
+      const img = el.querySelector('img');
+      const cap = (el.querySelector('figcaption')?.textContent || img?.alt || 'Figure').trim();
+      return { kind: 'Figure', label: cap.slice(0, 48), text: cap, imageSrc: img?.getAttribute('src') || undefined };
+    }
+    if (el.classList.contains('card') || tag === 'article') {
+      const heading = el.querySelector('h1, h2, h3, h4')?.textContent?.trim();
+      const txt = (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 950);
+      return { kind: 'Card', label: (heading || txt).slice(0, 48), text: txt };
+    }
+    if (tag === 'h1' || tag === 'h2' || tag === 'h3') {
+      const txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
+      // Include neighboring section context so Nyx understands the whole heading block!
+      const secText = (el.closest('section, article')?.textContent || txt).replace(/\s+/g, ' ').trim().slice(0, 900);
+      return { kind: 'Section', label: txt.slice(0, 48), text: `Heading "${txt}" — Context: ${secText}` };
+    }
+    if (tag === 'blockquote') {
+      const txt = (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 700);
+      return { kind: 'Quote', label: txt.slice(0, 48), text: txt };
+    }
+    const txt = (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 900);
+    return {
+      kind: copyPath ? 'Editable Block' : 'Paragraph',
+      label: txt.slice(0, 48) || 'Page Content',
+      text: txt,
+    };
+  }
+
+  function resolvePickTarget(raw: EventTarget | null): HTMLElement | null {
+    if (!(raw instanceof Element)) return null;
+    const htmlEl = raw as HTMLElement;
+    if (isIgnoredEl(htmlEl)) return null;
+    // Prefer specific visual/text elements first before falling back to outer card/section
+    const specific = htmlEl.closest('main img, main figure, main svg, main pre, main table, main blockquote, main h1, main h2, main h3, main p, main li, main .card, main article') as HTMLElement | null;
+    if (specific && !isIgnoredEl(specific)) return specific;
+    const fallback = htmlEl.closest(PICK_SELECTORS) as HTMLElement | null;
+    return fallback && !isIgnoredEl(fallback) ? fallback : null;
+  }
+
+  function availableViewportWidth(): number {
+    if (!document.body.classList.contains('nyx-tiled')) return window.innerWidth;
+    const raw = getComputedStyle(document.documentElement).getPropertyValue('--nyx-tile-width');
+    const tileW = parseFloat(raw) || 420;
+    return Math.max(300, window.innerWidth - tileW);
+  }
+
+  function showHighlight(el: HTMLElement | null) {
+    if (!hlBox || !hlLabel) return;
+    if (!el) {
+      hlBox.classList.add('hidden');
+      return;
+    }
+    const r = el.getBoundingClientRect();
+    if (r.width < 8 || r.height < 8) {
+      hlBox.classList.add('hidden');
+      return;
+    }
+    const info = classifyElement(el);
+    const availW = availableViewportWidth();
+    const left = Math.max(2, Math.round(r.left - 4));
+    hlBox.style.left = `${left}px`;
+    hlBox.style.top = `${Math.max(2, Math.round(r.top - 4))}px`;
+    hlBox.style.width = `${Math.max(16, Math.min(availW - left - 2, Math.round(r.width + 8)))}px`;
+    hlBox.style.height = `${Math.round(r.height + 8)}px`;
+    hlLabel.textContent = `🎯 ${info.kind}: ${info.label}`;
+    hlBox.classList.remove('hidden');
+  }
+
+  function hidePill() {
+    pill?.classList.add('hidden');
+    if (!pickActive) hlBox?.classList.add('hidden');
+  }
+
+  function positionPillNearRect(r: DOMRect, showHeader: boolean, previewLabel: string) {
+    if (!pill) return;
+    if (pillPreview && pillPreviewText) {
+      pillPreview.classList.toggle('hidden', !showHeader);
+      pillPreview.classList.toggle('flex', showHeader);
+      pillPreviewText.textContent = previewLabel;
+    }
+    pill.classList.remove('hidden');
+    // Measure after making visible
+    const pw = pill.offsetWidth || 280;
+    const ph = pill.offsetHeight || 52;
+    const margin = 10;
+    const isMobile = window.innerWidth < 640;
+    const availW = availableViewportWidth();
+
+    if (isMobile) {
+      // On phones, anchor cleanly above bottom or near tap so thumbs reach effortlessly!
+      const preferTop = r.bottom + ph + 24 < window.innerHeight ? r.bottom + 10 : Math.max(66, r.top - ph - 10);
+      const clampedTop = Math.max(66, Math.min(window.innerHeight - ph - 16, preferTop));
+      pill.style.left = `${Math.max(margin, Math.round((window.innerWidth - pw) / 2))}px`;
+      pill.style.top = `${Math.round(clampedTop)}px`;
+    } else {
+      let left = r.left + r.width / 2 - pw / 2;
+      left = Math.max(margin, Math.min(availW - pw - margin, left));
+      let top = r.top - ph - 10;
+      if (top < 64) top = Math.min(window.innerHeight - ph - margin, r.bottom + 10);
+      pill.style.left = `${Math.round(left)}px`;
+      pill.style.top = `${Math.round(top)}px`;
+    }
+  }
+
+  function setPickMode(on: boolean) {
+    pickActive = on;
+    hoveredEl = null;
+    document.body.classList.toggle('pa-picking', on);
+    pickBanner?.classList.toggle('hidden', !on);
+    pickBanner?.classList.toggle('flex', on);
+    if (!on) {
+      hlBox?.classList.add('hidden');
+    } else {
+      hidePill();
+    }
+    window.dispatchEvent(new CustomEvent('page-agent:pick-state', { detail: { active: on } }));
+  }
+
+  // Triggered from Nyx Composer's "🎯 Pick Page" button or anywhere else
+  window.addEventListener('page-agent:start-pick', () => setPickMode(true));
+  window.addEventListener('page-agent:stop-pick', () => setPickMode(false));
+  pickCancelBtn?.addEventListener('click', () => setPickMode(false));
+  pillClose?.addEventListener('click', () => hidePill());
+
+  // Element Picker hover + click capture
+  document.addEventListener(
+    'pointermove',
+    (e) => {
+      if (!pickActive) return;
+      const target = resolvePickTarget(e.target);
+      if (target !== hoveredEl) {
+        hoveredEl = target;
+        showHighlight(target);
+      }
+    },
+    true
+  );
+
+  document.addEventListener(
+    'click',
+    (e) => {
+      const targetEl = e.target as HTMLElement | null;
+      if (pickActive) {
+        if (targetEl?.closest('#pa-pick-banner, #pa-action-pill')) return;
+        const picked = resolvePickTarget(e.target);
+        if (!picked) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const info = classifyElement(picked);
+        const copyPath = picked.getAttribute('data-copy-path') || picked.closest('[data-copy-path]')?.getAttribute('data-copy-path') || undefined;
+        const mdEl = picked.closest('[data-md-file]') as HTMLElement | null;
+        const mdFile =
+          picked.getAttribute('data-md-file') ||
+          mdEl?.getAttribute('data-md-file') ||
+          picked.closest('[data-notion-md-file]')?.getAttribute('data-notion-md-file') ||
+          undefined;
+        const mdField = picked.getAttribute('data-md-field') || mdEl?.getAttribute('data-md-field') || undefined;
+        currentCtx = {
+          kind: info.kind,
+          label: info.label,
+          text: info.text,
+          pagePath: window.location.pathname,
+          pageTitle: document.title.slice(0, 120),
+          copyPath,
+          mdFile,
+          mdField,
+          imageSrc: info.imageSrc,
+        };
+        setPickMode(false);
+        showHighlight(picked);
+        positionPillNearRect(picked.getBoundingClientRect(), true, `📎 ${info.kind}: ${info.label}`);
+        return;
+      }
+
+      // Click outside pill dismisses it
+      if (!pill?.classList.contains('hidden') && !targetEl?.closest('#pa-action-pill')) {
+        hidePill();
+      }
+    },
+    true
+  );
+
+  // Natural Text-Selection Floating Pill (works on PC drag-select & Phone long-press selection!)
+  function checkTextSelection() {
+    if (pickActive) return;
+    const sel = window.getSelection();
+    if (!sel || sel.isCollapsed) {
+      return;
+    }
+    const text = sel.toString().replace(/\s+/g, ' ').trim();
+    if (text.length < 4 || text.length > 1400) return;
+    const anchorNode = sel.anchorNode;
+    const anchorEl = anchorNode instanceof HTMLElement ? anchorNode : anchorNode?.parentElement;
+    if (!anchorEl || isIgnoredEl(anchorEl)) return;
+    if (anchorEl.closest('input, textarea, [contenteditable="true"]')) return;
+
+    try {
+      const range = sel.getRangeAt(0);
+      const rect = range.getBoundingClientRect();
+      if (!rect || (rect.width === 0 && rect.height === 0)) return;
+      const copyPath = anchorEl.closest('[data-copy-path]')?.getAttribute('data-copy-path') || undefined;
+      const mdEl = anchorEl.closest('[data-md-file]') as HTMLElement | null;
+      const mdFile =
+        mdEl?.getAttribute('data-md-file') ||
+        anchorEl.closest('[data-notion-md-file]')?.getAttribute('data-notion-md-file') ||
+        undefined;
+      const mdField = mdEl?.getAttribute('data-md-field') || undefined;
+      currentCtx = {
+        kind: 'Selection',
+        label: text.slice(0, 44) + (text.length > 44 ? '…' : ''),
+        text,
+        pagePath: window.location.pathname,
+        pageTitle: document.title.slice(0, 120),
+        copyPath,
+        mdFile,
+        mdField,
+      };
+      positionPillNearRect(rect, false, '');
+    } catch {}
+  }
+
+  document.addEventListener('mouseup', () => {
+    if (selTimer) window.clearTimeout(selTimer);
+    selTimer = window.setTimeout(checkTextSelection, 30);
+  });
+  document.addEventListener('selectionchange', () => {
+    const sel = window.getSelection();
+    if (!sel || sel.isCollapsed) {
+      if (currentCtx?.kind === 'Selection') hidePill();
+      return;
+    }
+    if (window.innerWidth < 640) {
+      if (selTimer) window.clearTimeout(selTimer);
+      selTimer = window.setTimeout(checkTextSelection, 260);
+    }
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      if (pickActive) setPickMode(false);
+      else hidePill();
+    }
+  });
+
+  // Action Pill Button Handlers -> Connect seamlessly to Nyx AI Hub or Sparks Inbox!
+  pill?.querySelectorAll<HTMLButtonElement>('[data-pa-act]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const act = btn.dataset.paAct || 'explain';
+      const ctx = currentCtx;
+      if (!ctx) return;
+
+      if (act === 'listen') {
+        toggleSpeakText(ctx.text, btn, '🔊 Listen');
+        return;
+      }
+
+      if (act === 'spark') {
+        btn.textContent = 'Saving…';
+        try {
+          const res = await fetch('/api/edit/sparks', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              text: `[${ctx.kind}] ${ctx.text.slice(0, 1200)}`,
+              tags: ['page-clip'],
+              pagePath: ctx.pagePath,
+              pageTitle: ctx.pageTitle,
+            }),
+          });
+          if (res.ok) {
+            btn.textContent = '⚡ Saved ✓';
+            window.dispatchEvent(new CustomEvent('sparks:updated'));
+            setTimeout(() => {
+              btn.textContent = '⚡ Spark';
+              hidePill();
+            }, 900);
+            return;
+          }
+        } catch {}
+        btn.textContent = '⚡ Spark';
+        window.dispatchEvent(new CustomEvent('quick-spark:open', { detail: { text: ctx.text } }));
+        hidePill();
+        return;
+      }
+
+      hidePill();
+      try { window.getSelection()?.removeAllRanges(); } catch {}
+
+      // Prefer Tile (side-by-side) on desktop so user keeps reading the element while Nyx responds!
+      const desktopTile = window.innerWidth >= 1024 ? 'tile' : undefined;
+
+      if (act === 'ask') {
+        window.dispatchEvent(
+          new CustomEvent('floating-agent:open', {
+            detail: { mode: 'ask', layout: desktopTile, attachContext: ctx },
+          })
+        );
+        return;
+      }
+
+      if (act === 'edit') {
+        window.dispatchEvent(
+          new CustomEvent('floating-agent:open', {
+            detail: { mode: 'cowork', layout: desktopTile, attachContext: ctx },
+          })
+        );
+        return;
+      }
+
+      const promptMap: Record<string, string> = {
+        explain: `Explain this ${ctx.kind.toLowerCase()} from ${ctx.pagePath} clearly and concisely, including how it fits into Kuan-Hsien Wu's work:\n\n"${ctx.text.slice(0, 750)}"`,
+        summarize: `Summarize this ${ctx.kind.toLowerCase()} from ${ctx.pagePath} into 2-4 crisp bullet points in the same language:\n\n"${ctx.text.slice(0, 950)}"`,
+        translate: `Translate this passage between English and Traditional Chinese (繁體中文) naturally while keeping technical terms accurate:\n\n"${ctx.text.slice(0, 750)}"`,
+        deep: `What related projects, notes, or architectural decisions on this site connect to this ${ctx.kind.toLowerCase()} from ${ctx.pagePath}? Provide links:\n\n"${ctx.text.slice(0, 600)}"`,
+      };
+
+      window.dispatchEvent(
+        new CustomEvent('floating-agent:open', {
+          detail: {
+            mode: 'ask',
+            layout: desktopTile,
+            attachContext: ctx,
+            prompt: promptMap[act] || promptMap.explain,
+          },
+        })
+      );
+    });
+  });
+
+  // Reveal Owner-only pill actions when authenticated
+  fetch('/api/auth/status')
+    .then((r) => (r.ok ? r.json() : null))
+    .then((s) => {
+      if (s?.authenticated) {
+        paAuthed = true;
+        ownerEditBtn?.classList.remove('hidden');
+        ownerSparkBtn?.classList.remove('hidden');
+      }
+    })
+    .catch(() => {});
+</script>

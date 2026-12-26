@@ -1,0 +1,11 @@
+[Unit]
+Description=Purrfolio Daily Backup to Google Drive (rclone)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/ubuntu/Desktop/Web
+ExecStart=/usr/bin/env bash /home/ubuntu/Desktop/Web/scripts/backup-gdrive.sh
+Nice=10
+IOSchedulingClass=best-effort

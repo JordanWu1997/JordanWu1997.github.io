@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+
+# Agent-readable endpoints
+# https://llmstxt.org/
+Sitemap: https://instance-20260808-0733.tail443eb6.ts.net/sitemap-index.xml

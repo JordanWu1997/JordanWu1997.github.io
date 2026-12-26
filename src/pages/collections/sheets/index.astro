@@ -1,0 +1,187 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+
+const sheets = (await getCollection('sheets')).sort(
+  (a, b) => b.data.dateAdded.getTime() - a.data.dateAdded.getTime()
+);
+
+const instruments = [
+  { id: 'all', label: 'All Instruments' },
+  { id: 'guitar', label: 'Guitar' },
+  { id: 'classical', label: 'Classical' },
+  { id: 'piano', label: 'Piano' },
+];
+---
+
+<BaseLayout
+  title="Music Sheet Collection | Kuan-Hsien Wu"
+  description="Searchable image-based music sheet collection with 2-page spread, zoom, and night-dim reading modes."
+>
+  <section class="container-editorial page-hero">
+    <a href="/collections/" class="inline-flex items-center gap-1.5 text-sm text-[var(--muted)] hover:text-[var(--accent)] mb-4">
+      ← Back to Collections
+    </a>
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <p class="eyebrow">Repertoire &amp; Tabs</p>
+        <h1 class="page-title">Music Sheets</h1>
+      </div>
+      <a
+        href="/studio/?action=new-sheet"
+        id="sheets-upload-btn"
+        class="hidden btn btn-primary text-xs min-h-[2.4rem]"
+      >
+        + Upload Music Sheet
+      </a>
+    </div>
+    <p class="page-lead">
+      Built specifically for scanned and photographed sheet music images. Open any piece for 1-page / 2-page spread mode, zoom controls, warm paper tint, and glare-free night invert.
+    </p>
+
+    <div class="mt-6 tab-strip" role="group" aria-label="Filter sheets by instrument">
+      {instruments.map((inst, idx) => (
+        <button
+          type="button"
+          class:list={['pill-filter', idx === 0 && 'is-active']}
+          data-inst-filter={inst.id}
+          aria-pressed={idx === 0 ? 'true' : 'false'}
+        >
+          {inst.label}
+        </button>
+      ))}
+    </div>
+    <div class="mt-4 grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 text-xs">
+      <input
+        type="search"
+        id="sheets-q"
+        placeholder="Filter title, composer…"
+        class="field-control col-span-2 sm:flex-1 min-w-0 sm:min-w-[170px]"
+      />
+      <select
+        id="sheets-diff"
+        aria-label="Filter sheets by difficulty"
+        class="field-control"
+      >
+        <option value="all">All Levels</option>
+        <option value="beginner">Beginner</option>
+        <option value="intermediate">Intermediate</option>
+        <option value="advanced">Advanced</option>
+      </select>
+      <select
+        id="sheets-sort"
+        aria-label="Sort music sheets"
+        class="field-control"
+      >
+        <option value="date-desc">Recently added</option>
+        <option value="title-asc">Title A → Z</option>
+        <option value="composer-asc">Composer A → Z</option>
+        <option value="diff-asc">Difficulty (Easy → Hard)</option>
+        <option value="pages-desc">Most pages</option>
+      </select>
+      <span id="sheets-count" class="font-mono text-[11px] text-[var(--muted)] ml-auto">
+        {sheets.length} {sheets.length === 1 ? 'sheet' : 'sheets'}
+      </span>
+    </div>
+  </section>
+
+  <section class="container-editorial pb-16">
+    <div id="sheets-grid" class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {sheets.map((sheet) => (
+        <a
+          href={`/collections/sheets/${sheet.id}/`}
+          class="card card-hover overflow-hidden flex flex-col"
+          data-instrument={sheet.data.instrument}
+          data-difficulty={sheet.data.difficulty}
+          data-date={sheet.data.dateAdded.getTime()}
+          data-pages={sheet.data.pages.length}
+          data-title={sheet.data.title.toLowerCase()}
+          data-composer={sheet.data.composer.toLowerCase()}
+          data-search={`${sheet.data.title} ${sheet.data.composer} ${sheet.data.instrument} ${sheet.data.tuning || ''}`.toLowerCase()}
+        >
+          <div class="aspect-[4/3] sheet-paper border-b border-[var(--line)] overflow-hidden">
+            <img
+              src={sheet.data.pages[0]}
+              alt={`${sheet.data.title} first page preview`}
+              class="w-full h-full object-cover object-top"
+              loading="lazy"
+            />
+          </div>
+          <div class="p-5 flex-1 flex flex-col">
+            <div class="flex flex-wrap items-center gap-1.5 text-xs">
+              <span class="eyebrow">{sheet.data.instrument}</span>
+              <span class="text-[var(--muted)]">· {sheet.data.pages.length} {sheet.data.pages.length === 1 ? 'page' : 'pages'}</span>
+              <span class="chip ml-auto capitalize">{sheet.data.difficulty}</span>
+            </div>
+            <h2 class="mt-2 text-xl font-semibold text-[var(--ink)]">{sheet.data.title}</h2>
+            <p class="text-sm text-[var(--muted)] mt-0.5">{sheet.data.composer}</p>
+            {sheet.data.tuning && <p class="text-xs text-[var(--text)] mt-2">{sheet.data.tuning}</p>}
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const gridEl = document.getElementById('sheets-grid');
+  const btns = document.querySelectorAll<HTMLButtonElement>('[data-inst-filter]');
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('#sheets-grid [data-instrument]'));
+  const qInput = document.getElementById('sheets-q') as HTMLInputElement | null;
+  const diffSel = document.getElementById('sheets-diff') as HTMLSelectElement | null;
+  const sortSel = document.getElementById('sheets-sort') as HTMLSelectElement | null;
+  const countEl = document.getElementById('sheets-count');
+  const diffRank: Record<string, number> = { beginner: 1, intermediate: 2, advanced: 3 };
+  let activeInst = 'all';
+
+  function applySheetsFilterSort() {
+    if (!gridEl) return;
+    const q = (qInput?.value || '').trim().toLowerCase();
+    const diff = diffSel?.value || 'all';
+    const sort = sortSel?.value || 'date-desc';
+    let visible = 0;
+
+    cards.forEach((card) => {
+      const okInst = activeInst === 'all' || card.dataset.instrument === activeInst;
+      const okDiff = diff === 'all' || card.dataset.difficulty === diff;
+      const okQ = !q || (card.dataset.search || '').includes(q);
+      const show = okInst && okDiff && okQ;
+      card.classList.toggle('hidden', !show);
+      if (show) visible++;
+    });
+
+    const sorted = [...cards].sort((a, b) => {
+      if (sort === 'title-asc') return (a.dataset.title || '').localeCompare(b.dataset.title || '');
+      if (sort === 'composer-asc') return (a.dataset.composer || '').localeCompare(b.dataset.composer || '');
+      if (sort === 'diff-asc') return (diffRank[a.dataset.difficulty || ''] || 9) - (diffRank[b.dataset.difficulty || ''] || 9);
+      if (sort === 'pages-desc') return Number(b.dataset.pages || 0) - Number(a.dataset.pages || 0);
+      return Number(b.dataset.date || 0) - Number(a.dataset.date || 0);
+    });
+    sorted.forEach((c) => gridEl.append(c));
+
+    if (countEl) countEl.textContent = `${visible} ${visible === 1 ? 'sheet' : 'sheets'}`;
+  }
+
+  btns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeInst = btn.dataset.instFilter || 'all';
+      btns.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-pressed', String(active));
+      });
+      applySheetsFilterSort();
+    });
+  });
+
+  qInput?.addEventListener('input', applySheetsFilterSort);
+  diffSel?.addEventListener('change', applySheetsFilterSort);
+  sortSel?.addEventListener('change', applySheetsFilterSort);
+
+  fetch('/api/auth/status')
+    .then((r) => (r.ok ? r.json() : null))
+    .then((d) => {
+      if (d?.authenticated) document.getElementById('sheets-upload-btn')?.classList.remove('hidden');
+    })
+    .catch(() => {});
+</script>

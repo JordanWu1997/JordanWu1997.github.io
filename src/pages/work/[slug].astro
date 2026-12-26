@@ -1,0 +1,133 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArchitectureDiagram from '../../components/ArchitectureDiagram.astro';
+import LocalBacklinks from '../../components/LocalBacklinks.astro';
+import LiveRagPlayground from '../../components/LiveRagPlayground.astro';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects');
+  return projects.map((project) => ({
+    params: { slug: project.id },
+    props: { project },
+  }));
+}
+
+const { project } = Astro.props;
+const { Content } = await render(project);
+const hasVisuals = Boolean(project.data.image || project.data.schematic);
+const projectPath = `src/content/projects/${project.id}.md`;
+---
+
+<BaseLayout title={`${project.data.title} | Kuan-Hsien Wu`} description={project.data.summary} image={`/og/work/${project.id}.svg`}>
+  <article class="container-editorial pt-12 pb-16 max-w-4xl" data-notion-md-file={projectPath}>
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+      <a href="/work/" class="inline-flex items-center gap-1.5 text-sm text-[var(--muted)] hover:text-[var(--accent)]">
+        ← Back to all work
+      </a>
+      <a
+        id="work-studio-link"
+        href={`/studio/?file=src/content/projects/${project.id}.md`}
+        class="hidden text-xs font-mono text-[var(--muted)] hover:text-[var(--accent)] no-print"
+      >
+        Edit in Studio ↗
+      </a>
+    </div>
+
+    <header class="pb-8 border-b border-[var(--line)]">
+      <p class="eyebrow">{project.data.category.replace('-', ' ')} · {project.data.period}</p>
+      <h1
+        class="page-title mt-2"
+        data-md-file={projectPath}
+        data-md-field="title"
+      >
+        {project.data.title}
+      </h1>
+      <p
+        class="mt-4 text-lg text-[var(--text)] leading-relaxed max-w-[65ch]"
+        data-md-file={projectPath}
+        data-md-field="summary"
+      >
+        {project.data.summary}
+      </p>
+
+      <div class="mt-5 flex flex-wrap items-center gap-2">
+        {project.data.tags.map((tag) => (
+          <span class="chip">{tag}</span>
+        ))}
+      </div>
+
+      <div class="mt-6 flex flex-wrap items-center gap-3">
+        {project.data.repoUrl && (
+          <a href={project.data.repoUrl} target="_blank" rel="noopener" class="btn btn-primary">
+            View on GitHub ↗
+          </a>
+        )}
+        <a href="/resume/" class="btn btn-secondary">View Resume</a>
+        {project.data.organization && (
+          <span class="text-xs text-[var(--muted)] ml-auto">{project.data.organization}{project.data.role ? ` · ${project.data.role}` : ''}</span>
+        )}
+      </div>
+    </header>
+
+    {hasVisuals && (
+      <section class="my-8 space-y-3">
+        <p class="eyebrow">Rendered Visuals &amp; Schematics</p>
+        <div class:list={['grid gap-4', project.data.image && project.data.schematic ? 'md:grid-cols-2' : 'grid-cols-1']}>
+          {project.data.schematic && (
+            <figure class="rounded-2xl border border-[var(--line)] bg-[var(--surface)] overflow-hidden">
+              {project.data.schematicDark ? (
+                <>
+                  <img src={project.data.schematic} alt={`${project.data.title} schematic`} class="w-full h-auto block dark:hidden" />
+                  <img src={project.data.schematicDark} alt={`${project.data.title} dark schematic`} class="w-full h-auto hidden dark:block" />
+                </>
+              ) : (
+                <img src={project.data.schematic} alt={`${project.data.title} schematic`} class="w-full h-auto block" />
+              )}
+              <figcaption class="px-4 py-2 text-xs text-[var(--muted)] border-t border-[var(--line)]">System schematic · theme-adaptive visual</figcaption>
+            </figure>
+          )}
+          {project.data.image && (
+            <figure class="rounded-2xl border border-[var(--line)] bg-[var(--surface)] overflow-hidden">
+              <img src={project.data.image} alt={project.data.title} class="w-full h-auto block" />
+              <figcaption class="px-4 py-2 text-xs text-[var(--muted)] border-t border-[var(--line)]">Project overview · illustrative visual</figcaption>
+            </figure>
+          )}
+        </div>
+      </section>
+    )}
+
+    {project.data.diagram !== 'none' && (
+      <div class="my-8">
+        <p class="eyebrow mb-2.5">Interactive Pipeline Diagram</p>
+        <ArchitectureDiagram type={project.data.diagram} />
+      </div>
+    )}
+
+    {project.id === 'local-llm-rag-agentic' && <LiveRagPlayground />}
+
+    {project.data.highlights.length > 0 && (
+      <section class="my-8 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6">
+        <p class="eyebrow mb-3">Key Highlights</p>
+        <ul class="space-y-2 text-sm text-[var(--ink)] list-disc pl-5">
+          {project.data.highlights.map((h) => <li>{h}</li>)}
+        </ul>
+      </section>
+    )}
+
+    <div class="prose-editorial mt-8" data-notion-md-body>
+      <Content />
+    </div>
+
+    <LocalBacklinks nodeId={`work:${project.id}`} />
+  </article>
+</BaseLayout>
+
+<script>
+  fetch('/api/auth/status')
+    .then((r) => (r.ok ? r.json() : null))
+    .then((d) => {
+      if (d?.authenticated) document.getElementById('work-studio-link')?.classList.remove('hidden');
+    })
+    .catch(() => {});
+</script>

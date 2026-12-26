@@ -1,0 +1,929 @@
+---
+import fs from 'node:fs';
+import path from 'node:path';
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const ROOT = process.cwd();
+
+// 1. Collect all website-building notes & build logs (chronological, newest first)
+const allNotes = (await getCollection('notes'))
+  .filter((n) => !n.data.draft)
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+
+const buildLogs = allNotes.filter(
+  (n) => n.data.type === 'build-log' || n.id === 'building-an-agent-native-portfolio'
+);
+
+const renderedLogs = await Promise.all(
+  buildLogs.map(async (entry) => ({
+    entry,
+    rendered: await render(entry),
+  }))
+);
+
+// 2. Dynamically parse Architecture Decision Records from docs/adr/ADR-*.md
+interface AdrItem {
+  id: string;
+  title: string;
+  date: string;
+  status: string;
+  context: string;
+  decision: string;
+  enforcement: string;
+  raw: string;
+}
+
+const adrDir = path.join(ROOT, 'docs', 'adr');
+const adrs: AdrItem[] = fs.existsSync(adrDir)
+  ? fs
+      .readdirSync(adrDir)
+      .filter((f) => f.endsWith('.md'))
+      .sort()
+      .map((file) => {
+        const raw = fs.readFileSync(path.join(adrDir, file), 'utf8');
+        const heading = raw.match(/^#\s+(ADR-\d+):\s*(.+)$/m);
+        const dateM = raw.match(/\*\*Date\*\*\s*\|\s*`?([^`|\n]+)`?/);
+        const statusM = raw.match(/\*\*Status\*\*\s*\|\s*`?([^`|\n]+)`?/);
+        const sec = (name: string) => {
+          const m = raw.match(new RegExp(`## ${name}\\n([\\s\\S]*?)(?=\\n## |$)`));
+          return m ? m[1].trim() : '';
+        };
+        const enforceM = raw.match(/\*\*How We Enforce It:\*\*\s*(.+)/);
+        return {
+          id: heading?.[1] || file.replace('.md', ''),
+          title: heading?.[2]?.trim() || file,
+          date: dateM?.[1]?.trim() || '2026-12',
+          status: statusM?.[1]?.trim() || 'Accepted',
+          context: sec('Context'),
+          decision: sec('Decision'),
+          enforcement: enforceM?.[1]?.trim() || 'Verified in scripts/verify-pipeline.mjs',
+          raw,
+        };
+      })
+  : [];
+
+// 3. Parse Latest Verification Report from docs/logs/latest-verification.md
+interface GateRow {
+  track: string;
+  gate: string;
+  result: string;
+  evidence: string;
+}
+
+const verifyPath = path.join(ROOT, 'docs', 'logs', 'latest-verification.md');
+let verifyTimestamp = '';
+let verifyOverall = 'ALL GATES PASS';
+let verifyRows: GateRow[] = [];
+
+if (fs.existsSync(verifyPath)) {
+  const vRaw = fs.readFileSync(verifyPath, 'utf8');
+  verifyTimestamp = vRaw.match(/^#\s+Verification Report\s+—\s+(.+)$/m)?.[1]?.trim() || '';
+  verifyOverall = vRaw.match(/\*\*Overall Status:\*\*\s*`([^`]+)`/)?.[1]?.trim() || 'ALL GATES PASS';
+  verifyRows = vRaw
+    .split('\n')
+    .filter((l) => l.startsWith('| ') && !l.startsWith('| Track') && !l.startsWith('|---'))
+    .map((line) => {
+      const cols = line
+        .split('|')
+        .slice(1, -1)
+        .map((c) => c.trim().replace(/\\\|/g, '|'));
+      return {
+        track: cols[0] || '',
+        gate: cols[1] || '',
+        result: cols[2] || '',
+        evidence: cols[3] || '',
+      };
+    });
+}
+
+// 4. Read Standard Templates, Canonical DESIGN.md & KITTY_AGENT.md for expandable inspection
+const tplDir = path.join(ROOT, 'docs', 'sop', 'templates');
+const designMdRaw = fs.existsSync(path.join(ROOT, 'DESIGN.md'))
+  ? fs.readFileSync(path.join(ROOT, 'DESIGN.md'), 'utf8')
+  : '';
+const kittyAgentMdRaw = fs.existsSync(path.join(ROOT, 'KITTY_AGENT.md'))
+  ? fs.readFileSync(path.join(ROOT, 'KITTY_AGENT.md'), 'utf8')
+  : '';
+const templates = [
+  { id: 'design', label: 'DESIGN.md', title: 'UI Design System Guide (awesome-design-md)', desc: 'YAML tokens, dual-theme contrast contract, components & agent rules.', content: designMdRaw },
+  { id: 'kitty', label: 'KITTY_AGENT.md', title: '2.5D Autonomous Kitty Simulator Guide (Noir)', desc: 'Fixed-timestep physics, DOM playground scanner, utility AI, needs & personality spec.', content: kittyAgentMdRaw },
+  ...[
+    { id: 'spec', label: 'SPEC_TEMPLATE.md', title: 'Change Specification Template', desc: 'Intake, PC + Phone acceptance criteria, risks & rollback.' },
+    { id: 'adr', label: 'ADR_TEMPLATE.md', title: 'Architecture Decision Record Template', desc: 'Context, options considered, decision & enforcement gate.' },
+    { id: 'log', label: 'DEV_LOG_TEMPLATE.md', title: 'Standardized Build Log Template', desc: 'Metadata table, architecture diff, dual-track evidence & co-signoff.' },
+  ].map((t) => ({
+    ...t,
+    content: fs.existsSync(path.join(tplDir, t.label))
+      ? fs.readFileSync(path.join(tplDir, t.label), 'utf8')
+      : '',
+  })),
+];
+
+const subsystems = [
+  {
+    name: 'Static Astro 5 + Tailwind v4 Frontend',
+    files: 'src/layouts/BaseLayout.astro, src/styles/global.css, src/data/site.ts, DESIGN.md',
+    role: 'Pre-rendered 42+ page portfolio with narrative nav (About → Work → Resume → Notes → Collections → Graph → System → Contact), Atelier Paper / Observatory Night themes, @layer components CSS cascade discipline, and interactive-widget=resizes-content mobile viewport contract.',
+    invariant: '@layer components < @layer utilities; 0 contrast or privacy leaks',
+  },
+  {
+    name: 'Noir All-in-One AI Hub & Page Context',
+    files: 'src/components/FloatingAgent.astro, src/components/PageAgentContext.astro, src/lib/voiceInput.ts',
+    role: 'Unified ⌘K workspace for Public Q&A, cited Recruiter JD Match (with MD/PDF export), offline Pagefind Search, 🎯 Pick-any-element & text-selection context, long-press continuous voice dictation, collapsible Settings, 4 desktop layouts (Float / Overlay / True Tile / Full), and 60 FPS GPU companion physics.',
+    invariant: 'Zero TDZ crashes; true tile-mode header containment; 0px Android kb gap',
+  },
+  {
+    name: 'Single-Port Python Sidecar & MCP Server',
+    files: 'server.py',
+    role: 'Hosts static dist/ alongside /api/* behind Tailscale Funnel: TOTP + passphrase auth, trusted-browser cookies, SSE LLM proxy with Trace telemetry & unified diffs, JSON-RPC 2.0 MCP (/api/mcp), 5-case Live RAG Evals, VLM Vision Suggest, Git auto-commit/history/restore, and Astro rebuild orchestration.',
+    invariant: 'All /api/edit/* require owner session (401 unauth); deletion approval gate',
+  },
+  {
+    name: 'Co-Work Studio CMS & Inline Notion Editor',
+    files: 'src/pages/studio.astro, src/components/InlineEditor.astro, src/lib/markdownPreview.ts, src/data/sparks.json',
+    role: 'Icon-first flat 7-tab Studio (Notes, Sparks, Work, Cats, Sheets, Media, Hero) with + progressive disclosure, Notion preview-to-edit flow, 2-mode ordered YAML frontmatter questionnaire ↔ raw YAML, sticky subsection controls, fence-safe micromark GFM + [[wikilink]] rendering, ⌘K switcher, Git diff/restore, and on-page click-to-edit.',
+    invariant: 'sparks.json preserved across builds; zero native dialogs; Git snapshot safety',
+  },
+  {
+    name: 'Knowledge Graph & Agent Endpoints',
+    files: 'src/components/KnowledgeGraph.astro, src/pages/llms.txt.ts, src/pages/api/graph.json.ts',
+    role: 'Force-directed topic graph (with kitty yarn-ball physics & ResizeObserver tiling) plus machine-readable /llms.txt, /llms-full.txt, /resume.md, /api/agent/manifest.json, /api/agent/tools.json, and /api/mcp.',
+    invariant: 'Valid JSON/Markdown & JSON-RPC 2.0 contracts verified every release',
+  },
+  {
+    name: 'Dual-Track Verification Pipeline',
+    files: 'scripts/verify-pipeline.mjs, scripts/new-log.mjs, docs/sop/*',
+    role: '6-gate automated suite splitting Track A (PC 1280×800) and Track B (Phone 390×844 Android + iOS), executing real compiled JS bundles in a Node VM harness plus DESIGN.md contrast, CSS layer, MCP, Eval & 401 auth assertions.',
+    invariant: '6/6 gates PASS before release; signed traceable build logs',
+  },
+];
+
+const agentTools = [
+  { name: 'list_entries / read_entry / get_site_copy', scope: 'Read', desc: 'Inspect Markdown entries, site-copy JSON, Hero slideshow, or Media library to ground every edit in exact live file state.' },
+  { name: 'create_or_update_entry / update_site_copy / update_slideshow', scope: 'Write', desc: 'Create or edit Markdown frontmatter/body, page copy, or Hero slides with automatic Git snapshot commits, inline unified diffs, and Astro + Pagefind publish.' },
+  { name: 'list_sparks / add_spark / mark_sparks_grouped', scope: 'Sparks', desc: 'Capture instant thoughts to sparks.json (zero rebuild) and cluster daily/weekly sparks into bilingual Markdown notes while archiving originals safely.' },
+  { name: 'delete_entry / delete_media / delete_spark / delete_slideshow_slide', scope: 'Approval-Gated', desc: 'Intercepted by server.py — NEVER executes automatically. Emits an approval_required card with a GitHub-style unified diff awaiting explicit owner confirmation.' },
+];
+
+const machineEndpoints = [
+  { route: '/api/mcp', label: 'Live Read-Only MCP Server (JSON-RPC 2.0)', desc: 'Plug Claude, Cursor, or Antigravity directly into live portfolio tools.' },
+  { route: '/api/agent/tools.json', label: 'Agent Tool Schema (MCP / OpenAPI)', desc: 'Typed JSON schemas for search_portfolio, get_project, get_resume & graph.' },
+  { route: '/api/agent/evals', label: 'Live RAG Eval Benchmark API', desc: '5 curated grounding & latency eval prompts against the local Tailscale LLM.' },
+  { route: '/llms.txt', label: 'LLM Discovery Index', desc: 'Curated site map & key links for AI assistants.' },
+  { route: '/llms-full.txt', label: 'Full Text Corpus', desc: 'Complete projects, resume & notes in one Markdown stream.' },
+  { route: '/resume.md', label: 'Structured Resume', desc: 'Clean machine-readable CV for ATS & recruiter agents.' },
+  { route: '/api/graph.json', label: 'Knowledge Graph JSON', desc: 'Nodes, edges & topic clusters linking all content.' },
+];
+
+const roadmap = [
+  {
+    phase: 'shipped',
+    badge: 'Shipped · v1.0 – v4.0 (Core UI/UX Milestone ✓)',
+    title: 'Agent-Native Foundation, Noir Hub & Icon-First Studio',
+    items: [
+      'Astro 5 SSG + Pagefind offline search + single-port Python sidecar behind Tailscale Funnel (ADR-001)',
+      'Private Tailscale LLM SSE proxy with Trace Inspector (TTFT, tok/s), Recruiter JD Match PDF/MD export, JSON-RPC 2.0 MCP (/api/mcp) & 5-case Live RAG Evals',
+      'Passphrase + 6-digit TOTP + trusted-browser auth with server-enforced deletion approval + inline unified diffs (ADR-002)',
+      'Unified Noir AI Hub (⌘K): Float, Overlay, True Tiling Sidebar & Fullscreen layouts, 🎯 Pick Page Context, long-press continuous voice & collapsible Settings',
+      'Icon-first Co-Work Studio CMS: flat 7-tab bar + progressive "+" menu, Notion preview-to-edit flow, 2-mode ordered YAML questionnaire ↔ raw YAML, sticky subsection controls, micromark GFM/[[wikilink]] preview & Git history/restore',
+      'Canonical DESIGN.md + KITTY_AGENT.md guides, narrative titlebar nav sequence, and Dual-Track PC & Phone automated SOP (ADR-003)',
+    ],
+  },
+  {
+    phase: 'shipped',
+    badge: 'Track A · Shipped ✓ (v4.1)',
+    title: 'Effortless, Lazy-User-First AI Integrated Workflow (PC + Phone)',
+    items: [
+      'Phase A0 (Live ✓) — Zero-Friction Voice & Text Cleanup Everywhere: public + owner /api/text-assist (✓ Fix Typos & ✨ Summarize for typed + STT input), Noir draft cleanup bar, Quick Spark cleanup, PageAgentContext Summarize & page-aware 1-tap starters',
+      'Phase A1 (Live ✓) — In-Cell Studio & Inline Editor AI: built-in 🎤 Speak + ✦ AI quick bar (PC "/" slash menu + Phone thumb-zone bottom sheet) with live SSE streaming LCS diff preview (Accept / Retry / Discard) & grounded /cite [[wikilinks]]',
+      'Phase A2 (Live ✓) — Hybrid BM25 + CJK & Private Owner RAG: lifted the 18k char cutoff, owner-only /api/edit/rag-search over drafts/Sparks/Media with clickable Jump-to-Studio-Cell citations (?file=&cell=), surgical patch_entry + search_vault tools & v4.1 manifest',
+      'Phase A3 (Live ✓) — Proactive 🌿 AI Site Gardener, Bilingual Sparks Digest & 🔊 Listen Playback: /api/edit/gardener + audit_vault tool (broken [[wikilinks]], orphans, missing covers, stale sparks, unused media) and hands-free EN/繁中 Web Speech playback for both View & Edit',
+    ],
+  },
+  {
+    phase: 'shipped',
+    badge: 'Track B · Shipped ✓ (v4.1)',
+    title: 'Real-Cat 2.5D Noir Playground Simulator',
+    items: [
+      'Phase 1 (Live ✓): Fixed-timestep 60Hz physics engine (downward gravity, anti-teleport guard, friction, momentum, terminal velocity), multi-surface solid collisions, ballistic reachability jump solver, DOM playground scanner & utility Needs/Personality/Memory (KITTY_AGENT.md)',
+      'Phase 2 (Live ✓): Limited-FOV perception & hearing cone, short-term spatial memory, event-driven mood state machine (curious reading, thinking focus, publish celebration, build-error puff, idle sleep) & procedural tail counterbalance, breathing, ear swivels & slow-blink affection',
+      'Phase 3 (Live ✓): 5 new visible behaviors (Tail Chase, Scratch Edge, Sniff Inspect, Sunbeam/Starry Cozy Perch, Startle Boing), draggable physics Yarn Ball toy, petting streak haptics, typing-rhythm/voice ears & opt-in muted-by-default Web Audio cat sounds',
+    ],
+  },
+  {
+    phase: 'shipped',
+    badge: 'Track C · Shipped ✓ (v4.2)',
+    title: 'Legacy Notion Migration, Smart KB Importer & Platform Polish',
+    items: [
+      'Migrated Kuan-Hsien’s archived public Notion Homepage (3af30398) into 34 structured Astro Markdown notes — preserving every original Notion created_time timestamp (2020–2022) across Movie Lists, Opera Notes, Protoplanetary Disk & YSO Research, ASROC/ALMA/BISTRO Workshops, Linux/CLI/Fortran/MySQL guides & 61 NTHU Colloquium talks',
+      'Built Track C Smart Knowledge Base Importer (scripts/import-kb.mjs CLI + Studio "+" -> 📥 Import .md dropzone) preserving creation dates, [[wikilinks]] & relative local images',
+      'Upgraded platform ergonomics: Installable Phone PWA (manifest.webmanifest with 1-tap Voice Ask, Quick Spark & Studio shortcuts), Crystallizer smart movie/book fields (creator, year, rating, status), interactive Role-Tailored /resume/ JD highlighter + PDF print, and Music Sheet Practice Mode (auto-scroll, Web Audio BPM metronome & touch-swipe)',
+      'Unified all migrated notes into /graph/ backlinks, Pagefind offline search, /llms-full.txt corpus & Noir Hybrid BM25+CJK RAG context',
+    ],
+  },
+  {
+    phase: 'shipped',
+    badge: 'Track E · Shipped ✓ (v5.0)',
+    title: 'Smarter Brain: Semantic Hybrid RAG, Multi-Note Synthesis, Memory & Whisper Fallback',
+    items: [
+      'Upgraded retrieval to Semantic Hybrid Vector (TF-IDF Cosine + Bilingual Concept Expansion) + Okapi BM25 fused via Reciprocal Rank Fusion (RRF) across public RAG, MCP & private owner search',
+      'Added transparent, owner-editable Persistent Noir Memory (src/data/noir-memory.json, /api/edit/memory, list_memories/save_memory tools & Studio 🧠 Memory modal) injected into Co-Work & Crystallizer prompts',
+      'Built NotebookLM-style Multi-Note Synthesis (Studio ☑ Synthesize selector for 2–6 notes -> /api/edit/synthesize -> Human-in-the-Loop Crystallizer with [[wikilink]] citations)',
+      'Added Local Whisper / Server-Side STT Fallback (MediaRecorder -> POST /api/voice/transcribe) when browser Web Speech API is unavailable or blocked',
+    ],
+  },
+  {
+    phase: 'shipped',
+    badge: 'Track F · Shipped ✓ (v5.0)',
+    title: 'Daily Habit & Offline-First Phone Companion',
+    items: [
+      'Shipped Offline-First Service Worker (public/sw.js) + Auto-Sync Quick Spark Queue (src/lib/offlineSparks.ts) that stores offline sparks locally and auto-flushes when signal returns',
+      'Added Visual Culture Shelves (☰ List / 📚 Shelf toggle, auto-enabled for Movies & Books) + 📅 Memory Lane archive card on /notes/',
+      'Built 1-Tap Weekly Journal & Gardener Digest (/api/edit/weekly-digest -> Crystallizer review) gathering past 7 days of Sparks, updated notes & vault health',
+      'Upgraded Cat Photo Wizard with drag-and-drop multi-photo batch upload + zero-dependency JPEG EXIF DateTimeOriginal auto-fill, and saved per-song BPM/scroll/filter prefs in SheetViewer',
+    ],
+  },
+  {
+    phase: 'shipped',
+    badge: 'Track G · Shipped ✓ (v5.0)',
+    title: 'Living World, Live GitHub Sync & Zero-Lock-In Backup',
+    items: [
+      'Added real-time Circadian Time-of-Day feline behavior in KittyBrain (dawn/day/dusk/night energy & play/nap weighting) + learned favorite-spot summaries',
+      'Built 6-hour cached GET /api/github/stats proxy injecting live ★ star counts & last-updated timestamps onto /work/ project cards without blocking offline loads',
+      'Added owner-only One-Click Full Vault Backup (GET /api/edit/export-backup -> khw-vault-backup-YYYY-MM-DD.zip) packing all Markdown, Sparks, Memory & media while excluding secrets',
+    ],
+  },
+  {
+    phase: 'shipped',
+    badge: 'Track D · Shipped ✓ (v5.1)',
+    title: 'Recruiter Conversion, Live Proof-of-Work & Production Ops',
+    items: [
+      '1-Click Tailored Recruiter Links (/resume/?for=Company&lens=llm&jd=...) + Studio 🎯 Recruiter Brief Link generator with personalized header banner & 1-click Print Tailored PDF',
+      'Embedded Live Interactive Hybrid RAG Inspector (POST /api/rag/inspect) on /work/local-llm-rag-agentic/ showing real-time RRF scores, query tokens, bilingual concept expansion & latency',
+      'Zero-cookie, zero-PII Owner Telemetry (POST /api/telemetry/hit -> Studio 📊 Visitor Insights) + Direct /contact/ Inquiry Form (honeypot + rate-limited -> Studio 📬 Messages Inbox)',
+      'Agent LLM Control Center (/studio/?view=llm) with OpenAI-compatible /v1 presets, live 7-capability probe, Reasoning ON/OFF + effort, and live Rate-Limit Monitor & Tuner',
+      'Long-Note Ergonomics (Reading Time, collapsible TOC, progressive KaTeX math rendering, Related Notes & Prev/Next nav), per-page dynamic SVG OpenGraph social cards (/og/...svg), starter placeholder cleanup & 24/7 systemd service installer (scripts/install-service.sh)',
+    ],
+  },
+];
+
+const passCount = verifyRows.filter((r) => r.result === 'PASS').length;
+
+function fmtDate(d: Date) {
+  return d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+}
+---
+
+<BaseLayout
+  title="System Engineering, AI Architecture & Build Logs | Kuan-Hsien Wu"
+  description="Complete technical breakdown of how Kuan-Hsien Wu and AI co-workers architect, build, test, and operate this agent-native portfolio: System Architecture, Agentic Tool Loop, Dual-Track PC & Phone SOP, ADRs, Build Logs, and Roadmap."
+>
+  <!-- HERO + LIVE TELEMETRY -->
+  <section class="container-editorial page-hero max-w-5xl">
+    <div class="flex flex-wrap items-center gap-2 mb-3">
+      <span class="chip font-mono text-[11px] text-[var(--accent)] border-[var(--accent-soft)] bg-[var(--accent-tint)]">
+        ● Live Engineering Hub
+      </span>
+      <span class="chip font-mono text-[11px] text-[var(--ok)] border-[var(--ok)]/35 bg-[var(--ok-tint)]">
+        ✓ {passCount}/{verifyRows.length || 6} Pipeline Gates PASS
+      </span>
+      <span class="chip font-mono text-[11px]">Dual-Track: PC + Phone SOP</span>
+    </div>
+
+    <h1 class="page-title">
+      How This Agentic Platform Is Built
+    </h1>
+    <p class="page-lead">
+      A transparent, end-to-end software engineering exercise co-built by <strong>Kuan-Hsien Wu</strong> and AI co-workers. Inspect the live system architecture, safety-gated agent loop, dual PC &amp; Phone testing SOP, Architecture Decision Records (ADRs), chronological build logs, and roadmap.
+    </p>
+
+    <!-- Live Summary Telemetry Cards -->
+    <div class="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
+      <div class="card p-3.5 bg-[var(--surface)]/70">
+        <p class="text-[11px] font-mono uppercase tracking-wider text-[var(--muted)]">Architecture</p>
+        <p class="text-sm sm:text-base font-semibold text-[var(--ink)] mt-1">Astro 5 + Python</p>
+        <p class="text-[11px] text-[var(--muted)] mt-0.5">Static SSG + Single-Port Sidecar</p>
+      </div>
+      <div class="card p-3.5 bg-[var(--surface)]/70">
+        <p class="text-[11px] font-mono uppercase tracking-wider text-[var(--muted)]">Verification SOP</p>
+        <p class="text-sm sm:text-base font-semibold text-[var(--ok)] mt-1">{passCount}/{verifyRows.length || 6} Gates PASS</p>
+        <p class="text-[11px] text-[var(--muted)] mt-0.5">Core + Track A (PC) + Track B (Phone)</p>
+      </div>
+      <div class="card p-3.5 bg-[var(--surface)]/70">
+        <p class="text-[11px] font-mono uppercase tracking-wider text-[var(--muted)]">Decisions &amp; Logs</p>
+        <p class="text-sm sm:text-base font-semibold text-[var(--ink)] mt-1">{adrs.length} ADRs · {buildLogs.length} Logs</p>
+        <p class="text-[11px] text-[var(--muted)] mt-0.5">Traceable Spec → Code → Log</p>
+      </div>
+      <div class="card p-3.5 bg-[var(--surface)]/70">
+        <p class="text-[11px] font-mono uppercase tracking-wider text-[var(--muted)]">AI Safety Model</p>
+        <p class="text-sm sm:text-base font-semibold text-[var(--ink)] mt-1">Approval-Gated</p>
+        <p class="text-[11px] text-[var(--muted)] mt-0.5">Private Tailscale LLM + Human Gate</p>
+      </div>
+    </div>
+
+    <!-- Quick Section Jump Bar + Ask Nyx CTA -->
+    <div class="mt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-4 border-t border-[var(--line)]">
+      <nav class="tab-strip w-full sm:w-auto" aria-label="Engineering page sections">
+        <a href="#architecture" class="pill-filter py-1.5 px-3 text-xs">1. Architecture</a>
+        <a href="#agentic-system" class="pill-filter py-1.5 px-3 text-xs">2. AI Agent Loop</a>
+        <a href="#pipeline-sop" class="pill-filter py-1.5 px-3 text-xs">3. PC + Phone SOP</a>
+        <a href="#adrs" class="pill-filter py-1.5 px-3 text-xs">4. ADRs ({adrs.length})</a>
+        <a href="#build-logs" class="pill-filter py-1.5 px-3 text-xs">5. Build Logs ({buildLogs.length})</a>
+        <a href="#roadmap" class="pill-filter py-1.5 px-3 text-xs">6. Roadmap</a>
+      </nav>
+      <button
+        type="button"
+        data-open-palette="ask"
+        class="btn btn-primary w-full sm:w-auto justify-center min-h-[2.45rem] sm:min-h-[2.25rem] py-1 px-3.5 text-xs shrink-0"
+      >
+        ✦ Ask <span data-cat-name-only>Noir</span> About This System
+      </button>
+    </div>
+  </section>
+
+  <!-- SECTION 1: SYSTEM ARCHITECTURE -->
+  <section id="architecture" class="container-editorial py-10 max-w-5xl border-t border-[var(--line)] scroll-mt-20">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
+      <div>
+        <p class="eyebrow">01 · System Topology</p>
+        <h2 class="text-2xl sm:text-3xl text-[var(--ink)] mt-1">System Architecture Blueprint</h2>
+      </div>
+      <span class="font-mono text-xs text-[var(--muted)]">Zero-DB · Git-Native · Single-Port Tailscale Funnel</span>
+    </div>
+
+    <!-- Crisp Theme-Adaptive Inline SVG Architecture Diagram -->
+    <div class="card min-w-0 p-4 sm:p-6 bg-[var(--surface)]/55 overflow-x-auto">
+      <p class="sm:hidden text-[11px] font-mono text-[var(--muted)] mb-2 text-center">← Swipe diagram horizontally →</p>
+      <svg viewBox="0 0 920 390" class="w-full min-w-[660px] h-auto" role="img" aria-label="System Architecture Diagram">
+        <defs>
+          <marker id="eng-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
+          </marker>
+        </defs>
+
+        <!-- Layer 1: Browser Clients -->
+        <rect x="18" y="16" width="884" height="92" rx="14" fill="var(--card)" stroke="var(--line-strong)" stroke-width="1.5" />
+        <text x="36" y="39" font-size="11" font-weight="700" fill="var(--accent)" font-family="var(--font-mono)">CLIENT LAYER · DUAL-TRACK RWD (PC ≥ 1024px &amp; PHONE 390×844)</text>
+
+        <rect x="36" y="50" width="200" height="44" rx="9" fill="var(--surface)" stroke="var(--line)" />
+        <text x="136" y="69" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">Astro 5 Static Pages</text>
+        <text x="136" y="85" text-anchor="middle" font-size="10" fill="var(--muted)">Tailwind v4 · Pagefind Offline</text>
+
+        <rect x="252" y="50" width="210" height="44" rx="9" fill="var(--accent-tint)" stroke="var(--accent)" />
+        <text x="357" y="69" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">Noir AI Hub (⌘K)</text>
+        <text x="357" y="85" text-anchor="middle" font-size="10" fill="var(--muted)">Tile/Full · 🎯 Pick · Voice · Cat</text>
+
+        <rect x="478" y="50" width="200" height="44" rx="9" fill="var(--surface)" stroke="var(--line)" />
+        <text x="578" y="69" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">Co-Work Studio CMS</text>
+        <text x="578" y="85" text-anchor="middle" font-size="10" fill="var(--muted)">Notion Cells · YAML Form · Git</text>
+
+        <rect x="694" y="50" width="190" height="44" rx="9" fill="var(--surface)" stroke="var(--line)" />
+        <text x="789" y="69" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">Knowledge Graph</text>
+        <text x="789" y="85" text-anchor="middle" font-size="10" fill="var(--muted)">Canvas Force · Yarn Physics</text>
+
+        <!-- Down Arrow to Edge/Sidecar -->
+        <line x1="460" y1="108" x2="460" y2="144" stroke="var(--accent)" stroke-width="2" marker-end="url(#eng-arrow)" />
+        <rect x="336" y="116" width="248" height="20" rx="10" fill="var(--card)" stroke="var(--line-strong)" />
+        <text x="460" y="130" text-anchor="middle" font-size="10" font-family="var(--font-mono)" fill="var(--ink)">HTTPS · Tailscale Funnel → 127.0.0.1:8000</text>
+
+        <!-- Layer 2: Python Sidecar Server -->
+        <rect x="18" y="148" width="884" height="104" rx="14" fill="var(--card)" stroke="var(--accent)" stroke-width="1.6" />
+        <text x="36" y="171" font-size="11" font-weight="700" fill="var(--accent)" font-family="var(--font-mono)">EDGE &amp; SIDECAR LAYER · server.py (ZERO-DEPENDENCY PYTHON HTTP + SSE)</text>
+
+        <rect x="36" y="184" width="196" height="52" rx="9" fill="var(--surface)" stroke="var(--line)" />
+        <text x="134" y="205" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">Static, MCP &amp; Evals</text>
+        <text x="134" y="222" text-anchor="middle" font-size="10" fill="var(--muted)">dist/ · /api/mcp · /api/agent/evals</text>
+
+        <rect x="248" y="184" width="206" height="52" rx="9" fill="var(--surface)" stroke="var(--line)" />
+        <text x="351" y="205" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">Owner Auth &amp; Git Safety</text>
+        <text x="351" y="222" text-anchor="middle" font-size="10" fill="var(--muted)">TOTP Cookie · Auto-Commit · Restore</text>
+
+        <rect x="470" y="184" width="206" height="52" rx="9" fill="var(--accent-tint)" stroke="var(--accent)" />
+        <text x="573" y="205" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">Agentic Tool Loop</text>
+        <text x="573" y="222" text-anchor="middle" font-size="10" fill="var(--muted)">SSE Trace · VLM · Unified Diffs</text>
+
+        <rect x="692" y="184" width="192" height="52" rx="9" fill="var(--ok-tint)" stroke="var(--ok)" />
+        <text x="788" y="205" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">Deletion Approval Gate</text>
+        <text x="788" y="222" text-anchor="middle" font-size="10" fill="var(--muted)">Server Pause → Human Confirm</text>
+
+        <!-- Down Arrows to Storage & LLM -->
+        <line x1="160" y1="252" x2="160" y2="288" stroke="var(--accent)" stroke-width="2" marker-end="url(#eng-arrow)" />
+        <line x1="460" y1="252" x2="460" y2="288" stroke="var(--accent)" stroke-width="2" marker-end="url(#eng-arrow)" />
+        <line x1="760" y1="252" x2="760" y2="288" stroke="var(--accent)" stroke-width="2" marker-end="url(#eng-arrow)" />
+
+        <!-- Layer 3: Intelligence, Content & Private Boundary -->
+        <rect x="18" y="292" width="280" height="82" rx="12" fill="var(--card)" stroke="var(--line-strong)" />
+        <text x="36" y="315" font-size="11" font-weight="700" fill="var(--accent)" font-family="var(--font-mono)">GIT-NATIVE CONTENT STORE</text>
+        <text x="36" y="335" font-size="11.5" fill="var(--ink)">src/content/&#123;projects,notes,cats,sheets&#125;</text>
+        <text x="36" y="354" font-size="10.5" fill="var(--muted)">src/data/sparks.json · public/uploads/</text>
+
+        <rect x="318" y="292" width="284" height="82" rx="12" fill="var(--accent-tint)" stroke="var(--accent)" />
+        <text x="336" y="315" font-size="11" font-weight="700" fill="var(--accent)" font-family="var(--font-mono)">PRIVATE TAILSCALE LLM</text>
+        <text x="336" y="335" font-size="11.5" fill="var(--ink)">OpenAI-Compatible Local GPU API</text>
+        <text x="336" y="354" font-size="10.5" fill="var(--muted)">Private Mesh Only · Zero Public Keys</text>
+
+        <rect x="622" y="292" width="280" height="82" rx="12" fill="var(--card)" stroke="var(--line-strong)" stroke-dasharray="5 4" />
+        <text x="640" y="315" font-size="11" font-weight="700" fill="var(--muted)" font-family="var(--font-mono)">HOST-ONLY PRIVATE BOUNDARY</text>
+        <text x="640" y="335" font-size="11.5" fill="var(--ink)">.env · .studio_auth.json · material/</text>
+        <text x="640" y="354" font-size="10.5" fill="var(--muted)">Never copied into public/ or dist/</text>
+      </svg>
+    </div>
+
+    <!-- Subsystem Matrix -->
+    <div class="mt-6 grid sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+      {subsystems.map((s) => (
+        <div class="card min-w-0 p-4 flex flex-col justify-between gap-2.5">
+          <div>
+            <h3 class="text-sm font-semibold text-[var(--ink)]">{s.name}</h3>
+            <p class="font-mono text-[10.5px] text-[var(--accent)] mt-1 break-words">{s.files}</p>
+            <p class="text-xs text-[var(--text)] leading-relaxed mt-2">{s.role}</p>
+          </div>
+          <div class="pt-2 border-t border-[var(--line)] text-[11px] font-mono text-[var(--muted)]">
+            Invariant: <span class="text-[var(--ink)]">{s.invariant}</span>
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- SECTION 2: HOW THE AI AGENTIC SYSTEM WORKS -->
+  <section id="agentic-system" class="container-editorial py-10 max-w-5xl border-t border-[var(--line)] scroll-mt-20">
+    <p class="eyebrow">02 · Agentic Runtime</p>
+    <h2 class="text-2xl sm:text-3xl text-[var(--ink)] mt-1">How the AI Agentic System Works</h2>
+    <p class="mt-2 max-w-[66ch] text-sm sm:text-base text-[var(--text)] leading-relaxed">
+      <strong>Noir</strong> serves two audiences from one interface: <strong>visitors &amp; recruiters</strong> get grounded portfolio Q&amp;A with expandable trace telemetry, cited Job Description matching, and offline search; the <strong>authenticated owner</strong> unlocks a tool-calling co-worker that manages site files, page copy, and sparks under a strict server-enforced safety gate.
+    </p>
+
+    <!-- 5-Step Agent Execution Loop -->
+    <div class="mt-6 grid sm:grid-cols-5 gap-2.5">
+      {[
+        { step: '01', title: 'Multimodal Input', desc: 'Text, 🎯 Pick page context, or long-press bilingual voice (EN / 繁中) via Noir ⌘K.' },
+        { step: '02', title: 'Context Grounding', desc: 'Bundles site corpus, current route, active Studio cell & Sparks inbox.' },
+        { step: '03', title: 'Private LLM Tools', desc: 'Streams SSE steps & trace metrics (TTFT, tok/s) from local Tailscale LLM.' },
+        { step: '04', title: 'Safety & Diff Gate', desc: 'Edits auto-commit to Git; ANY delete pauses with a unified diff for owner click.' },
+        { step: '05', title: 'Build & Live Sync', desc: 'Triggers Astro + Pagefind rebuild and emits a Refresh card live.' },
+      ].map((st) => (
+        <div class="card p-3.5 bg-[var(--surface)]/65">
+          <span class="font-mono text-xs font-bold text-[var(--accent)]">STEP {st.step}</span>
+          <h3 class="text-sm font-semibold text-[var(--ink)] mt-1">{st.title}</h3>
+          <p class="text-xs text-[var(--text)] mt-1.5 leading-relaxed">{st.desc}</p>
+        </div>
+      ))}
+    </div>
+
+    <!-- Tool Registry + Machine-Readable Endpoints -->
+    <div class="mt-6 grid lg:grid-cols-2 gap-4">
+      <div class="card min-w-0 p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-base font-semibold text-[var(--ink)]">Co-Work Agent Toolset</h3>
+          <span class="chip font-mono text-[10px]">Owner Auth + SSE</span>
+        </div>
+        <div class="space-y-2.5">
+          {agentTools.map((t) => (
+            <div class="rounded-xl border border-[var(--line)] bg-[var(--surface)]/65 p-3 min-w-0">
+              <div class="flex flex-wrap items-center justify-between gap-1.5">
+                <code class="font-mono text-xs font-semibold text-[var(--ink)] break-all sm:break-words min-w-0">{t.name}</code>
+                <span class:list={[
+                  'rounded-full px-2 py-0.5 text-[10px] font-mono font-semibold shrink-0',
+                  t.scope === 'Approval-Gated'
+                    ? 'bg-red-500/15 text-red-600 dark:text-red-400 border border-red-500/35'
+                    : 'bg-[var(--card)] text-[var(--muted)] border border-[var(--line)]',
+                ]}>
+                  {t.scope}
+                </span>
+              </div>
+              <p class="text-xs text-[var(--text)] mt-1.5 leading-relaxed">{t.desc}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div class="card min-w-0 p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-base font-semibold text-[var(--ink)]">Public Agent-Readable Endpoints</h3>
+          <span class="chip font-mono text-[10px]">Open Read · Static</span>
+        </div>
+        <p class="text-xs text-[var(--muted)]">
+          External AI assistants, crawlers, and recruiter tools can inspect the same structured source of truth directly:
+        </p>
+        <div class="space-y-2">
+          {machineEndpoints.map((ep) => (
+            <a
+              href={ep.route}
+              target="_blank"
+              rel="noopener"
+              class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-3 min-w-0 rounded-xl border border-[var(--line)] bg-[var(--surface)]/65 hover:border-[var(--accent)] px-3.5 py-2.5 transition-colors"
+            >
+              <div class="min-w-0">
+                <div class="text-xs font-semibold text-[var(--ink)] break-words">{ep.label}</div>
+                <div class="text-[11px] text-[var(--muted)] line-clamp-2 sm:truncate">{ep.desc}</div>
+              </div>
+              <span class="font-mono text-[11px] sm:text-xs text-[var(--accent)] break-all sm:shrink-0">{ep.route} ↗</span>
+            </a>
+          ))}
+        </div>
+
+        <!-- Interactive 1-Click MCP Live Tester -->
+        <div class="pt-2 border-t border-[var(--line)] space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-[var(--ink)]">Test Live MCP Endpoint</span>
+            <button type="button" id="eng-mcp-test-btn" class="btn btn-secondary min-h-[2.2rem] sm:min-h-[2rem] py-1 px-3 text-[11px] shrink-0 whitespace-nowrap">
+              ▶ Call tools/list
+            </button>
+          </div>
+          <pre id="eng-mcp-out" class="hidden max-w-full rounded-xl border border-[var(--line)] bg-[var(--surface)] p-2.5 font-mono text-[10.5px] text-[var(--text)] max-h-44 overflow-auto whitespace-pre-wrap break-words"></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Agent RAG Eval Benchmark Card -->
+    <div id="live-evals" class="mt-6 card overflow-hidden">
+      <div class="px-4 sm:px-5 py-3.5 border-b border-[var(--line)] bg-[var(--surface)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="min-w-0">
+          <h3 class="text-sm sm:text-base font-semibold text-[var(--ink)]">Live Agent RAG Eval Benchmark</h3>
+          <p class="text-[11px] text-[var(--muted)]">Runs 5 curated grounding &amp; citation prompts live against the private Tailscale LLM.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0 max-w-full">
+          <span id="eng-eval-summary" class="chip font-mono text-[11px] max-w-full truncate">Ready · 5 Eval Cases</span>
+          <button type="button" id="eng-eval-run-btn" class="btn btn-primary min-h-[2.2rem] py-1.5 px-3.5 text-xs shrink-0 whitespace-nowrap">
+            ▶ Run Live Eval
+          </button>
+        </div>
+      </div>
+      <div id="eng-eval-list" class="p-4 grid sm:grid-cols-2 lg:grid-cols-5 gap-2.5 text-xs">
+        <p class="text-[var(--muted)] sm:col-span-2 lg:col-span-5 font-mono text-[11px]">Loading eval benchmark suite…</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 3: DUAL-TRACK PC & PHONE DEVELOPMENT PIPELINE SOP -->
+  <section id="pipeline-sop" class="container-editorial py-10 max-w-5xl border-t border-[var(--line)] scroll-mt-20">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+      <div>
+        <p class="eyebrow">03 · Process &amp; Quality Gates</p>
+        <h2 class="text-2xl sm:text-3xl text-[var(--ink)] mt-1">Dual-Track Software Development SOP (PC + Phone)</h2>
+      </div>
+      <code class="chip font-mono text-[11px]">npm run verify</code>
+    </div>
+    <p class="mt-2 max-w-[68ch] text-sm sm:text-base text-[var(--text)] leading-relaxed">
+      Every change follows a <strong>6-stage traceable SOP</strong> from spec to signed build log. Because Desktop and Mobile have fundamentally different windowing, keyboard, and default-UI contracts, automated verification splits into two dedicated tracks: <strong>Track A (PC)</strong> and <strong>Track B (Phone)</strong>.
+    </p>
+
+    <!-- 6-Stage Flow -->
+    <div class="mt-5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+      {[
+        { n: '1', name: 'Intake & Spec', id: 'CHG-YYYYMMDD-NN' },
+        { n: '2', name: 'Plan & ADR', id: 'ADR-NNN' },
+        { n: '3', name: 'Implement', id: 'Minimal Diff' },
+        { n: '4', name: 'PC + Phone Verify', id: '6 Automated Gates' },
+        { n: '5', name: 'Release', id: 'Live Bundle Check' },
+        { n: '6', name: 'Build Log', id: 'LOG-NN Co-Signed' },
+      ].map((s) => (
+        <div class="rounded-xl border border-[var(--line)] bg-[var(--surface)]/70 p-3 text-center">
+          <div class="font-mono text-[10px] font-bold text-[var(--accent)]">STAGE {s.n}</div>
+          <div class="text-xs font-semibold text-[var(--ink)] mt-0.5">{s.name}</div>
+          <div class="font-mono text-[10px] text-[var(--muted)] mt-1">{s.id}</div>
+        </div>
+      ))}
+    </div>
+
+    <!-- Track A (PC) vs Track B (Phone) -->
+    <div class="mt-5 grid md:grid-cols-2 gap-4">
+      <div class="card p-5 space-y-2.5 border-[var(--line-strong)]">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-base font-semibold text-[var(--ink)]">Track A · PC / Desktop Pipeline</h3>
+          <code class="chip font-mono text-[11px] text-[var(--accent)]">npm run test:pc</code>
+        </div>
+        <p class="text-xs text-[var(--muted)]">Viewport contract: <span class="font-mono">≥ 1024px (1280×800 VM harness)</span></p>
+        <ul class="text-xs text-[var(--text)] space-y-1.5 list-disc pl-4 leading-relaxed">
+          <li>Executes compiled <code class="font-mono">FloatingAgent.*.js</code> to guarantee zero TDZ/ReferenceErrors.</li>
+          <li>Verifies PC defaults: <strong>Calm Compact default + 1-click Big Cat toggle</strong>, <strong>Care Dock = ON</strong>.</li>
+          <li>Verifies all 4 desktop window layouts: <strong>Float</strong>, <strong>Overlay</strong>, <strong>Tile</strong> (<code class="font-mono">body.nyx-tiled</code>), and <strong>Fullscreen</strong>.</li>
+          <li>Verifies Studio icon-first flat tabs, progressive <code class="font-mono">+</code> disclosure, 2-mode YAML questionnaire, and true tile-mode header containment.</li>
+        </ul>
+      </div>
+
+      <div class="card p-5 space-y-2.5 border-[var(--line-strong)]">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-base font-semibold text-[var(--ink)]">Track B · Phone / Mobile Pipeline</h3>
+          <code class="chip font-mono text-[11px] text-[var(--accent)]">npm run test:phone</code>
+        </div>
+        <p class="text-xs text-[var(--muted)]">Viewport contract: <span class="font-mono">390×844 (Android + iOS VM harnesses)</span></p>
+        <ul class="text-xs text-[var(--text)] space-y-1.5 list-disc pl-4 leading-relaxed">
+          <li>Asserts <code class="font-mono">interactive-widget=resizes-content</code> in <code class="font-mono">&lt;meta name="viewport"&gt;</code>.</li>
+          <li><strong>Android Brave/Chrome:</strong> Asserts <code class="font-mono">top:0 / bottom:0 / height:auto</code> (0px keyboard gap).</li>
+          <li><strong>iOS Safari:</strong> Asserts exact <code class="font-mono">visualViewport</code> top/height sync when keyboard opens.</li>
+          <li>Asserts mobile defaults (<strong>Compact Mode</strong>, <strong>Care Dock = OFF</strong>), docked stage auto-hide, safe-area padding reset, and Studio 4-column thumb grid.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Live Automated Verification Report (Read directly from docs/logs/latest-verification.md) -->
+    <div class="mt-5 card min-w-0 overflow-hidden">
+      <div class="px-4 py-3 border-b border-[var(--line)] bg-[var(--surface)] flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="h-2.5 w-2.5 rounded-full bg-[var(--ok)]"></span>
+          <h3 class="text-sm font-semibold text-[var(--ink)]">Live Automated Verification Report</h3>
+        </div>
+        <span class="font-mono text-[11px] text-[var(--muted)]">
+          {verifyOverall} {verifyTimestamp ? `· ${verifyTimestamp.slice(0, 19).replace('T', ' ')} UTC` : ''}
+        </span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs border-collapse">
+          <thead>
+            <tr class="border-b border-[var(--line)] bg-[var(--surface)]/45 text-[var(--muted)] font-mono text-[11px]">
+              <th class="py-2.5 px-4">Track</th>
+              <th class="py-2.5 px-4">Gate</th>
+              <th class="py-2.5 px-4">Result</th>
+              <th class="py-2.5 px-4">Verified Evidence</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[var(--line)]">
+            {verifyRows.map((row) => (
+              <tr>
+                <td class="py-2.5 px-4 font-mono text-[11px] text-[var(--ink)] whitespace-nowrap">{row.track}</td>
+                <td class="py-2.5 px-4 font-medium text-[var(--ink)]">{row.gate}</td>
+                <td class="py-2.5 px-4 whitespace-nowrap">
+                  <span class:list={[
+                    'rounded-full px-2 py-0.5 font-mono text-[10px] font-bold',
+                    row.result === 'PASS'
+                      ? 'bg-[var(--ok-tint)] text-[var(--ok)] border border-[var(--ok)]/35'
+                      : 'bg-red-500/15 text-red-500 border border-red-500/35',
+                  ]}>
+                    {row.result}
+                  </span>
+                </td>
+                <td class="py-2.5 px-4 text-[var(--text)] font-mono text-[11px] min-w-[220px] max-w-[360px] sm:max-w-none break-all sm:break-words">{row.evidence}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Collapsible Standardized Templates & DESIGN.md -->
+    <div class="mt-5 space-y-2">
+      <p class="text-xs font-mono uppercase tracking-wider text-[var(--muted)]">Canonical DESIGN.md &amp; SOP Templates (Click to inspect)</p>
+      <div class="grid md:grid-cols-2 gap-2.5">
+        {templates.map((tpl) => (
+          <details class="card min-w-0 overflow-hidden">
+            <summary class="p-3.5 cursor-pointer list-none flex items-start justify-between gap-2 hover:bg-[var(--surface)]/60">
+              <div class="min-w-0">
+                <div class="font-mono text-xs font-semibold text-[var(--accent)] break-words">{tpl.label}</div>
+                <div class="text-xs font-medium text-[var(--ink)] mt-0.5 break-words">{tpl.title}</div>
+                <div class="text-[11px] text-[var(--muted)] mt-0.5 break-words">{tpl.desc}</div>
+              </div>
+              <span class="text-xs text-[var(--muted)] shrink-0">▾</span>
+            </summary>
+            <div class="border-t border-[var(--line)] bg-[var(--surface)]/70 p-3 max-h-64 overflow-auto">
+              <pre class="max-w-full overflow-x-auto font-mono text-[10.5px] leading-relaxed text-[var(--text)] whitespace-pre-wrap break-words">{tpl.content}</pre>
+            </div>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 4: ARCHITECTURE DECISION RECORDS (ADRs) -->
+  <section id="adrs" class="container-editorial py-10 max-w-5xl border-t border-[var(--line)] scroll-mt-20">
+    <p class="eyebrow">04 · Architectural Decisions</p>
+    <h2 class="text-2xl sm:text-3xl text-[var(--ink)] mt-1">Architecture Decision Records (ADRs)</h2>
+    <p class="mt-2 max-w-[66ch] text-sm sm:text-base text-[var(--text)] leading-relaxed">
+      Every structural trade-off is recorded with context, alternatives considered, and the exact automated gate that enforces it.
+    </p>
+
+    <div class="mt-6 space-y-3">
+      {adrs.map((adr, i) => (
+        <details class="card min-w-0 overflow-hidden" open={i === 0}>
+          <summary class="p-4 sm:p-5 cursor-pointer list-none flex flex-wrap items-center justify-between gap-3 hover:bg-[var(--surface)]/50">
+            <div class="flex flex-wrap items-center gap-2.5 min-w-0">
+              <span class="rounded-lg bg-[var(--accent-tint)] border border-[var(--accent-soft)] px-2.5 py-0.5 font-mono text-xs font-bold text-[var(--accent)] shrink-0">
+                {adr.id}
+              </span>
+              <h3 class="text-base font-semibold text-[var(--ink)] break-words min-w-0">{adr.title}</h3>
+            </div>
+            <div class="flex items-center gap-2 text-xs font-mono shrink-0">
+              <span class="rounded-full bg-[var(--ok-tint)] text-[var(--ok)] border border-[var(--ok)]/30 px-2 py-0.5 text-[10px]">
+                {adr.status}
+              </span>
+              <span class="text-[var(--muted)]">{adr.date}</span>
+              <span class="text-[var(--muted)]">▾</span>
+            </div>
+          </summary>
+          <div class="px-4 sm:px-5 pb-5 pt-3 border-t border-[var(--line)] grid md:grid-cols-2 gap-4 text-xs sm:text-sm leading-relaxed">
+            <div class="space-y-1.5 min-w-0">
+              <p class="font-mono text-[11px] uppercase tracking-wider text-[var(--muted)]">Context</p>
+              <p class="text-[var(--text)] whitespace-pre-line break-words">{adr.context}</p>
+            </div>
+            <div class="space-y-2.5 min-w-0">
+              <div class="space-y-1">
+                <p class="font-mono text-[11px] uppercase tracking-wider text-[var(--muted)]">Decision</p>
+                <p class="text-[var(--ink)] font-medium break-words">{adr.decision}</p>
+              </div>
+              <div class="rounded-xl border border-[var(--line)] bg-[var(--surface)]/75 p-3 text-xs break-words">
+                <span class="font-mono font-semibold text-[var(--accent)]">Automated Enforcement: </span>
+                <span class="text-[var(--text)]">{adr.enforcement}</span>
+              </div>
+            </div>
+          </div>
+        </details>
+      ))}
+    </div>
+  </section>
+
+  <!-- SECTION 5: CHRONOLOGICAL BUILD LOGS & CHANGE TIMELINE -->
+  <section id="build-logs" class="container-editorial py-10 max-w-5xl border-t border-[var(--line)] scroll-mt-20">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+      <div>
+        <p class="eyebrow">05 · Traceable History</p>
+        <h2 class="text-2xl sm:text-3xl text-[var(--ink)] mt-1">Platform Build Logs &amp; Change Timeline</h2>
+      </div>
+      <code class="chip font-mono text-[11px]">npm run new:log -- "slug" "Title"</code>
+    </div>
+    <p class="mt-2 max-w-[66ch] text-sm sm:text-base text-[var(--text)] leading-relaxed">
+      Every milestone—from the initial Astro redesign to the Dual-Track PC &amp; Phone SOP—is logged in one standardized format with co-worker attribution. Expand any entry below to read inline, or open its permalink.
+    </p>
+
+    <div class="mt-6 space-y-4">
+      {renderedLogs.map(({ entry, rendered }, idx) => {
+        const { Content } = rendered;
+        return (
+          <article class="card min-w-0 overflow-hidden">
+            <div class="p-5 sm:p-6">
+              <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-[var(--muted)]">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="rounded-full border border-[var(--accent-soft)] bg-[var(--accent-tint)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--accent)]">
+                    {entry.data.type === 'build-log' ? 'Build Log' : 'Architecture Note'}
+                  </span>
+                  <span>{fmtDate(entry.data.date)}</span>
+                  {entry.data.author && (
+                    <span class="chip text-[10.5px]">
+                      {entry.data.authorRole === 'agent' ? '✦ AI Co-Worker:' : '✎ Author:'} {entry.data.author}
+                    </span>
+                  )}
+                </div>
+                <a href={`/notes/${entry.id}/`} class="text-[var(--accent)] hover:underline shrink-0">
+                  Permalink ↗
+                </a>
+              </div>
+
+              <h3 class="text-lg sm:text-xl font-semibold text-[var(--ink)] mt-2.5">
+                <a href={`/notes/${entry.id}/`} class="hover:text-[var(--accent)] transition-colors">
+                  {entry.data.title}
+                </a>
+              </h3>
+              <p class="text-sm text-[var(--text)] mt-1.5 leading-relaxed">{entry.data.summary}</p>
+
+              <div class="mt-3 flex flex-wrap gap-1.5">
+                {entry.data.tags.map((tag) => (
+                  <span class="chip text-[10.5px]">#{tag}</span>
+                ))}
+              </div>
+            </div>
+
+            <details class="min-w-0 border-t border-[var(--line)] bg-[var(--surface)]/35" open={idx === 0}>
+              <summary class="px-5 sm:px-6 py-2.5 text-xs font-semibold text-[var(--accent)] cursor-pointer list-none flex items-center justify-between hover:bg-[var(--surface)]/70">
+                <span>Read Full Standardized Log Inline</span>
+                <span class="font-mono text-[var(--muted)]">▾</span>
+              </summary>
+              <div class="px-5 sm:px-6 pb-6 pt-4 border-t border-[var(--line)] bg-[var(--card)] prose-editorial max-w-none min-w-0 overflow-x-auto text-sm">
+                <Content />
+              </div>
+            </details>
+          </article>
+        );
+      })}
+    </div>
+  </section>
+
+  <!-- SECTION 6: PLATFORM ROADMAP -->
+  <section id="roadmap" class="container-editorial py-10 pb-16 max-w-5xl border-t border-[var(--line)] scroll-mt-20">
+    <p class="eyebrow">06 · Living Roadmap</p>
+    <h2 class="text-2xl sm:text-3xl text-[var(--ink)] mt-1">Platform Roadmap</h2>
+    <p class="mt-2 max-w-[66ch] text-sm sm:text-base text-[var(--text)] leading-relaxed">
+      What has already shipped through our Dual-Track SOP, what is queued next, and where this personal agentic sandbox is heading.
+    </p>
+
+    <div class="mt-6 grid md:grid-cols-2 gap-4">
+      {roadmap.map((col) => (
+        <div class="card min-w-0 p-5 flex flex-col gap-3">
+          <div>
+            <span class:list={[
+              'inline-block rounded-full px-2.5 py-0.5 font-mono text-[11px] font-semibold border',
+              col.phase === 'shipped'
+                ? 'bg-[var(--ok-tint)] text-[var(--ok)] border-[var(--ok)]/35'
+                : col.phase === 'active'
+                  ? 'bg-[var(--accent)] text-white dark:text-[#141413] border-transparent'
+                  : col.phase === 'next'
+                    ? 'bg-[var(--accent-tint)] text-[var(--accent)] border-[var(--accent-soft)]'
+                    : 'bg-[var(--surface)] text-[var(--muted)] border-[var(--line-strong)]',
+            ]}>
+              {col.badge}
+            </span>
+            <h3 class="text-base font-semibold text-[var(--ink)] mt-2">{col.title}</h3>
+          </div>
+          <ul class="space-y-2 text-xs text-[var(--text)] leading-relaxed">
+            {col.items.map((item) => (
+              <li class="flex items-start gap-2">
+                <span class:list={[
+                  'mt-0.5 shrink-0 font-mono',
+                  col.phase === 'shipped' ? 'text-[var(--ok)]' : col.phase === 'active' || col.phase === 'next' ? 'text-[var(--accent)]' : 'text-[var(--muted)]',
+                ]}>
+                  {col.phase === 'shipped' ? '✓' : col.phase === 'active' ? '●' : col.phase === 'next' ? '→' : '○'}
+                </span>
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const mcpBtn = document.getElementById('eng-mcp-test-btn') as HTMLButtonElement | null;
+  const mcpOut = document.getElementById('eng-mcp-out');
+  mcpBtn?.addEventListener('click', async () => {
+    if (!mcpOut) return;
+    mcpOut.classList.remove('hidden');
+    mcpOut.textContent = 'Calling POST /api/mcp { method: "tools/list" }…';
+    try {
+      const r = await fetch('/api/mcp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' }),
+      });
+      const data = await r.json();
+      mcpOut.textContent = JSON.stringify(data, null, 2);
+    } catch {
+      mcpOut.textContent = 'Could not reach /api/mcp.';
+    }
+  });
+
+  const evalList = document.getElementById('eng-eval-list');
+  const evalSummary = document.getElementById('eng-eval-summary');
+  const evalRunBtn = document.getElementById('eng-eval-run-btn') as HTMLButtonElement | null;
+
+  function renderEvalCards(cases: any[], latest: any) {
+    if (!evalList) return;
+    const latestMap = new Map<string, any>();
+    if (latest?.cases) latest.cases.forEach((c: any) => latestMap.set(c.id, c));
+    if (evalSummary) {
+      evalSummary.textContent = latest
+        ? `${latest.passed}/${latest.total} PASS (${latest.passRate}%) · ${(latest.avgLatencyMs / 1000).toFixed(1)}s avg · ${latest.model}`
+        : `Ready · ${cases.length} Eval Cases`;
+    }
+    evalList.innerHTML = cases
+      .map((c) => {
+        const res = latestMap.get(c.id);
+        const badge = res
+          ? res.passed
+            ? `<span class="rounded-full px-2 py-0.5 font-mono text-[10px] font-bold bg-[var(--ok-tint)] text-[var(--ok)] border border-[var(--ok)]/35">PASS · ${(res.latencyMs / 1000).toFixed(1)}s</span>`
+            : `<span class="rounded-full px-2 py-0.5 font-mono text-[10px] font-bold bg-red-500/15 text-red-500 border border-red-500/35">${Math.round(res.score * 100)}%</span>`
+          : `<span class="rounded-full px-2 py-0.5 font-mono text-[10px] bg-[var(--card)] text-[var(--muted)] border border-[var(--line)]">Queued</span>`;
+        return `<div class="rounded-xl border border-[var(--line)] bg-[var(--surface)]/65 p-3 flex flex-col justify-between gap-2">
+          <div>
+            <div class="flex items-center justify-between gap-1.5">${badge}</div>
+            <div class="font-semibold text-[var(--ink)] mt-1.5">${c.title}</div>
+            <div class="text-[11px] text-[var(--muted)] mt-1 line-clamp-2">${c.prompt}</div>
+          </div>
+          ${res ? `<div class="pt-1.5 border-t border-[var(--line)] font-mono text-[10px] text-[var(--muted)]">Hits: ${(res.matched || []).join(', ') || 'none'}</div>` : ''}
+        </div>`;
+      })
+      .join('');
+  }
+
+  async function loadEvals() {
+    try {
+      const r = await fetch('/api/agent/evals');
+      if (!r.ok) return;
+      const d = await r.json();
+      renderEvalCards(d.cases || [], d.latest || null);
+    } catch {}
+  }
+  loadEvals();
+
+  evalRunBtn?.addEventListener('click', async () => {
+    if (!evalRunBtn) return;
+    evalRunBtn.disabled = true;
+    evalRunBtn.textContent = 'Running 5 Evals…';
+    if (evalSummary) evalSummary.textContent = 'Running live evals against Tailscale LLM…';
+    try {
+      const r = await fetch('/api/agent/evals/run', { method: 'POST' });
+      const d = await r.json();
+      if (!r.ok) {
+        if (evalSummary) evalSummary.textContent = d.error || 'Eval failed.';
+      } else {
+        renderEvalCards(d.cases || [], d);
+      }
+    } catch {
+      if (evalSummary) evalSummary.textContent = 'Network error running evals.';
+    } finally {
+      evalRunBtn.disabled = false;
+      evalRunBtn.textContent = '▶ Run Live Eval';
+    }
+  });
+</script>

@@ -1,0 +1,201 @@
+---
+interface Slide {
+  src: string;
+  darkSrc?: string;
+  alt: string;
+  caption: string;
+  href?: string;
+}
+
+interface Props {
+  slides: Slide[];
+}
+
+const { slides } = Astro.props;
+---
+
+<section class="hero-slideshow min-w-0" aria-label="Featured visuals slideshow" data-slide-count={slides.length}>
+  <div class="relative rounded-2xl border border-[var(--line)] bg-[var(--card)] overflow-hidden shadow-[var(--shadow-lg)]">
+    <!-- Slide Viewport -->
+    <div id="hs-track" class="flex overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar" style="scrollbar-width: none;">
+      {slides.map((slide, idx) => (
+        <figure class="hs-slide shrink-0 w-full snap-start relative m-0" data-slide-idx={idx}>
+          <a href={slide.href || '/work/'} class="block group relative aspect-[16/10] sm:aspect-[6/5] bg-[var(--dark-panel)] overflow-hidden">
+            {slide.darkSrc ? (
+              <>
+                <img
+                  src={slide.src}
+                  alt={slide.alt}
+                  class="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03] dark:hidden"
+                  loading={idx === 0 ? 'eager' : 'lazy'}
+                  fetchpriority={idx === 0 ? 'high' : undefined}
+                />
+                <img
+                  src={slide.darkSrc}
+                  alt={slide.alt}
+                  class="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03] hidden dark:block"
+                  loading={idx === 0 ? 'eager' : 'lazy'}
+                />
+              </>
+            ) : (
+              <img
+                src={slide.src}
+                alt={slide.alt}
+                class="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
+                loading={idx === 0 ? 'eager' : 'lazy'}
+                fetchpriority={idx === 0 ? 'high' : undefined}
+              />
+            )}
+            <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent px-4 pt-12 pb-3.5 text-white">
+              <div class="flex items-end justify-between gap-3">
+                <figcaption class="text-xs sm:text-sm font-medium leading-snug">{slide.caption}</figcaption>
+                <span class="text-xs text-white/85 shrink-0 group-hover:text-[var(--dark-panel-accent)] transition-colors">View ↗</span>
+              </div>
+            </div>
+          </a>
+        </figure>
+      ))}
+    </div>
+
+    <!-- Responsive Controls Bar -->
+    <div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 px-3 py-2.5 border-t border-[var(--line)] bg-[var(--surface)]">
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar min-w-0 max-w-full" role="group" aria-label="Choose slide">
+        {slides.map((slide, idx) => (
+          <button
+            type="button"
+            class:list={[
+              'hs-thumb shrink-0 w-11 sm:w-12 rounded-md overflow-hidden border-2 p-0.5 cursor-pointer transition-all bg-[var(--card)]',
+              idx === 0 ? 'border-[var(--accent)] opacity-100' : 'border-transparent opacity-60 hover:opacity-100',
+            ]}
+            data-hs-thumb={idx}
+            aria-label={`Show slide ${idx + 1}: ${slide.caption}`}
+            aria-current={idx === 0 ? 'true' : undefined}
+          >
+            {slide.darkSrc ? (
+              <>
+                <img src={slide.src} alt="" class="w-full aspect-[3/2] object-cover rounded-[3px] block dark:hidden" />
+                <img src={slide.darkSrc} alt="" class="w-full aspect-[3/2] object-cover rounded-[3px] hidden dark:block" />
+              </>
+            ) : (
+              <img src={slide.src} alt="" class="w-full aspect-[3/2] object-cover rounded-[3px] block" />
+            )}
+          </button>
+        ))}
+      </div>
+
+      <div class="flex items-center gap-1 shrink-0 ml-auto">
+        <button type="button" id="hs-prev" class="h-9 w-9 sm:h-7 sm:w-7 inline-grid place-items-center rounded-md border border-[var(--line)] bg-[var(--card)] text-xs text-[var(--ink)] hover:border-[var(--accent)] cursor-pointer" aria-label="Previous slide">←</button>
+        <span id="hs-count" class="min-w-[2.6rem] text-center text-[11px] font-mono text-[var(--muted)] tabular-nums">1 / {slides.length}</span>
+        <button type="button" id="hs-next" class="h-9 w-9 sm:h-7 sm:w-7 inline-grid place-items-center rounded-md border border-[var(--line)] bg-[var(--card)] text-xs text-[var(--ink)] hover:border-[var(--accent)] cursor-pointer" aria-label="Next slide">→</button>
+        <button type="button" id="hs-play" class="h-9 sm:h-7 px-3 sm:px-2 inline-grid place-items-center rounded-md border border-[var(--line)] bg-[var(--card)] text-[11px] font-medium text-[var(--ink)] hover:border-[var(--accent)] cursor-pointer" aria-label="Pause slideshow">Pause</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  #hs-track::-webkit-scrollbar {
+    display: none;
+  }
+</style>
+
+<script>
+  const section = document.querySelector<HTMLElement>('.hero-slideshow');
+  const track = document.getElementById('hs-track');
+  const thumbs = Array.from(document.querySelectorAll<HTMLButtonElement>('.hs-thumb'));
+  const prevBtn = document.getElementById('hs-prev');
+  const nextBtn = document.getElementById('hs-next');
+  const playBtn = document.getElementById('hs-play');
+  const countEl = document.getElementById('hs-count');
+
+  if (section && track && thumbs.length > 0) {
+    const total = thumbs.length;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let active = 0;
+    let playing = !reducedMotion;
+    let hovered = false;
+
+    function updateUI() {
+      if (countEl) countEl.textContent = `${active + 1} / ${total}`;
+      if (playBtn) {
+        playBtn.textContent = playing ? 'Pause' : 'Play';
+        playBtn.setAttribute('aria-label', playing ? 'Pause slideshow' : 'Play slideshow');
+      }
+      thumbs.forEach((btn, i) => {
+        const isCurrent = i === active;
+        btn.classList.toggle('border-[var(--accent)]', isCurrent);
+        btn.classList.toggle('opacity-100', isCurrent);
+        btn.classList.toggle('border-transparent', !isCurrent);
+        btn.classList.toggle('opacity-60', !isCurrent);
+        if (isCurrent) {
+          btn.setAttribute('aria-current', 'true');
+          // Scroll ONLY the horizontal thumbnail strip (NEVER btn.scrollIntoView, which yanks the whole page window on mobile!)
+          const strip = btn.parentElement;
+          if (strip) {
+            const targetLeft = btn.offsetLeft - (strip.clientWidth - btn.offsetWidth) / 2;
+            strip.scrollTo({ left: Math.max(0, targetLeft), behavior: reducedMotion ? 'auto' : 'smooth' });
+          }
+        } else {
+          btn.removeAttribute('aria-current');
+        }
+      });
+    }
+
+    function goTo(index: number, smooth = true) {
+      active = (index + total) % total;
+      track!.scrollTo({
+        left: active * track!.clientWidth,
+        behavior: smooth && !reducedMotion ? 'smooth' : 'auto',
+      });
+      updateUI();
+    }
+
+    prevBtn?.addEventListener('click', () => {
+      playing = false;
+      goTo(active - 1);
+    });
+    nextBtn?.addEventListener('click', () => {
+      playing = false;
+      goTo(active + 1);
+    });
+    playBtn?.addEventListener('click', () => {
+      playing = !playing;
+      updateUI();
+    });
+    thumbs.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        playing = false;
+        goTo(Number(btn.dataset.hsThumb || '0'));
+      });
+    });
+
+    track.addEventListener(
+      'scroll',
+      () => {
+        if (!track.clientWidth) return;
+        const idx = Math.max(0, Math.min(total - 1, Math.round(track.scrollLeft / track.clientWidth)));
+        if (idx !== active) {
+          active = idx;
+          updateUI();
+        }
+      },
+      { passive: true }
+    );
+
+    section.addEventListener('mouseenter', () => (hovered = true));
+    section.addEventListener('mouseleave', () => (hovered = false));
+    section.addEventListener('focusin', () => (hovered = true));
+    section.addEventListener('focusout', () => (hovered = false));
+    window.addEventListener('resize', () => goTo(active, false));
+
+    window.setInterval(() => {
+      if (!playing || hovered || document.hidden) return;
+      const rect = section.getBoundingClientRect();
+      if (rect.bottom > 0 && rect.top < window.innerHeight) {
+        goTo(active + 1);
+      }
+    }, 6500);
+
+    updateUI();
+  }
+</script>

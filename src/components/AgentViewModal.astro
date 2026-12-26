@@ -1,0 +1,122 @@
+<div
+  id="agent-modal"
+  class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-xs p-4 no-print"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="agent-modal-title"
+>
+  <div class="w-full max-w-2xl rounded-2xl border border-[var(--line)] bg-[var(--card)] shadow-[var(--shadow-lg)] overflow-hidden flex flex-col max-h-[85vh]">
+    <div class="flex items-center justify-between gap-4 border-b border-[var(--line)] px-5 py-4">
+      <div>
+        <p class="eyebrow">For AI Agents &amp; Developers</p>
+        <h2 id="agent-modal-title" class="text-xl text-[var(--ink)] mt-0.5">Machine-Readable View</h2>
+      </div>
+      <button
+        type="button"
+        id="agent-modal-close"
+        class="btn btn-ghost text-lg leading-none"
+        aria-label="Close modal"
+      >
+        ✕
+      </button>
+    </div>
+
+    <div class="px-5 py-3 border-b border-[var(--line)] bg-[var(--surface)] flex flex-wrap items-center gap-2 text-xs">
+      <a href="/llms.txt" class="chip hover:border-[var(--accent)]" target="_blank" rel="noopener">/llms.txt ↗</a>
+      <a href="/llms-full.txt" class="chip hover:border-[var(--accent)]" target="_blank" rel="noopener">/llms-full.txt ↗</a>
+      <a href="/resume.md" class="chip hover:border-[var(--accent)]" target="_blank" rel="noopener">/resume.md ↗</a>
+      <button type="button" id="agent-copy-btn" class="ml-auto btn btn-primary min-h-[2rem] py-1 px-3 text-xs">
+        Copy Markdown
+      </button>
+    </div>
+
+    <div class="p-5 overflow-y-auto flex-1">
+      <p class="text-xs text-[var(--muted)] mb-2">
+        Preview of <code id="agent-source-label" class="font-mono text-[var(--accent)]">current page</code> as clean Markdown for LLMs and research agents:
+      </p>
+      <pre
+        id="agent-md-content"
+        class="text-xs leading-relaxed font-mono whitespace-pre-wrap break-words rounded-xl border border-[var(--line)] bg-[var(--surface)] p-4 text-[var(--text)]"
+      >Loading…</pre>
+    </div>
+  </div>
+</div>
+
+<script>
+  const modal = document.getElementById('agent-modal');
+  const closeBtn = document.getElementById('agent-modal-close');
+  const copyBtn = document.getElementById('agent-copy-btn');
+  const contentEl = document.getElementById('agent-md-content');
+  const sourceLabel = document.getElementById('agent-source-label');
+
+  function pageToMarkdown(): string {
+    const main = document.querySelector('main');
+    const title = document.title;
+    const url = window.location.href;
+    if (!main) return `# ${title}\n\nURL: ${url}`;
+
+    const lines: string[] = [`# ${title}`, `URL: ${url}`, ''];
+    const blocks = main.querySelectorAll('h1, h2, h3, p, li');
+    const seen = new Set<string>();
+    blocks.forEach((el) => {
+      const txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
+      if (!txt || txt.length < 2 || seen.has(txt)) return;
+      seen.add(txt);
+      const tag = el.tagName.toLowerCase();
+      if (tag === 'h1') lines.push(`# ${txt}`, '');
+      else if (tag === 'h2') lines.push('', `## ${txt}`, '');
+      else if (tag === 'h3') lines.push('', `### ${txt}`);
+      else if (tag === 'li') lines.push(`- ${txt}`);
+      else lines.push(txt, '');
+    });
+    return lines.join('\n').trim();
+  }
+
+  async function openAgentModal() {
+    if (!modal || !contentEl || !sourceLabel) return;
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    const path = window.location.pathname;
+    if (path.startsWith('/resume')) {
+      sourceLabel.textContent = '/resume.md';
+      try {
+        const res = await fetch('/resume.md');
+        contentEl.textContent = res.ok ? await res.text() : pageToMarkdown();
+      } catch {
+        contentEl.textContent = pageToMarkdown();
+      }
+    } else {
+      sourceLabel.textContent = path || '/';
+      contentEl.textContent = pageToMarkdown();
+    }
+  }
+
+  function closeAgentModal() {
+    if (!modal) return;
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+  }
+
+  document.querySelectorAll('[data-open-agent-modal]').forEach((btn) => {
+    btn.addEventListener('click', openAgentModal);
+  });
+  closeBtn?.addEventListener('click', closeAgentModal);
+  modal?.addEventListener('click', (e) => {
+    if (e.target === modal) closeAgentModal();
+  });
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal && !modal.classList.contains('hidden')) closeAgentModal();
+  });
+
+  copyBtn?.addEventListener('click', async () => {
+    if (!contentEl) return;
+    try {
+      await navigator.clipboard.writeText(contentEl.textContent || '');
+      const prev = copyBtn.textContent;
+      copyBtn.textContent = 'Copied ✓';
+      setTimeout(() => (copyBtn.textContent = prev), 1600);
+    } catch {
+      copyBtn.textContent = 'Select & copy';
+    }
+  });
+</script>

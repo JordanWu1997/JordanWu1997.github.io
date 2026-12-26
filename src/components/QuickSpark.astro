@@ -1,0 +1,454 @@
+<!-- Global 1-Tap Instant Spark Capture Modal (Zero-Rebuild Inbox -> Later Grouped with Nyx AI) -->
+<div
+  id="quick-spark-modal"
+  class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/55 backdrop-blur-xs p-0 sm:p-4 no-print"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Quick Spark Capture"
+>
+  <div
+    class="w-full sm:max-w-md card rounded-b-none sm:rounded-2xl p-4 sm:p-5 space-y-3.5 shadow-[var(--shadow-lg)] border-[var(--line-strong)]"
+    style="padding-bottom: max(1rem, env(safe-area-inset-bottom));"
+  >
+    <div class="flex items-start justify-between gap-3">
+      <div>
+        <p class="eyebrow">Instant Capture</p>
+        <h2 class="text-lg sm:text-xl text-[var(--ink)] mt-0.5">⚡ Quick Spark</h2>
+        <p class="text-[11px] text-[var(--muted)] mt-0.5">
+          Save a fleeting thought instantly — no rebuild needed. Group sparks into notes later with your AI assistant.
+        </p>
+      </div>
+      <button type="button" id="qs-close-btn" class="btn btn-ghost min-h-[2rem] px-2 text-sm" aria-label="Close Quick Spark">✕</button>
+    </div>
+
+    <textarea
+      id="qs-input"
+      rows="3"
+      placeholder="Speak or jot a rough thought — tap 🎤 quick or hold 🎤 for long voice recording…"
+      class="w-full resize-none rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] px-3 py-2.5 text-base sm:text-sm text-[var(--ink)] placeholder:text-[var(--muted)] focus:border-[var(--accent)] focus:outline-none"
+    ></textarea>
+
+    <!-- 1-Tap AI Cleanup Bar for Typed OR Dictated Sparks (Auto-appears once text is present; 44px Phone targets!) -->
+    <div id="qs-draft-assist" class="hidden flex-wrap items-center gap-1.5 text-xs">
+      <button
+        type="button"
+        data-qs-assist="fix_typos"
+        class="min-h-[2.65rem] sm:min-h-[1.85rem] px-3 sm:px-2.5 py-1 rounded-full border border-[var(--accent-soft)] bg-[var(--accent-tint)]/75 text-[var(--ink)] hover:border-[var(--accent)] font-medium cursor-pointer transition-colors"
+        title="Fix spelling, punctuation & voice transcription typos without changing your meaning"
+      >
+        ✓ Fix Typos
+      </button>
+      <button
+        type="button"
+        data-qs-assist="summarize"
+        class="min-h-[2.65rem] sm:min-h-[1.85rem] px-3 sm:px-2.5 py-1 rounded-full border border-[var(--line-strong)] bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--accent)] font-medium cursor-pointer transition-colors"
+        title="Condense messy text or voice ramble into a crisp summary"
+      >
+        ✨ Summarize
+      </button>
+      <button
+        type="button"
+        id="qs-assist-retry"
+        class="hidden min-h-[2.65rem] sm:min-h-[1.85rem] px-3 sm:px-2.5 py-1 rounded-full border border-[var(--accent)] bg-[var(--accent)] text-white dark:text-[#141413] font-semibold cursor-pointer transition-colors"
+        title="Retry last failed AI cleanup"
+      >
+        ↻ Retry
+      </button>
+      <button
+        type="button"
+        id="qs-assist-undo"
+        class="hidden min-h-[2.65rem] sm:min-h-[1.85rem] px-3 sm:px-2.5 py-1 rounded-full border border-[var(--line-strong)] bg-[var(--card)] text-[var(--ink)] hover:border-[var(--accent)] font-medium cursor-pointer transition-colors"
+        title="Undo AI cleanup"
+      >
+        ↩ Undo
+      </button>
+      <span id="qs-assist-msg" class="text-[11px] text-[var(--muted)] ml-auto truncate"></span>
+    </div>
+
+    <!-- Quick Tag Chips -->
+    <div class="space-y-2">
+      <div class="flex flex-wrap gap-1.5" role="group" aria-label="Quick spark tags">
+        {['idea', 'dev', 'movie', 'book', 'diary', 'cat', 'quote'].map((tag) => (
+          <button
+            type="button"
+            class="pill-filter min-h-[2.3rem] sm:min-h-0 py-1 px-2.5 text-xs sm:text-[11px]"
+            data-qs-tag={tag}
+            aria-pressed="false"
+          >
+            #{tag}
+          </button>
+        ))}
+      </div>
+      <input
+        type="text"
+        id="qs-custom-tags"
+        placeholder="Extra tags (comma-separated, optional)"
+        class="w-full rounded-lg border border-[var(--line)] bg-[var(--bg)] px-3 py-2 sm:py-1.5 text-base sm:text-xs text-[var(--ink)] placeholder:text-[var(--muted)] focus:border-[var(--accent)] focus:outline-none"
+      />
+    </div>
+
+    <!-- Action Bar: 44px Phone Voice + Save -->
+    <div class="flex items-center justify-between gap-2 pt-1">
+      <div class="flex items-center gap-1.5">
+        <button
+          type="button"
+          id="qs-voice-lang"
+          class="h-11 sm:h-9 px-3 sm:px-2 rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] text-xs sm:text-[11px] font-mono text-[var(--muted)] hover:text-[var(--ink)] hover:border-[var(--accent)] cursor-pointer"
+          title="Switch voice language (EN / 繁中)"
+        >
+          EN
+        </button>
+        <button
+          type="button"
+          id="qs-mic-btn"
+          class="h-11 w-11 sm:h-9 sm:w-9 rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--accent)] flex items-center justify-center cursor-pointer transition-colors"
+          aria-label="Dictate spark"
+          title="Tap: quick voice · Hold 0.5s: long voice recording"
+        >
+          <svg class="h-5 w-5 sm:h-4 sm:w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+            <line x1="12" x2="12" y1="19" y2="22" />
+          </svg>
+        </button>
+        <a href="/studio/?view=sparks" class="text-xs sm:text-[11px] font-mono text-[var(--muted)] hover:text-[var(--accent)] ml-1">
+          Inbox ↗
+        </a>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button type="button" id="qs-draft-note-btn" class="btn btn-secondary min-h-[2.75rem] sm:min-h-[2.25rem] px-3 text-xs rounded-xl border-[var(--accent-soft)] text-[var(--ink)]" title="Organize, rephrase & review your rough thoughts with Noir before publishing">
+          💎 Crystallize
+        </button>
+        <button type="button" id="qs-save-btn" class="btn btn-primary min-h-[2.75rem] sm:min-h-[2.25rem] px-3.5 text-xs rounded-xl">
+          ⚡ Save Spark
+        </button>
+      </div>
+    </div>
+
+    <div id="qs-status" class="hidden rounded-lg border border-[var(--ok)]/35 bg-[var(--ok-tint)] px-3 py-2 text-xs text-[var(--ok)] flex items-center justify-between gap-2">
+      <span id="qs-status-text">Saved to Sparks Inbox ✓</span>
+      <a href="/studio/?view=sparks" class="underline font-semibold shrink-0">Open Inbox →</a>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { attachVoiceController } from '../lib/voiceInput';
+  import { runTextAssist, type TextAssistAction } from '../lib/textAssist';
+  import { ChangeHistory } from '../lib/changeTracker';
+  import { enqueueOfflineSpark, flushOfflineSparkQueue, getOfflineSparkQueue } from '../lib/offlineSparks';
+
+  const modal = document.getElementById('quick-spark-modal');
+  const closeBtn = document.getElementById('qs-close-btn');
+  const input = document.getElementById('qs-input') as HTMLTextAreaElement | null;
+  const customTags = document.getElementById('qs-custom-tags') as HTMLInputElement | null;
+  const saveBtn = document.getElementById('qs-save-btn') as HTMLButtonElement | null;
+  const statusBox = document.getElementById('qs-status');
+  const statusText = document.getElementById('qs-status-text');
+  const micBtn = document.getElementById('qs-mic-btn') as HTMLButtonElement | null;
+  const voiceLangBtn = document.getElementById('qs-voice-lang') as HTMLButtonElement | null;
+  const tagBtns = document.querySelectorAll<HTMLButtonElement>('[data-qs-tag]');
+  const headerSparkBtn = document.getElementById('header-spark-btn');
+  const mobileSparkBtn = document.getElementById('mobile-spark-btn');
+  const mobileNav = document.getElementById('mobile-nav');
+  const mobileMenuToggle = document.getElementById('mobile-menu-toggle');
+
+  const selectedTags = new Set<string>();
+  let qsAuthed = false;
+  const VOICE_KEY = 'floating_agent_voice_lang';
+  const qsAssistBar = document.getElementById('qs-draft-assist');
+  const qsAssistUndo = document.getElementById('qs-assist-undo') as HTMLButtonElement | null;
+  const qsAssistRetry = document.getElementById('qs-assist-retry') as HTMLButtonElement | null;
+  const qsAssistMsg = document.getElementById('qs-assist-msg');
+  const qsAssistBtns = document.querySelectorAll<HTMLButtonElement>('[data-qs-assist]');
+  const qsHistory = new ChangeHistory<string>(20, (s) => s);
+  qsHistory.reset('');
+  let qsLastFailedAct: TextAssistAction | null = null;
+  let qsAssistBusy = false;
+
+  function syncQsAssistBar() {
+    if (!qsAssistBar || !input) return;
+    const hasText = input.value.trim().length >= 8;
+    qsAssistBar.classList.toggle('hidden', !hasText);
+    qsAssistBar.classList.toggle('flex', hasText);
+    if (!hasText) {
+      qsHistory.reset('');
+      qsLastFailedAct = null;
+      qsAssistUndo?.classList.add('hidden');
+      qsAssistRetry?.classList.add('hidden');
+      if (qsAssistMsg) qsAssistMsg.textContent = '';
+    } else if (qsAssistUndo) {
+      const n = qsHistory.undoCount();
+      qsAssistUndo.classList.toggle('hidden', n === 0);
+      qsAssistUndo.textContent = n > 1 ? `↩ Undo (${n})` : '↩ Undo';
+    }
+  }
+  input?.addEventListener('input', () => {
+    qsHistory.push(input.value, 'Typing', 1200);
+    syncQsAssistBar();
+  });
+
+  async function runQsAssist(act: TextAssistAction) {
+    if (qsAssistBusy || !input) return;
+    if (qsVoice.isListening()) qsVoice.stop();
+    const raw = input.value.trim();
+    if (!raw) return;
+    qsAssistBusy = true;
+    qsAssistBtns.forEach((b) => (b.disabled = true));
+    qsAssistRetry?.classList.add('hidden');
+    if (qsAssistMsg) qsAssistMsg.textContent = act === 'summarize' ? '✨ Summarizing…' : '✓ Fixing typos…';
+    const res = await runTextAssist(act, raw);
+    qsAssistBusy = false;
+    qsAssistBtns.forEach((b) => (b.disabled = false));
+    if (res.ok) {
+      qsLastFailedAct = null;
+      qsHistory.push(input.value, 'Before AI', 0);
+      input.value = res.text;
+      qsHistory.push(res.text, act, 0);
+      if (qsAssistMsg) qsAssistMsg.textContent = act === 'summarize' ? '✓ Summarized' : '✓ Typos fixed';
+    } else {
+      qsLastFailedAct = act;
+      qsAssistRetry?.classList.remove('hidden');
+      if (qsAssistMsg) qsAssistMsg.textContent = res.error || 'AI offline';
+    }
+    syncQsAssistBar();
+  }
+
+  qsAssistBtns.forEach((btn) => {
+    btn.addEventListener('click', () => runQsAssist((btn.dataset.qsAssist || 'fix_typos') as TextAssistAction));
+  });
+  qsAssistRetry?.addEventListener('click', () => {
+    if (qsLastFailedAct) runQsAssist(qsLastFailedAct);
+  });
+
+  qsAssistUndo?.addEventListener('click', () => {
+    const prev = qsHistory.undo();
+    if (prev && input) {
+      input.value = prev.state;
+      if (qsAssistMsg) qsAssistMsg.textContent = 'Restored';
+      syncQsAssistBar();
+    }
+  });
+
+  function showQsNotice(msg: string, isErr = false) {
+    if (!statusBox || !statusText) return;
+    statusBox.classList.remove(
+      'hidden',
+      'border-[var(--ok)]/35',
+      'bg-[var(--ok-tint)]',
+      'text-[var(--ok)]',
+      'border-red-500/40',
+      'bg-red-500/10',
+      'text-red-500'
+    );
+    if (isErr) {
+      statusBox.classList.add('border-red-500/40', 'bg-red-500/10', 'text-red-500');
+    } else {
+      statusBox.classList.add('border-[var(--ok)]/35', 'bg-[var(--ok-tint)]', 'text-[var(--ok)]');
+    }
+    statusText.textContent = msg;
+  }
+
+  const qsVoice = attachVoiceController({
+    micBtn,
+    input,
+    langBtn: voiceLangBtn,
+    storageKey: VOICE_KEY,
+    onStatus: (msg, o) => showQsNotice(msg, Boolean(o?.isError || o?.isLong)),
+    onTranscriptUpdate: syncQsAssistBar,
+    onStateChange: ({ listening }) => {
+      syncQsAssistBar();
+      if (!listening && input && input.value.trim().length >= 8 && qsAssistMsg) {
+        qsAssistMsg.textContent = 'Tap ✓ Fix Typos or ✨ Summarize';
+      }
+    },
+  });
+
+  tagBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const t = btn.dataset.qsTag || '';
+      if (!t) return;
+      if (selectedTags.has(t)) selectedTags.delete(t);
+      else selectedTags.add(t);
+      const on = selectedTags.has(t);
+      btn.classList.toggle('is-active', on);
+      btn.setAttribute('aria-pressed', String(on));
+    });
+  });
+
+  function openQuickSpark(prefill?: string) {
+    if (!modal) return;
+    mobileNav?.classList.add('hidden');
+    mobileMenuToggle?.setAttribute('aria-expanded', 'false');
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    statusBox?.classList.add('hidden');
+    if (prefill && input && !input.value.trim()) input.value = prefill;
+    syncQsAssistBar();
+    setTimeout(() => input?.focus(), 30);
+  }
+
+  function closeQuickSpark() {
+    if (!modal) return;
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+    if (qsVoice.isListening()) qsVoice.stop();
+  }
+
+  async function submitSpark() {
+    if (qsVoice.isListening()) qsVoice.stop();
+    const text = (input?.value || '').trim();
+    if (!text) {
+      input?.focus();
+      return;
+    }
+    const extra = (customTags?.value || '')
+      .split(',')
+      .map((s) => s.trim().replace(/^#+/, ''))
+      .filter(Boolean);
+    const tags = Array.from(new Set([...selectedTags, ...extra]));
+
+    if (saveBtn) saveBtn.disabled = true;
+    const sparkPayload = {
+      text,
+      tags,
+      pagePath: window.location.pathname,
+      pageTitle: document.title.slice(0, 120),
+    };
+    const clearForm = () => {
+      if (input) input.value = '';
+      qsHistory.reset('');
+      syncQsAssistBar();
+      if (customTags) customTags.value = '';
+      selectedTags.clear();
+      tagBtns.forEach((b) => { b.classList.remove('is-active'); b.setAttribute('aria-pressed', 'false'); });
+    };
+    const queueOffline = () => {
+      enqueueOfflineSpark(sparkPayload);
+      clearForm();
+      const qLen = getOfflineSparkQueue().length;
+      if (statusBox && statusText) {
+        statusBox.classList.remove('hidden', 'border-red-500/40', 'bg-red-500/10', 'text-red-500');
+        statusBox.classList.add('border-[var(--accent-soft)]', 'bg-[var(--accent-tint)]', 'text-[var(--ink)]');
+        statusText.textContent = `⏳ Saved offline (${qLen} queued) — will auto-sync when online!`;
+      }
+      setTimeout(() => closeQuickSpark(), 1200);
+    };
+
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      queueOffline();
+      if (saveBtn) saveBtn.disabled = false;
+      return;
+    }
+
+    try {
+      const res = await fetch('/api/edit/sparks', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(sparkPayload),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        if (statusBox && statusText) {
+          statusBox.classList.remove('hidden', 'border-[var(--ok)]/35', 'bg-[var(--ok-tint)]', 'text-[var(--ok)]');
+          statusBox.classList.add('border-red-500/40', 'bg-red-500/10', 'text-red-500');
+          statusText.textContent = data.error || 'Could not save spark.';
+        }
+        return;
+      }
+      clearForm();
+
+      if (statusBox && statusText) {
+        statusBox.classList.remove('hidden', 'border-red-500/40', 'bg-red-500/10', 'text-red-500');
+        statusBox.classList.add('border-[var(--ok)]/35', 'bg-[var(--ok-tint)]', 'text-[var(--ok)]');
+        statusText.textContent = 'Saved to Sparks Inbox ✓';
+      }
+      window.dispatchEvent(new CustomEvent('sparks:updated', { detail: { spark: data.spark } }));
+      setTimeout(() => closeQuickSpark(), 900);
+    } catch {
+      queueOffline();
+    } finally {
+      if (saveBtn) saveBtn.disabled = false;
+    }
+  }
+
+  closeBtn?.addEventListener('click', closeQuickSpark);
+  modal?.addEventListener('click', (e) => { if (e.target === modal) closeQuickSpark(); });
+  saveBtn?.addEventListener('click', submitSpark);
+  document.getElementById('qs-draft-note-btn')?.addEventListener('click', () => {
+    if (qsVoice.isListening()) qsVoice.stop();
+    const raw = (input?.value || '').trim();
+    if (!raw) {
+      showQsNotice('Tap/hold 🎤 to speak (or type thoughts first), then tap 💎 Crystallize.', true);
+      input?.focus();
+      return;
+    }
+    const tags = Array.from(selectedTags);
+    const taggedRaw = tags.length ? `${raw}\n\n[Tags: ${tags.join(', ')}]` : raw;
+    const inferredType = tags.includes('movie')
+      ? 'movie'
+      : tags.includes('book')
+      ? 'book'
+      : tags.includes('dev')
+      ? 'engineering'
+      : tags.includes('diary')
+      ? 'diary'
+      : 'auto';
+    if (input) input.value = '';
+    qsHistory.reset('');
+    syncQsAssistBar();
+    closeQuickSpark();
+    window.dispatchEvent(
+      new CustomEvent('floating-agent:open', {
+        detail: { mode: 'crystallize', crystallizeText: taggedRaw, noteType: inferredType },
+      })
+    );
+  });
+  input?.addEventListener('keydown', (e) => {
+    if (e.isComposing || (e as any).keyCode === 229) return;
+    if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+      e.preventDefault();
+      submitSpark();
+    } else if (e.key === 'Escape') {
+      if (qsVoice.isListening()) qsVoice.stop();
+      else closeQuickSpark();
+    }
+  });
+
+  headerSparkBtn?.addEventListener('click', () => openQuickSpark());
+  mobileSparkBtn?.addEventListener('click', () => openQuickSpark());
+  window.addEventListener('quick-spark:open', (e: any) => openQuickSpark(e?.detail?.text));
+
+  window.addEventListener('keydown', (e) => {
+    if (qsAuthed && e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      openQuickSpark();
+    }
+  });
+
+  fetch('/api/auth/status')
+    .then((r) => (r.ok ? r.json() : null))
+    .then((s) => {
+      if (s?.authenticated) {
+        qsAuthed = true;
+        headerSparkBtn?.classList.remove('hidden');
+        mobileSparkBtn?.classList.remove('hidden');
+        // Ensure outer header slot is revealed even if InlineEditor runs on /studio/
+        document.getElementById('header-edit-slot')?.classList.remove('hidden');
+        flushOfflineSparkQueue().catch(() => {});
+        if (new URLSearchParams(window.location.search).get('open') === 'spark') {
+          openQuickSpark();
+          try {
+            const u = new URL(window.location.href);
+            u.searchParams.delete('open');
+            history.replaceState({}, '', u.pathname + u.search + u.hash);
+          } catch {}
+        }
+      }
+    })
+    .catch(() => {});
+
+  window.addEventListener('online', () => {
+    if (qsAuthed) flushOfflineSparkQueue().catch(() => {});
+  });
+</script>

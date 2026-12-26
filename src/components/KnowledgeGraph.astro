@@ -1,0 +1,608 @@
+---
+interface Props {
+  focusNodeId?: string;
+  height?: string;
+  compact?: boolean;
+}
+
+const { focusNodeId = '', height = '72vh', compact = false } = Astro.props;
+---
+
+<div
+  class="kg-root rounded-2xl border border-[var(--line)] bg-[var(--card)] overflow-hidden shadow-[var(--shadow-md)]"
+  data-focus-id={focusNodeId}
+  data-compact={compact ? 'true' : 'false'}
+>
+  <!-- Top Controls -->
+  <div class="px-4 py-2.5 border-b border-[var(--line)] bg-[var(--surface)] flex flex-wrap items-center justify-between gap-2.5 text-xs">
+    <div class="tab-strip w-full sm:w-auto" role="group" aria-label="Filter graph nodes">
+      <button type="button" class="kg-filter pill-filter is-active py-1 px-2.5 text-[11px]" data-group="project">
+        <span class="h-2 w-2 rounded-full bg-[#d46b4c]"></span> Projects
+      </button>
+      <button type="button" class="kg-filter pill-filter is-active py-1 px-2.5 text-[11px]" data-group="note">
+        <span class="h-2 w-2 rounded-full bg-[#3f916c]"></span> Notes
+      </button>
+      <button type="button" class="kg-filter pill-filter is-active py-1 px-2.5 text-[11px]" data-group="build-log">
+        <span class="h-2 w-2 rounded-full bg-[#d99b43]"></span> Build Logs
+      </button>
+      <button type="button" class="kg-filter pill-filter is-active py-1 px-2.5 text-[11px]" data-group="sheet">
+        <span class="h-2 w-2 rounded-full bg-[#5a82b8]"></span> Sheets
+      </button>
+      <button type="button" class="kg-filter pill-filter is-active py-1 px-2.5 text-[11px]" data-group="cat">
+        <span class="h-2 w-2 rounded-full bg-[#c96f7b]"></span> Cats
+      </button>
+      <button type="button" class="kg-filter pill-filter is-active py-1 px-2.5 text-[11px]" data-group="tag">
+        <span class="h-2 w-2 rounded-full bg-[#8e887e]"></span> Topics
+      </button>
+    </div>
+
+    <div class="flex items-center gap-1.5 ml-auto">
+      {!compact && (
+        <input
+          type="search"
+          class="kg-search rounded-lg border border-[var(--line-strong)] bg-[var(--card)] px-2.5 py-1 text-xs text-[var(--ink)] placeholder:text-[var(--muted)] w-36 sm:w-48 focus:border-[var(--accent)] focus:outline-none"
+          placeholder="Find node…"
+        />
+      )}
+      <button type="button" class="kg-yarn-toggle h-9 sm:h-7 px-2.5 rounded-md border border-[var(--accent-soft)] bg-[var(--accent-tint)] text-[var(--ink)] hover:border-[var(--accent)] cursor-pointer text-[11px] font-medium" aria-pressed="true" title="Let your kitty bat nodes and tangle edges like a yarn ball!">🧶 Kitty Play</button>
+      <button type="button" class="kg-zoom-out h-9 w-9 sm:h-7 sm:w-7 rounded-md border border-[var(--line)] bg-[var(--card)] hover:border-[var(--accent)] cursor-pointer" title="Zoom out">−</button>
+      <button type="button" class="kg-zoom-in h-9 w-9 sm:h-7 sm:w-7 rounded-md border border-[var(--line)] bg-[var(--card)] hover:border-[var(--accent)] cursor-pointer" title="Zoom in">+</button>
+      <button type="button" class="kg-reset h-9 sm:h-7 px-2.5 sm:px-2 rounded-md border border-[var(--line)] bg-[var(--card)] hover:border-[var(--accent)] cursor-pointer text-[11px]">Reset</button>
+    </div>
+  </div>
+
+  <!-- Interactive Canvas Stage -->
+  <div class="relative w-full overflow-hidden select-none" style={`height: ${height}; min-height: 360px;`}>
+    <canvas class="kg-canvas w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
+
+    <!-- Selected / Hovered Node Preview Card -->
+    <div class="kg-inspector hidden absolute bottom-3 left-3 right-3 sm:left-auto sm:right-3 sm:w-80 rounded-xl border border-[var(--line-strong)] bg-[var(--card)]/95 backdrop-blur-md p-3.5 shadow-[var(--shadow-lg)] text-xs space-y-2">
+      <div class="flex items-start gap-3">
+        <img class="kg-ins-img hidden w-14 h-14 rounded-lg object-cover border border-[var(--line)] shrink-0" src="" alt="" />
+        <div class="min-w-0 flex-1">
+          <p class="kg-ins-group eyebrow text-[10px]"></p>
+          <h3 class="kg-ins-title font-semibold text-sm text-[var(--ink)] leading-snug mt-0.5"></h3>
+        </div>
+        <button type="button" class="kg-ins-close text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer">✕</button>
+      </div>
+      <p class="kg-ins-summary text-[var(--text)] leading-relaxed"></p>
+      <div class="flex items-center justify-between pt-1">
+        <span class="kg-ins-links text-[11px] font-mono text-[var(--muted)]"></span>
+        <a class="kg-ins-open btn btn-primary min-h-[1.9rem] py-0.5 px-3 text-xs" href="/">Open ↗</a>
+      </div>
+    </div>
+
+    <div class="pointer-events-none absolute top-3 left-3 text-[11px] font-mono text-[var(--muted)] bg-[var(--bg)]/75 backdrop-blur-xs px-2.5 py-1 rounded-full border border-[var(--line)]">
+      <span class="sm:hidden">Tap node · Pinch/drag</span>
+      <span class="hidden sm:inline">Drag nodes · Scroll to zoom · Click to inspect · 🧶 Kitty plays with nodes!</span>
+    </div>
+  </div>
+</div>
+
+<script>
+  const GROUP_COLORS: Record<string, string> = {
+    project: '#d46b4c',
+    note: '#3f916c',
+    'build-log': '#d99b43',
+    sheet: '#5a82b8',
+    cat: '#c96f7b',
+    tag: '#8e887e',
+  };
+
+  document.querySelectorAll<HTMLElement>('.kg-root').forEach(async (root) => {
+    const canvas = root.querySelector<HTMLCanvasElement>('.kg-canvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const focusId = root.dataset.focusId || '';
+    const filterBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('.kg-filter'));
+    const yarnToggleBtn = root.querySelector<HTMLButtonElement>('.kg-yarn-toggle');
+    const searchInput = root.querySelector<HTMLInputElement>('.kg-search');
+    const inspector = root.querySelector<HTMLElement>('.kg-inspector');
+    const insImg = root.querySelector<HTMLImageElement>('.kg-ins-img');
+    const insGroup = root.querySelector<HTMLElement>('.kg-ins-group');
+    const insTitle = root.querySelector<HTMLElement>('.kg-ins-title');
+    const insSummary = root.querySelector<HTMLElement>('.kg-ins-summary');
+    const insLinks = root.querySelector<HTMLElement>('.kg-ins-links');
+    const insOpen = root.querySelector<HTMLAnchorElement>('.kg-ins-open');
+
+    let data: { nodes: any[]; edges: any[] } = { nodes: [], edges: [] };
+    try {
+      const res = await fetch('/api/graph.json');
+      if (!res.ok) return;
+      data = await res.json();
+    } catch {
+      return;
+    }
+
+    const activeGroups = new Set(['project', 'note', 'build-log', 'sheet', 'cat', 'tag']);
+    let yarnPlayEnabled = true;
+    let width = canvas.clientWidth || 800;
+    let height = canvas.clientHeight || 520;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    function resize() {
+      const nextW = canvas!.clientWidth || 800;
+      const nextH = canvas!.clientHeight || 520;
+      if (nextW === width && nextH === height && canvas!.width === Math.round(nextW * dpr)) return;
+      width = nextW;
+      height = nextH;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas!.width = Math.round(width * dpr);
+      canvas!.height = Math.round(height * dpr);
+    }
+    resize();
+    window.addEventListener('resize', resize);
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(() => resize()).observe(canvas);
+    }
+
+    // Initialize node positions in a pleasing spiral
+    const nodes = data.nodes.map((n, i) => {
+      const angle = i * 2.39996;
+      const radius = 35 + Math.sqrt(i + 1) * 44;
+      return {
+        ...n,
+        x: Math.cos(angle) * radius,
+        y: Math.sin(angle) * radius,
+        vx: 0,
+        vy: 0,
+        r: n.group === 'tag' ? 5.5 : Math.min(13, 7 + Math.sqrt(n.degree || 1) * 1.8),
+      };
+    });
+    const nodeById = new Map(nodes.map((n) => [n.id, n]));
+    const edges = data.edges
+      .map((e) => ({ source: nodeById.get(e.source), target: nodeById.get(e.target), kind: e.kind }))
+      .filter((e) => e.source && e.target);
+
+    const neighbors = new Map<string, Set<string>>();
+    nodes.forEach((n) => neighbors.set(n.id, new Set([n.id])));
+    edges.forEach((e) => {
+      neighbors.get(e.source.id)!.add(e.target.id);
+      neighbors.get(e.target.id)!.add(e.source.id);
+    });
+
+    let scale = 1;
+    let panX = 0;
+    let panY = 0;
+    let hovered: any = null;
+    let selected: any = focusId ? nodeById.get(focusId) || null : null;
+    let dragging: any = null;
+    let panning = false;
+    let dragStart = { x: 0, y: 0 };
+    let searchTerm = '';
+
+    // Kitty Yarn Ball Play FX (swat ripples + twanging wavy yarn strings!)
+    const yarnRipples: { x: number; y: number; r: number; life: number; color: string }[] = [];
+    const pluckedEdges = new Map<any, { amp: number; phase: number; life: number }>();
+
+    function toWorld(sx: number, sy: number) {
+      return {
+        x: (sx - width / 2 - panX) / scale,
+        y: (sy - height / 2 - panY) / scale,
+      };
+    }
+
+    function toViewport(wx: number, wy: number, rect?: DOMRect) {
+      const r = rect || canvas!.getBoundingClientRect();
+      return {
+        x: r.left + width / 2 + panX + wx * scale,
+        y: r.top + height / 2 + panY + wy * scale,
+      };
+    }
+
+    function hitNode(sx: number, sy: number) {
+      const p = toWorld(sx, sy);
+      for (let i = nodes.length - 1; i >= 0; i--) {
+        const n = nodes[i];
+        if (!activeGroups.has(n.group)) continue;
+        const dx = n.x - p.x;
+        const dy = n.y - p.y;
+        const hitR = Math.max(12 / scale, n.r + 4);
+        if (dx * dx + dy * dy <= hitR * hitR) return n;
+      }
+      return null;
+    }
+
+    function showInspector(n: any) {
+      if (!inspector) return;
+      if (!n) {
+        inspector.classList.add('hidden');
+        return;
+      }
+      inspector.classList.remove('hidden');
+      if (insGroup) insGroup.textContent = n.group.replace('-', ' ');
+      if (insTitle) insTitle.textContent = n.label;
+      if (insSummary) insSummary.textContent = n.summary || '';
+      const count = Math.max(0, (neighbors.get(n.id)?.size || 1) - 1);
+      if (insLinks) insLinks.textContent = `${count} connection${count === 1 ? '' : 's'}`;
+      if (insOpen) insOpen.href = n.url || '/';
+      if (insImg) {
+        if (n.image) {
+          insImg.src = n.image;
+          insImg.classList.remove('hidden');
+        } else {
+          insImg.classList.add('hidden');
+        }
+      }
+    }
+
+    if (selected) showInspector(selected);
+
+    // Simulation step
+    let alpha = 1.0;
+    function step() {
+      const visible = nodes.filter((n) => activeGroups.has(n.group));
+      // Repulsion
+      for (let i = 0; i < visible.length; i++) {
+        const a = visible[i];
+        for (let j = i + 1; j < visible.length; j++) {
+          const b = visible[j];
+          let dx = b.x - a.x;
+          let dy = b.y - a.y;
+          let dist2 = dx * dx + dy * dy + 25;
+          const force = (1650 / dist2) * Math.max(alpha, 0.08);
+          const dist = Math.sqrt(dist2);
+          const fx = (dx / dist) * force;
+          const fy = (dy / dist) * force;
+          if (a !== dragging) { a.vx -= fx; a.vy -= fy; }
+          if (b !== dragging) { b.vx += fx; b.vy += fy; }
+        }
+      }
+      // Spring edges
+      for (const e of edges) {
+        if (!activeGroups.has(e.source.group) || !activeGroups.has(e.target.group)) continue;
+        const dx = e.target.x - e.source.x;
+        const dy = e.target.y - e.source.y;
+        const dist = Math.sqrt(dx * dx + dy * dy) || 1;
+        const targetDist = e.kind === 'link' ? 88 : 66;
+        const k = e.kind === 'link' ? 0.045 : 0.028;
+        const f = (dist - targetDist) * k;
+        const fx = (dx / dist) * f;
+        const fy = (dy / dist) * f;
+        if (e.source !== dragging) { e.source.vx += fx; e.source.vy += fy; }
+        if (e.target !== dragging) { e.target.vx -= fx; e.target.vy -= fy; }
+      }
+      // Gentle center gravity + velocity damping
+      for (const n of visible) {
+        if (n === dragging) continue;
+        n.vx -= n.x * 0.0045;
+        n.vy -= n.y * 0.0045;
+        n.vx *= 0.84;
+        n.vy *= 0.84;
+        n.x += n.vx;
+        n.y += n.vy;
+      }
+      alpha = Math.max(0.05, alpha * 0.992);
+    }
+
+    function draw() {
+      const dark = document.documentElement.classList.contains('dark');
+      const bg = dark ? '#181715' : '#faf9f5';
+      const ink = dark ? '#f4f1ea' : '#20201e';
+      const muted = dark ? '#9a9488' : '#67655f';
+      const edgeBase = dark ? 'rgba(200,193,181,0.16)' : 'rgba(62,62,57,0.15)';
+      const edgeHi = dark ? 'rgba(224,130,100,0.85)' : 'rgba(163,78,55,0.82)';
+
+      ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx!.fillStyle = bg;
+      ctx!.fillRect(0, 0, width, height);
+
+      // Subtle obsidian dot grid
+      ctx!.fillStyle = dark ? 'rgba(255,255,255,0.04)' : 'rgba(32,32,30,0.04)';
+      const gridStep = 28 * scale;
+      if (gridStep > 12) {
+        const ox = ((width / 2 + panX) % gridStep + gridStep) % gridStep;
+        const oy = ((height / 2 + panY) % gridStep + gridStep) % gridStep;
+        for (let gx = ox; gx < width; gx += gridStep) {
+          for (let gy = oy; gy < height; gy += gridStep) {
+            ctx!.fillRect(gx, gy, 1.5, 1.5);
+          }
+        }
+      }
+
+      ctx!.save();
+      ctx!.translate(width / 2 + panX, height / 2 + panY);
+      ctx!.scale(scale, scale);
+
+      const focus = hovered || selected;
+      const focusSet = focus ? neighbors.get(focus.id) : null;
+
+      // Edges (with wavy yarn-string twang when Nyx swats/plucks them!)
+      for (const e of edges) {
+        if (!activeGroups.has(e.source.group) || !activeGroups.has(e.target.group)) continue;
+        const connected = focus && (e.source.id === focus.id || e.target.id === focus.id);
+        const pluck = pluckedEdges.get(e);
+        ctx!.beginPath();
+        ctx!.moveTo(e.source.x, e.source.y);
+        if (pluck && pluck.life > 0) {
+          const mx = (e.source.x + e.target.x) / 2;
+          const my = (e.source.y + e.target.y) / 2;
+          const dx = e.target.x - e.source.x;
+          const dy = e.target.y - e.source.y;
+          const len = Math.hypot(dx, dy) || 1;
+          const wobble = Math.sin(pluck.phase) * pluck.amp * pluck.life;
+          ctx!.quadraticCurveTo(mx - (dy / len) * wobble, my + (dx / len) * wobble, e.target.x, e.target.y);
+          pluck.phase += 0.45;
+          pluck.life -= 0.024;
+          if (pluck.life <= 0) pluckedEdges.delete(e);
+          ctx!.strokeStyle = dark ? 'rgba(249,207,74,0.92)' : 'rgba(201,103,59,0.9)';
+          ctx!.lineWidth = (2.1 / scale);
+          ctx!.globalAlpha = 1;
+        } else {
+          ctx!.lineTo(e.target.x, e.target.y);
+          ctx!.strokeStyle = connected ? edgeHi : edgeBase;
+          ctx!.lineWidth = connected ? 1.8 / scale : (e.kind === 'link' ? 1.15 : 0.8) / scale;
+          ctx!.globalAlpha = focus && !connected ? 0.18 : 1;
+        }
+        ctx!.stroke();
+      }
+      ctx!.globalAlpha = 1;
+
+      // Kitty Yarn Swat Ripples
+      for (let i = yarnRipples.length - 1; i >= 0; i--) {
+        const rp = yarnRipples[i];
+        rp.r += 2.2 / scale;
+        rp.life -= 0.035;
+        if (rp.life <= 0) {
+          yarnRipples.splice(i, 1);
+          continue;
+        }
+        ctx!.beginPath();
+        ctx!.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+        ctx!.strokeStyle = rp.color;
+        ctx!.globalAlpha = rp.life * 0.85;
+        ctx!.lineWidth = 2 / scale;
+        ctx!.stroke();
+      }
+      ctx!.globalAlpha = 1;
+
+      // Nodes + labels
+      for (const n of nodes) {
+        if (!activeGroups.has(n.group)) continue;
+        const isMatch = searchTerm && n.label.toLowerCase().includes(searchTerm);
+        const dimmed = (focusSet && !focusSet.has(n.id)) || (searchTerm && !isMatch);
+        const isFocused = focus && focus.id === n.id;
+
+        ctx!.beginPath();
+        ctx!.arc(n.x, n.y, isFocused || isMatch ? n.r + 2.5 : n.r, 0, Math.PI * 2);
+        ctx!.fillStyle = GROUP_COLORS[n.group] || '#a34e37';
+        ctx!.globalAlpha = dimmed ? 0.18 : 1;
+        ctx!.fill();
+
+        if (isFocused || isMatch) {
+          ctx!.strokeStyle = ink;
+          ctx!.lineWidth = 2 / scale;
+          ctx!.stroke();
+        }
+
+        // Labels (always for non-tags when zoomed >= 0.75, or when focused/matching)
+        const showLabel = isFocused || isMatch || (n.group !== 'tag' && scale >= 0.72) || (n.group === 'tag' && scale >= 1.15) || (focusSet && focusSet.has(n.id));
+        if (showLabel) {
+          ctx!.font = `${isFocused ? '600 ' : ''}${Math.max(9.5, 11 / Math.sqrt(scale))}px Inter, system-ui, sans-serif`;
+          ctx!.fillStyle = n.group === 'tag' && !isFocused ? muted : ink;
+          ctx!.textAlign = 'center';
+          const shortLbl = n.label.length > 28 && !isFocused ? n.label.slice(0, 26) + '…' : n.label;
+          ctx!.fillText(shortLbl, n.x, n.y + n.r + 12 / Math.sqrt(scale));
+        }
+      }
+      ctx!.restore();
+    }
+
+    let rafId = 0;
+    function loop() {
+      if (!document.hidden) {
+        step();
+        draw();
+      }
+      rafId = requestAnimationFrame(loop);
+    }
+    rafId = requestAnimationFrame(loop);
+
+    // Expose Yarn Ball Bridge so Nyx Kitty can bat nodes & twang edges like yarn!
+    function swatNodeObj(n: any, ivx: number, ivy: number) {
+      if (!n || n === dragging) return false;
+      alpha = Math.max(alpha, 0.55);
+      n.vx += ivx;
+      n.vy += ivy;
+      yarnRipples.push({
+        x: n.x,
+        y: n.y,
+        r: n.r + 2,
+        life: 1,
+        color: GROUP_COLORS[n.group] || '#f9cf4a',
+      });
+      // Tug & pluck all connected yarn edges!
+      for (const e of edges) {
+        if (e.source === n || e.target === n) {
+          pluckedEdges.set(e, {
+            amp: 14 + Math.random() * 14,
+            phase: Math.random() * Math.PI * 2,
+            life: 1,
+          });
+          const other = e.source === n ? e.target : e.source;
+          if (other && other !== dragging) {
+            other.vx += ivx * 0.28 + (Math.random() - 0.5) * 4;
+            other.vy += ivy * 0.28 + (Math.random() - 0.5) * 4;
+          }
+        }
+      }
+      return true;
+    }
+
+    yarnToggleBtn?.addEventListener('click', () => {
+      yarnPlayEnabled = !yarnPlayEnabled;
+      yarnToggleBtn.setAttribute('aria-pressed', String(yarnPlayEnabled));
+      yarnToggleBtn.classList.toggle('bg-[var(--accent-tint)]', yarnPlayEnabled);
+      yarnToggleBtn.classList.toggle('border-[var(--accent-soft)]', yarnPlayEnabled);
+      yarnToggleBtn.classList.toggle('opacity-60', !yarnPlayEnabled);
+    });
+
+    (window as any).__kgYarn = {
+      isEnabled: () => {
+        if (!yarnPlayEnabled || !document.body.contains(canvas!)) return false;
+        const r = canvas!.getBoundingClientRect();
+        return r.width > 200 && r.height > 180 && r.bottom > 120 && r.top < window.innerHeight - 100;
+      },
+      getBounds: () => canvas!.getBoundingClientRect(),
+      getVisibleNodes: () => {
+        const r = canvas!.getBoundingClientRect();
+        const pad = 28;
+        const out: { id: string; label: string; group: string; vpX: number; vpY: number; r: number }[] = [];
+        for (const n of nodes) {
+          if (!activeGroups.has(n.group)) continue;
+          const p = toViewport(n.x, n.y, r);
+          if (p.x >= r.left + pad && p.x <= r.right - pad && p.y >= Math.max(70, r.top + pad) && p.y <= Math.min(window.innerHeight - 24, r.bottom - pad)) {
+            out.push({ id: n.id, label: n.label, group: n.group, vpX: p.x, vpY: p.y, r: n.r * scale });
+          }
+        }
+        return out;
+      },
+      getNodePos: (id: string) => {
+        const n = nodeById.get(id);
+        if (!n || !activeGroups.has(n.group)) return null;
+        const p = toViewport(n.x, n.y);
+        return { id: n.id, label: n.label, vpX: p.x, vpY: p.y };
+      },
+      swatNode: (id: string, dirX: number, dirY: number, power = 14) => {
+        const n = nodeById.get(id);
+        if (!n) return false;
+        const mag = Math.hypot(dirX, dirY) || 1;
+        return swatNodeObj(n, (dirX / mag) * power, (dirY / mag) * power);
+      },
+      pluckAt: (vpX: number, vpY: number, velX = 10, velY = -6) => {
+        const r = canvas!.getBoundingClientRect();
+        const sx = vpX - r.left;
+        const sy = vpY - r.top;
+        if (sx < 0 || sy < 0 || sx > width || sy > height) return 0;
+        const w = toWorld(sx, sy);
+        let hits = 0;
+        for (const n of nodes) {
+          if (!activeGroups.has(n.group)) continue;
+          const d = Math.hypot(n.x - w.x, n.y - w.y);
+          if (d < Math.max(32 / scale, n.r + 18)) {
+            swatNodeObj(n, velX + (Math.random() - 0.5) * 9, velY + (Math.random() - 0.5) * 9);
+            hits++;
+          }
+        }
+        // Also twang any edge string that passes near Nyx's paws!
+        for (const e of edges) {
+          if (!activeGroups.has(e.source.group) || !activeGroups.has(e.target.group)) continue;
+          const mx = (e.source.x + e.target.x) / 2;
+          const my = (e.source.y + e.target.y) / 2;
+          if (Math.hypot(mx - w.x, my - w.y) < 42 / scale && !pluckedEdges.has(e)) {
+            pluckedEdges.set(e, { amp: 16 + Math.random() * 10, phase: 0, life: 0.95 });
+            alpha = Math.max(alpha, 0.25);
+            hits++;
+          }
+        }
+        return hits;
+      },
+    };
+
+    // Pointer interactions (mouse + touch)
+    let moved = false;
+    canvas.addEventListener('pointerdown', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const sx = e.clientX - rect.left;
+      const sy = e.clientY - rect.top;
+      moved = false;
+      dragStart = { x: sx, y: sy };
+      const hit = hitNode(sx, sy);
+      if (hit) {
+        dragging = hit;
+        alpha = Math.max(alpha, 0.35);
+      } else {
+        panning = true;
+      }
+      canvas.setPointerCapture(e.pointerId);
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const sx = e.clientX - rect.left;
+      const sy = e.clientY - rect.top;
+      if (Math.hypot(sx - dragStart.x, sy - dragStart.y) > 4) moved = true;
+      if (dragging) {
+        const w = toWorld(sx, sy);
+        dragging.x = w.x;
+        dragging.y = w.y;
+        dragging.vx = 0;
+        dragging.vy = 0;
+      } else if (panning) {
+        panX += sx - dragStart.x;
+        panY += sy - dragStart.y;
+        dragStart = { x: sx, y: sy };
+      } else {
+        hovered = hitNode(sx, sy);
+        canvas.style.cursor = hovered ? 'pointer' : 'grab';
+      }
+    });
+
+    canvas.addEventListener('pointerup', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const sx = e.clientX - rect.left;
+      const sy = e.clientY - rect.top;
+      if (!moved) {
+        const hit = hitNode(sx, sy);
+        selected = hit;
+        showInspector(hit);
+      }
+      dragging = null;
+      panning = false;
+      canvas.releasePointerCapture(e.pointerId);
+    });
+
+    canvas.addEventListener(
+      'wheel',
+      (e) => {
+        e.preventDefault();
+        const factor = e.deltaY < 0 ? 1.12 : 0.89;
+        scale = Math.max(0.4, Math.min(2.8, scale * factor));
+      },
+      { passive: false }
+    );
+
+    filterBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const g = btn.dataset.group || '';
+        if (activeGroups.has(g)) {
+          activeGroups.delete(g);
+          btn.classList.remove('is-active');
+        } else {
+          activeGroups.add(g);
+          btn.classList.add('is-active');
+        }
+        alpha = 0.5;
+      });
+    });
+
+    searchInput?.addEventListener('input', () => {
+      searchTerm = searchInput.value.trim().toLowerCase();
+      if (searchTerm) {
+        const match = nodes.find((n) => activeGroups.has(n.group) && n.label.toLowerCase().includes(searchTerm));
+        if (match) {
+          panX = -match.x * scale;
+          panY = -match.y * scale;
+          selected = match;
+          showInspector(match);
+        }
+      }
+    });
+
+    root.querySelector('.kg-zoom-in')?.addEventListener('click', () => (scale = Math.min(2.8, scale * 1.2)));
+    root.querySelector('.kg-zoom-out')?.addEventListener('click', () => (scale = Math.max(0.4, scale * 0.82)));
+    root.querySelector('.kg-reset')?.addEventListener('click', () => {
+      scale = 1;
+      panX = 0;
+      panY = 0;
+      selected = null;
+      showInspector(null);
+    });
+    root.querySelector('.kg-ins-close')?.addEventListener('click', () => {
+      selected = null;
+      showInspector(null);
+    });
+  });
+</script>

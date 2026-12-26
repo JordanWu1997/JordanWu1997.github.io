@@ -1,0 +1,75 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import SheetViewer from '../../../components/SheetViewer.astro';
+
+export async function getStaticPaths() {
+  const sheets = await getCollection('sheets');
+  return sheets.map((sheet) => ({
+    params: { slug: sheet.id },
+    props: { sheet },
+  }));
+}
+
+const { sheet } = Astro.props;
+const { Content } = await render(sheet);
+const sheetPath = `src/content/sheets/${sheet.id}.md`;
+---
+
+<BaseLayout title={`${sheet.data.title} | Music Sheets`} description={`${sheet.data.composer} — ${sheet.data.instrument} sheet music viewer.`}>
+  <article class="container-editorial pt-10 pb-16" data-notion-md-file={sheetPath}>
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+      <a href="/collections/sheets/" class="inline-flex items-center gap-1.5 text-sm text-[var(--muted)] hover:text-[var(--accent)]">
+        ← Back to Music Sheets
+      </a>
+      <a
+        id="sheet-studio-link"
+        href={`/studio/?file=${encodeURIComponent(sheetPath)}`}
+        class="hidden text-xs font-mono text-[var(--muted)] hover:text-[var(--accent)] no-print"
+      >
+        Edit in Studio ↗
+      </a>
+    </div>
+
+    <header class="mb-6 flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[var(--line)] pb-6">
+      <div>
+        <p class="eyebrow">{sheet.data.instrument} · {sheet.data.difficulty}</p>
+        <h1 class="page-title mt-1.5" data-md-file={sheetPath} data-md-field="title">{sheet.data.title}</h1>
+        <p class="mt-2 text-base text-[var(--muted)]">
+          <span data-md-file={sheetPath} data-md-field="composer">{sheet.data.composer}</span>{sheet.data.tuning ? ` · ${sheet.data.tuning}` : ''}
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        {sheet.data.tags.map((tag) => <span class="chip">#{tag}</span>)}
+        {sheet.data.referenceUrl && (
+          <a href={sheet.data.referenceUrl} target="_blank" rel="noopener" class="btn btn-secondary min-h-[2rem] py-1 px-3 text-xs">
+            Reference ↗
+          </a>
+        )}
+      </div>
+    </header>
+
+    <SheetViewer title={sheet.data.title} pages={sheet.data.pages} />
+
+    <div class="mt-10 grid gap-6 md:grid-cols-2 max-w-4xl">
+      {sheet.data.practiceNotes && (
+        <section class="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5">
+          <p class="eyebrow mb-2">Practice Notes</p>
+          <p class="text-sm text-[var(--text)] leading-relaxed" data-md-file={sheetPath} data-md-field="practiceNotes">{sheet.data.practiceNotes}</p>
+        </section>
+      )}
+      <section class="prose-editorial text-sm" data-notion-md-body>
+        <Content />
+      </section>
+    </div>
+  </article>
+</BaseLayout>
+
+<script>
+  fetch('/api/auth/status')
+    .then((r) => (r.ok ? r.json() : null))
+    .then((d) => {
+      if (d?.authenticated) document.getElementById('sheet-studio-link')?.classList.remove('hidden');
+    })
+    .catch(() => {});
+</script>

@@ -1,0 +1,350 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const allNotes = (await getCollection('notes'))
+  .filter((n) => !n.data.draft)
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+
+// Website-building logs & architecture posts are consolidated on /engineering/ (permalinks stay live!)
+const isPlatformLog = (n: (typeof allNotes)[number]) =>
+  n.data.type === 'build-log' || n.id === 'building-an-agent-native-portfolio';
+
+const platformLogsCount = allNotes.filter(isPlatformLog).length;
+const notes = allNotes.filter((n) => !isPlatformLog(n));
+
+const types = [
+  { id: 'all', label: 'All' },
+  { id: 'engineering', label: 'Engineering' },
+  { id: 'movie', label: 'Movies' },
+  { id: 'book', label: 'Books' },
+  { id: 'diary', label: 'Diaries' },
+];
+
+const typeLabels: Record<string, string> = {
+  engineering: 'Engineering',
+  'build-log': 'Build Log',
+  movie: 'Movie',
+  book: 'Book',
+  diary: 'Diary',
+};
+
+const allTags = Array.from(new Set(notes.flatMap((n) => n.data.tags))).sort();
+
+// Track F2: Memory Lane — pick up to 3 archival notes from earlier years (2020–2025)
+const archiveNotes = notes.filter((n) => n.data.date.getFullYear() <= 2024);
+const memoryLane = archiveNotes.slice(0, 3);
+
+function fmtDate(d: Date) {
+  return d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+}
+---
+
+<BaseLayout
+  title="Notes & Daily Log | Kuan-Hsien Wu"
+  description="Engineering notes, signed AI build logs, movie reviews, book reflections, and bilingual diaries by Kuan-Hsien Wu."
+>
+  <section class="container-editorial page-hero max-w-4xl">
+    <p class="eyebrow">Blog &amp; Daily Life</p>
+    <h1 class="page-title">Notes</h1>
+    <p class="page-lead">
+      A personal notebook for applied AI write-ups, movie notes, book reflections, and everyday diaries (English &amp; 繁體中文).
+    </p>
+
+    <a
+      href="/engineering/"
+      class="mt-5 surface-panel card-hover p-4 border-[var(--line-strong)] flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+    >
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <span class="font-mono text-[11px] font-semibold text-[var(--accent)] uppercase tracking-wider">Platform Engineering Hub</span>
+          <span class="chip font-mono text-[10px]">{platformLogsCount} Build Logs + ADRs + SOP</span>
+        </div>
+        <p class="text-xs sm:text-sm text-[var(--text)] mt-1">
+          All website architecture blueprints, AI agentic loop docs, Dual-Track PC &amp; Phone SOP, signed build logs, and roadmap live on <strong>/engineering/</strong>.
+        </p>
+      </div>
+      <span class="btn btn-secondary min-h-[2.1rem] py-1 px-3 text-xs shrink-0 self-start sm:self-center">Explore System →</span>
+    </a>
+
+    <div class="mt-7 flex flex-wrap items-center justify-between gap-3">
+      <div class="tab-strip w-full sm:w-auto" role="group" aria-label="Filter notes by type">
+        {types.map((t, idx) => (
+          <button
+            type="button"
+            class:list={['pill-filter', idx === 0 && 'is-active']}
+            data-note-filter={t.id}
+            aria-pressed={idx === 0 ? 'true' : 'false'}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+      <div class="flex items-center gap-2">
+        <div class="inline-flex rounded-lg border border-[var(--line)] bg-[var(--surface)] p-0.5" role="group" aria-label="Notes layout view">
+          <button type="button" id="notes-view-list" class="px-2.5 py-1 rounded-md text-xs font-medium bg-[var(--card)] text-[var(--ink)] shadow-xs cursor-pointer" aria-pressed="true" title="Editorial List View">☰ List</button>
+          <button type="button" id="notes-view-shelf" class="px-2.5 py-1 rounded-md text-xs font-medium text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer" aria-pressed="false" title="Visual Culture Shelf Grid (great for Movies & Books)">📚 Shelf</button>
+        </div>
+        <button type="button" data-open-palette="search" class="btn btn-secondary min-h-[2.4rem] py-1 px-3 text-xs">
+          ⌕ Search
+        </button>
+        <a href="/studio/?action=new-note" id="notes-new-btn" class="hidden btn btn-primary min-h-[2.4rem] py-1 px-3 text-xs">
+          + New Note
+        </a>
+      </div>
+    </div>
+    <div class="mt-4 grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 text-xs">
+      <input
+        type="search"
+        id="notes-q"
+        placeholder="Filter title, summary, tags…"
+        class="field-control col-span-2 sm:flex-1 min-w-0 sm:min-w-[170px]"
+      />
+      <select
+        id="notes-lang"
+        aria-label="Filter notes by language"
+        class="field-control"
+      >
+        <option value="all">All Languages</option>
+        <option value="en">English</option>
+        <option value="zh-Hant">繁體中文</option>
+        <option value="bilingual">Bilingual</option>
+      </select>
+      <select
+        id="notes-tag"
+        aria-label="Filter notes by tag"
+        class="field-control"
+      >
+        <option value="all">All Tags</option>
+        {allTags.map((tag) => (
+          <option value={tag.toLowerCase()}>#{tag}</option>
+        ))}
+      </select>
+      <select
+        id="notes-sort"
+        aria-label="Sort notes"
+        class="field-control"
+      >
+        <option value="date-desc">Newest first</option>
+        <option value="date-asc">Oldest first</option>
+        <option value="rating-desc">Highest rated</option>
+        <option value="title-asc">Title A → Z</option>
+        <option value="title-desc">Title Z → A</option>
+      </select>
+      <span id="notes-count" class="font-mono text-[11px] text-[var(--muted)] ml-auto">
+        {notes.length} {notes.length === 1 ? 'note' : 'notes'}
+      </span>
+      <button type="button" id="notes-reset" class="hidden underline text-[11px] text-[var(--accent)] cursor-pointer">
+        Reset
+      </button>
+    </div>
+  </section>
+
+  <section class="container-editorial pb-16 max-w-4xl">
+    {memoryLane.length > 0 && (
+      <div id="notes-memory-lane" class="mb-6 rounded-2xl border border-[var(--line-strong)] bg-[var(--surface)]/75 p-4">
+        <div class="flex items-center justify-between gap-2 mb-2.5">
+          <div class="flex items-center gap-2">
+            <span class="text-sm" aria-hidden="true">📅</span>
+            <p class="text-xs font-semibold uppercase tracking-wider text-[var(--accent)] font-mono">Memory Lane · From the Archive</p>
+          </div>
+          <span class="text-[11px] font-mono text-[var(--muted)]">{archiveNotes.length} preserved notes (2020–2022)</span>
+        </div>
+        <div class="grid gap-2.5 sm:grid-cols-3">
+          {memoryLane.map((m) => (
+            <a href={`/notes/${m.id}/`} class="rounded-xl border border-[var(--line)] bg-[var(--card)] p-3 hover:border-[var(--accent)] transition-colors block">
+              <div class="flex items-center justify-between gap-1 text-[10px] font-mono text-[var(--muted)]">
+                <span class="capitalize">{typeLabels[m.data.type]}</span>
+                <time datetime={m.data.date.toISOString()}>{m.data.date.getFullYear()}-{String(m.data.date.getMonth() + 1).padStart(2, '0')}</time>
+              </div>
+              <p class="mt-1 text-xs font-semibold text-[var(--ink)] line-clamp-2 leading-snug">{m.data.title}</p>
+            </a>
+          ))}
+        </div>
+      </div>
+    )}
+
+    <div id="notes-list" class="space-y-4">
+      {notes.map((note) => (
+        <a
+          href={`/notes/${note.id}/`}
+          class="card card-hover p-5 sm:p-6 block"
+          data-note-type={note.data.type}
+          data-date={note.data.date.getTime()}
+          data-title={note.data.title.toLowerCase()}
+          data-lang={note.data.lang}
+          data-rating={note.data.rating ?? 0}
+          data-tags={note.data.tags.map((t) => t.toLowerCase()).join(',')}
+          data-search={`${note.data.title} ${note.data.summary} ${note.data.tags.join(' ')} ${note.data.creator || ''}`.toLowerCase()}
+        >
+          <div class="flex flex-wrap items-center gap-2 text-xs text-[var(--muted)]">
+            <span class="chip text-[var(--accent)] border-[var(--accent-soft)]/40 bg-[var(--accent-tint)]">
+              {typeLabels[note.data.type]}
+            </span>
+            <time datetime={note.data.date.toISOString()}>{fmtDate(note.data.date)}</time>
+            {note.data.authorRole === 'agent' && (
+              <span class="chip text-[var(--ok)] bg-[var(--ok-tint)] border-[var(--ok)]/30">
+                ✦ Signed by {note.data.author || 'AI Agent'}
+              </span>
+            )}
+            {note.data.creator && <span>· {note.data.creator}{note.data.year ? ` (${note.data.year})` : ''}</span>}
+            {note.data.status && <span class="chip capitalize">{note.data.status}</span>}
+            {note.data.rating && (
+              <span class="text-[var(--accent)] font-medium" aria-label={`Rated ${note.data.rating} out of 5`}>
+                {'★'.repeat(note.data.rating)}{'☆'.repeat(5 - note.data.rating)}
+              </span>
+            )}
+            {note.data.lang !== 'en' && (
+              <span class="chip">{note.data.lang === 'zh-Hant' ? '繁體中文' : 'EN / 繁中'}</span>
+            )}
+          </div>
+
+          <h2
+            class="mt-2.5 text-xl sm:text-2xl text-[var(--ink)] leading-snug"
+            lang={note.data.lang === 'zh-Hant' ? 'zh-Hant' : 'en'}
+            data-md-file={`src/content/notes/${note.id}.md`}
+            data-md-field="title"
+          >
+            {note.data.title}
+          </h2>
+          <p
+            class="mt-2 text-sm text-[var(--text)] leading-relaxed"
+            lang={note.data.lang === 'zh-Hant' ? 'zh-Hant' : 'en'}
+            data-md-file={`src/content/notes/${note.id}.md`}
+            data-md-field="summary"
+          >
+            {note.data.summary}
+          </p>
+
+          {note.data.tags.length > 0 && (
+            <div class="mt-4 flex flex-wrap gap-1.5">
+              {note.data.tags.map((tag) => <span class="chip">#{tag}</span>)}
+            </div>
+          )}
+        </a>
+      ))}
+    </div>
+    <p id="notes-empty" class="hidden card p-8 text-center text-sm text-[var(--muted)] mt-4">
+      No notes match your current filters.
+    </p>
+  </section>
+</BaseLayout>
+
+<script>
+  const listEl = document.getElementById('notes-list');
+  const btns = document.querySelectorAll<HTMLButtonElement>('[data-note-filter]');
+  const items = Array.from(document.querySelectorAll<HTMLElement>('#notes-list [data-note-type]'));
+  const qInput = document.getElementById('notes-q') as HTMLInputElement | null;
+  const langSel = document.getElementById('notes-lang') as HTMLSelectElement | null;
+  const tagSel = document.getElementById('notes-tag') as HTMLSelectElement | null;
+  const sortSel = document.getElementById('notes-sort') as HTMLSelectElement | null;
+  const countEl = document.getElementById('notes-count');
+  const resetBtn = document.getElementById('notes-reset');
+  const emptyEl = document.getElementById('notes-empty');
+  const viewListBtn = document.getElementById('notes-view-list');
+  const viewShelfBtn = document.getElementById('notes-view-shelf');
+
+  let activeType = 'all';
+  let viewMode: 'list' | 'shelf' = 'list';
+
+  function applyViewMode(mode: 'list' | 'shelf') {
+    viewMode = mode;
+    if (!listEl) return;
+    if (mode === 'shelf') {
+      listEl.className = 'grid gap-4 sm:grid-cols-2 lg:grid-cols-3';
+    } else {
+      listEl.className = 'space-y-4';
+    }
+    viewListBtn?.setAttribute('aria-pressed', String(mode === 'list'));
+    viewShelfBtn?.setAttribute('aria-pressed', String(mode === 'shelf'));
+    if (viewListBtn) {
+      viewListBtn.className = mode === 'list'
+        ? 'px-2.5 py-1 rounded-md text-xs font-medium bg-[var(--card)] text-[var(--ink)] shadow-xs cursor-pointer'
+        : 'px-2.5 py-1 rounded-md text-xs font-medium text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer';
+    }
+    if (viewShelfBtn) {
+      viewShelfBtn.className = mode === 'shelf'
+        ? 'px-2.5 py-1 rounded-md text-xs font-medium bg-[var(--card)] text-[var(--ink)] shadow-xs cursor-pointer'
+        : 'px-2.5 py-1 rounded-md text-xs font-medium text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer';
+    }
+  }
+
+  viewListBtn?.addEventListener('click', () => applyViewMode('list'));
+  viewShelfBtn?.addEventListener('click', () => applyViewMode('shelf'));
+
+  function applyNotesFilterSort() {
+    if (!listEl) return;
+    const q = (qInput?.value || '').trim().toLowerCase();
+    const lang = langSel?.value || 'all';
+    const tag = tagSel?.value || 'all';
+    const sort = sortSel?.value || 'date-desc';
+
+    const matched: HTMLElement[] = [];
+    items.forEach((el) => {
+      const okType = activeType === 'all' || el.dataset.noteType === activeType;
+      const okLang = lang === 'all' || el.dataset.lang === lang;
+      const tagList = (el.dataset.tags || '').split(',').filter(Boolean);
+      const okTag = tag === 'all' || tagList.includes(tag);
+      const okQ = !q || (el.dataset.search || '').includes(q);
+      const show = okType && okLang && okTag && okQ;
+      el.classList.toggle('hidden', !show);
+      if (show) matched.push(el);
+    });
+
+    const sorted = [...items].sort((a, b) => {
+      if (sort === 'date-asc') return Number(a.dataset.date || 0) - Number(b.dataset.date || 0);
+      if (sort === 'rating-desc') {
+        const rd = Number(b.dataset.rating || 0) - Number(a.dataset.rating || 0);
+        return rd !== 0 ? rd : Number(b.dataset.date || 0) - Number(a.dataset.date || 0);
+      }
+      if (sort === 'title-asc') return (a.dataset.title || '').localeCompare(b.dataset.title || '');
+      if (sort === 'title-desc') return (b.dataset.title || '').localeCompare(a.dataset.title || '');
+      return Number(b.dataset.date || 0) - Number(a.dataset.date || 0);
+    });
+    sorted.forEach((el) => listEl.append(el));
+
+    if (countEl) countEl.textContent = `${matched.length} ${matched.length === 1 ? 'note' : 'notes'}`;
+    emptyEl?.classList.toggle('hidden', matched.length > 0);
+    const hasFilter = activeType !== 'all' || lang !== 'all' || tag !== 'all' || Boolean(q) || sort !== 'date-desc';
+    resetBtn?.classList.toggle('hidden', !hasFilter);
+  }
+
+  btns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeType = btn.dataset.noteFilter || 'all';
+      btns.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-pressed', String(active));
+      });
+      // Auto-suggest Shelf view when browsing Movies or Books!
+      if (activeType === 'movie' || activeType === 'book') applyViewMode('shelf');
+      applyNotesFilterSort();
+    });
+  });
+
+  qInput?.addEventListener('input', applyNotesFilterSort);
+  langSel?.addEventListener('change', applyNotesFilterSort);
+  tagSel?.addEventListener('change', applyNotesFilterSort);
+  sortSel?.addEventListener('change', applyNotesFilterSort);
+  resetBtn?.addEventListener('click', () => {
+    activeType = 'all';
+    if (qInput) qInput.value = '';
+    if (langSel) langSel.value = 'all';
+    if (tagSel) tagSel.value = 'all';
+    if (sortSel) sortSel.value = 'date-desc';
+    btns.forEach((b) => {
+      const active = b.dataset.noteFilter === 'all';
+      b.classList.toggle('is-active', active);
+      b.setAttribute('aria-pressed', String(active));
+    });
+    applyNotesFilterSort();
+  });
+
+  fetch('/api/auth/status')
+    .then((r) => (r.ok ? r.json() : null))
+    .then((d) => {
+      if (d?.authenticated) document.getElementById('notes-new-btn')?.classList.remove('hidden');
+    })
+    .catch(() => {});
+</script>

@@ -1,0 +1,143 @@
+---
+interface Props {
+  type: 'rag-agent' | 'video-vlm' | 'edge-ocr' | 'alma-disk' | 'none';
+  compact?: boolean;
+}
+
+const { type, compact = false } = Astro.props;
+---
+
+{type !== 'none' && (
+  <div class:list={['rounded-xl border border-[var(--line)] bg-[var(--surface)] overflow-hidden', compact ? 'p-3' : 'p-5 md:p-6']}>
+    {type === 'rag-agent' && (
+      <svg viewBox="0 0 760 175" class="w-full h-auto block" role="img" aria-label="Local RAG and Agentic AI architecture diagram">
+        <defs>
+          <marker id="arr-rag" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
+          </marker>
+        </defs>
+        <!-- Nodes -->
+        <rect x="10" y="42" width="128" height="72" rx="10" fill="var(--card)" stroke="var(--line-strong)" stroke-width="1.5"/>
+        <text x="74" y="72" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--ink)">Local Docs</text>
+        <text x="74" y="92" text-anchor="middle" font-size="10.5" fill="var(--muted)">PDF · MD · SOPs</text>
+
+        <line x1="138" y1="78" x2="170" y2="78" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arr-rag)"/>
+
+        <rect x="172" y="42" width="132" height="72" rx="10" fill="var(--card)" stroke="var(--line-strong)" stroke-width="1.5"/>
+        <text x="238" y="72" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--ink)">Chunk &amp; Embed</text>
+        <text x="238" y="92" text-anchor="middle" font-size="10.5" fill="var(--muted)">Vector DB Index</text>
+
+        <line x1="304" y1="78" x2="336" y2="78" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arr-rag)"/>
+
+        <rect x="338" y="28" width="194" height="100" rx="12" fill="var(--accent-tint)" stroke="var(--accent)" stroke-width="1.8"/>
+        <text x="435" y="60" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">Local LLM Core</text>
+        <text x="435" y="80" text-anchor="middle" font-size="10.5" fill="var(--text)">Hybrid RAG + Citations</text>
+        <text x="435" y="102" text-anchor="middle" font-size="10" font-family="var(--font-mono)" fill="var(--accent)">Agentic Tool Loop</text>
+
+        <path d="M 480 128 C 480 156, 390 156, 390 128" fill="none" stroke="var(--accent)" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#arr-rag)"/>
+        <text x="435" y="166" text-anchor="middle" font-size="9.5" fill="var(--muted)">Search · Extract · Verify</text>
+
+        <line x1="532" y1="78" x2="564" y2="78" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arr-rag)"/>
+
+        <rect x="566" y="42" width="182" height="72" rx="10" fill="var(--card)" stroke="var(--line-strong)" stroke-width="1.5"/>
+        <text x="657" y="72" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--ink)">Grounded Answer</text>
+        <text x="657" y="92" text-anchor="middle" font-size="10.5" fill="var(--muted)">Text · Voice (Whisper/TTS)</text>
+      </svg>
+    )}
+
+    {type === 'video-vlm' && (
+      <svg viewBox="0 0 760 170" class="w-full h-auto block" role="img" aria-label="Video and VLM behavior analysis pipeline diagram">
+        <defs>
+          <marker id="arr-vlm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
+          </marker>
+        </defs>
+        <rect x="10" y="44" width="130" height="74" rx="10" fill="var(--card)" stroke="var(--line-strong)" stroke-width="1.5"/>
+        <text x="75" y="74" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--ink)">Video Stream</text>
+        <text x="75" y="94" text-anchor="middle" font-size="10.5" fill="var(--muted)">Offline / On-site</text>
+
+        <line x1="140" y1="81" x2="174" y2="81" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arr-vlm)"/>
+
+        <rect x="176" y="44" width="152" height="74" rx="10" fill="var(--card)" stroke="var(--line-strong)" stroke-width="1.5"/>
+        <text x="252" y="74" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--ink)">Detect + Pose</text>
+        <text x="252" y="94" text-anchor="middle" font-size="10.5" fill="var(--muted)">YOLO-Pose · Tracking</text>
+
+        <line x1="328" y1="81" x2="362" y2="81" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arr-vlm)"/>
+
+        <rect x="364" y="44" width="156" height="74" rx="10" fill="var(--card)" stroke="var(--line-strong)" stroke-width="1.5"/>
+        <text x="442" y="74" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--ink)">Temporal Features</text>
+        <text x="442" y="94" text-anchor="middle" font-size="10.5" fill="var(--muted)">Key-frame Sampling</text>
+
+        <line x1="520" y1="81" x2="554" y2="81" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arr-vlm)"/>
+
+        <rect x="556" y="34" width="194" height="94" rx="12" fill="var(--accent-tint)" stroke="var(--accent)" stroke-width="1.8"/>
+        <text x="653" y="68" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">VLM Reasoning</text>
+        <text x="653" y="88" text-anchor="middle" font-size="10.5" fill="var(--text)">Activity Recognition</text>
+        <text x="653" y="108" text-anchor="middle" font-size="10" font-family="var(--font-mono)" fill="var(--accent)">Workflow Assessment</text>
+      </svg>
+    )}
+
+    {type === 'edge-ocr' && (
+      <svg viewBox="0 0 760 170" class="w-full h-auto block" role="img" aria-label="Edge AI OCR and detection deployment diagram">
+        <defs>
+          <marker id="arr-edge" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
+          </marker>
+        </defs>
+        <rect x="10" y="44" width="136" height="74" rx="10" fill="var(--card)" stroke="var(--line-strong)" stroke-width="1.5"/>
+        <text x="78" y="74" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--ink)">Camera / Docs</text>
+        <text x="78" y="94" text-anchor="middle" font-size="10.5" fill="var(--muted)">Plates · Labels · PDFs</text>
+
+        <line x1="146" y1="81" x2="178" y2="81" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arr-edge)"/>
+
+        <rect x="180" y="34" width="166" height="94" rx="10" fill="var(--card)" stroke="var(--line-strong)" stroke-width="1.5"/>
+        <text x="263" y="66" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--ink)">Vision Models</text>
+        <text x="263" y="86" text-anchor="middle" font-size="10.5" fill="var(--muted)">YOLO · OWL-ViT · DINO</text>
+        <text x="263" y="106" text-anchor="middle" font-size="10.5" fill="var(--muted)">OCR · LPR · Re-ID</text>
+
+        <line x1="346" y1="81" x2="378" y2="81" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arr-edge)"/>
+
+        <rect x="380" y="34" width="182" height="94" rx="12" fill="var(--accent-tint)" stroke="var(--accent)" stroke-width="1.8"/>
+        <text x="471" y="66" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">Edge Optimization</text>
+        <text x="471" y="86" text-anchor="middle" font-size="10.5" fill="var(--text)">OpenVINO · NVIDIA Jetson</text>
+        <text x="471" y="106" text-anchor="middle" font-size="10" font-family="var(--font-mono)" fill="var(--accent)">Linux · Docker · Bench</text>
+
+        <line x1="562" y1="81" x2="594" y2="81" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arr-edge)"/>
+
+        <rect x="596" y="44" width="154" height="74" rx="10" fill="var(--card)" stroke="var(--line-strong)" stroke-width="1.5"/>
+        <text x="673" y="74" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--ink)">Ops Integration</text>
+        <text x="673" y="94" text-anchor="middle" font-size="10.5" fill="var(--muted)">Validation &amp; Alerts</text>
+      </svg>
+    )}
+
+    {type === 'alma-disk' && (
+      <svg viewBox="0 0 760 170" class="w-full h-auto block" role="img" aria-label="ALMA protoplanetary disk substructure analysis diagram">
+        <defs>
+          <marker id="arr-alma" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
+          </marker>
+        </defs>
+        <!-- Stylized protoplanetary disk -->
+        <g transform="translate(105, 85)">
+          <ellipse cx="0" cy="0" rx="76" ry="44" fill="var(--dark-panel)" stroke="var(--line-strong)"/>
+          <ellipse cx="0" cy="0" rx="64" ry="36" fill="none" stroke="var(--accent-soft)" stroke-width="5" opacity="0.7"/>
+          <ellipse cx="0" cy="0" rx="46" ry="25" fill="none" stroke="var(--accent)" stroke-width="6" opacity="0.9"/>
+          <ellipse cx="0" cy="0" rx="28" ry="15" fill="none" stroke="var(--dark-panel-accent)" stroke-width="4" opacity="0.85"/>
+          <circle cx="0" cy="0" r="6" fill="#fff3df"/>
+        </g>
+        <line x1="192" y1="85" x2="232" y2="85" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arr-alma)"/>
+        <rect x="234" y="45" width="160" height="80" rx="10" fill="var(--card)" stroke="var(--line-strong)" stroke-width="1.5"/>
+        <text x="314" y="77" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--ink)">ALMA DSHARP</text>
+        <text x="314" y="97" text-anchor="middle" font-size="10.5" fill="var(--muted)">Radial Brightness Profile</text>
+        <line x1="394" y1="85" x2="434" y2="85" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arr-alma)"/>
+        <rect x="436" y="45" width="150" height="80" rx="10" fill="var(--card)" stroke="var(--line-strong)" stroke-width="1.5"/>
+        <text x="511" y="77" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--ink)">Signal Extraction</text>
+        <text x="511" y="97" text-anchor="middle" font-size="10.5" fill="var(--muted)">Rings · Gaps · Contrast</text>
+        <line x1="586" y1="85" x2="618" y2="85" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arr-alma)"/>
+        <rect x="620" y="45" width="130" height="80" rx="10" fill="var(--accent-tint)" stroke="var(--accent)" stroke-width="1.8"/>
+        <text x="685" y="77" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--ink)">Substructure</text>
+        <text x="685" y="97" text-anchor="middle" font-size="10.5" fill="var(--text)">Planet-Disk Clues</text>
+      </svg>
+    )}
+  </div>
+)}

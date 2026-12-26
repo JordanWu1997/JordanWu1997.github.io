@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28">
+  <!-- Curly pink tail -->
+  <path d="M21 20 C25 22, 27 18, 25 15 C24 13.5, 26 12, 27 13" fill="none" stroke="#e89cb0" stroke-width="1.6" stroke-linecap="round"/>
+  <!-- Cute plump white mouse body pointing up-left toward (3,3) click hotspot -->
+  <path d="M4 4 C6 3, 12 5, 17 10 C22 14, 23 19, 19 21 C15 23, 10 20, 7 15 C4.5 11, 3 6, 4 4 Z" fill="#ffffff" stroke="#2c2a27" stroke-width="1.35" stroke-linejoin="round"/>
+  <!-- Rounded mouse ears with pink inner -->
+  <circle cx="11.5" cy="7.5" r="3.4" fill="#ffffff" stroke="#2c2a27" stroke-width="1.2"/>
+  <circle cx="11.5" cy="7.5" r="1.7" fill="#f3a6b8"/>
+  <circle cx="7.5" cy="11.8" r="3.2" fill="#ffffff" stroke="#2c2a27" stroke-width="1.2"/>
+  <circle cx="7.5" cy="11.8" r="1.6" fill="#f3a6b8"/>
+  <!-- Little dark bead eye & pink nose right at hotspot -->
+  <circle cx="7.6" cy="7.2" r="1.05" fill="#181715"/>
+  <circle cx="3.6" cy="3.6" r="1.45" fill="#ec8ea4" stroke="#2c2a27" stroke-width="0.6"/>
+</svg>

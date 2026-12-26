@@ -1,0 +1,452 @@
+---
+interface Props {
+  title: string;
+  pages: string[];
+}
+
+const { title, pages } = Astro.props;
+---
+
+<div id="sheet-viewer" data-pages={JSON.stringify(pages)} class="space-y-4">
+  <!-- Toolbar -->
+  <div class="sticky top-16 z-20 rounded-xl border border-[var(--line)] bg-[var(--card)]/95 backdrop-blur-sm px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 shadow-[var(--shadow-sm)]">
+    <div class="flex items-center gap-1.5">
+      <button type="button" id="sv-prev" class="btn btn-secondary min-h-[2.35rem] sm:min-h-[2.1rem] py-1 px-3 text-xs" aria-label="Previous page">← Prev</button>
+      <span id="sv-indicator" class="px-2 text-xs font-mono text-[var(--muted)] tabular-nums">1 / {pages.length}</span>
+      <button type="button" id="sv-next" class="btn btn-secondary min-h-[2.35rem] sm:min-h-[2.1rem] py-1 px-3 text-xs" aria-label="Next page">Next →</button>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-1.5">
+      {pages.length > 1 && (
+        <button type="button" id="sv-spread" class="hidden md:inline-flex pill-filter py-1 px-3 text-xs" aria-pressed="false">
+          2-Page Spread
+        </button>
+      )}
+
+      <div class="inline-flex items-center rounded-lg border border-[var(--line)] overflow-hidden">
+        <button type="button" id="sv-zoom-out" class="min-h-[2.35rem] sm:min-h-0 px-3 sm:px-2.5 py-1 text-xs hover:bg-[var(--surface)]" aria-label="Zoom out">−</button>
+        <span id="sv-zoom-label" class="px-2 py-1 text-xs font-mono text-[var(--muted)] border-x border-[var(--line)] tabular-nums">100%</span>
+        <button type="button" id="sv-zoom-in" class="min-h-[2.35rem] sm:min-h-0 px-3 sm:px-2.5 py-1 text-xs hover:bg-[var(--surface)]" aria-label="Zoom in">+</button>
+      </div>
+
+      <select
+        id="sv-filter"
+        aria-label="Page color filter"
+        class="min-h-[2.35rem] sm:min-h-0 rounded-lg border border-[var(--line)] bg-[var(--surface)] px-2.5 py-1 text-xs text-[var(--ink)] cursor-pointer"
+      >
+        <option value="none">Original</option>
+        <option value="warm">Warm Paper</option>
+        <option value="invert">Night Invert</option>
+      </select>
+
+      <!-- Hands-Free Practice Controls: Auto-Scroll + BPM Metronome -->
+      <div class="inline-flex items-center gap-1 rounded-lg border border-[var(--line)] bg-[var(--surface)]/65 px-1.5 py-0.5">
+        <button
+          type="button"
+          id="sv-autoscroll-btn"
+          class="min-h-[2.1rem] sm:min-h-[1.8rem] px-2 rounded-md text-xs font-medium text-[var(--ink)] hover:bg-[var(--card)] cursor-pointer transition-colors"
+          aria-pressed="false"
+          title="Hands-free auto-scroll for playing instrument"
+        >
+          ▶ Scroll
+        </button>
+        <input
+          type="range"
+          id="sv-scroll-speed"
+          min="10"
+          max="90"
+          value="30"
+          aria-label="Auto-scroll speed"
+          class="w-14 accent-[var(--accent)] cursor-pointer"
+          title="Auto-scroll speed"
+        />
+      </div>
+
+      <div class="inline-flex items-center gap-1 rounded-lg border border-[var(--line)] bg-[var(--surface)]/65 px-1.5 py-0.5">
+        <button
+          type="button"
+          id="sv-metro-btn"
+          class="min-h-[2.1rem] sm:min-h-[1.8rem] px-2 rounded-md text-xs font-medium text-[var(--ink)] hover:bg-[var(--card)] cursor-pointer transition-colors inline-flex items-center gap-1.5"
+          aria-pressed="false"
+          title="Web Audio BPM Metronome (muted by default)"
+        >
+          <span id="sv-metro-dot" class="h-2 w-2 rounded-full bg-[var(--muted)]/50 transition-transform" aria-hidden="true"></span>
+          <span>♩ Metro</span>
+        </button>
+        <input
+          type="number"
+          id="sv-metro-bpm"
+          min="40"
+          max="208"
+          value="92"
+          aria-label="Metronome BPM"
+          class="w-12 rounded border border-[var(--line)] bg-[var(--card)] px-1.5 py-0.5 text-xs font-mono text-[var(--ink)] text-center"
+        />
+        <span class="text-[10px] font-mono text-[var(--muted)] pr-1">BPM</span>
+      </div>
+
+      <button type="button" id="sv-fullscreen" class="btn btn-secondary min-h-[2.35rem] sm:min-h-[2.1rem] py-1 px-3 text-xs">
+        Fullscreen
+      </button>
+    </div>
+  </div>
+
+  {pages.length > 1 && (
+    <p class="sm:hidden text-[11px] font-mono text-[var(--muted)] text-center">
+      ← Swipe sheet left / right to turn pages →
+    </p>
+  )}
+
+  <!-- Stage -->
+  <div
+    id="sv-stage"
+    class="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-3 md:p-6 overflow-auto min-h-[60vh] flex justify-center items-start"
+  >
+    <div id="sv-canvas" class="grid gap-4 items-start justify-center origin-top transition-transform duration-150" style="grid-template-columns: minmax(0, 1fr); width: 100%; max-width: 820px;">
+      {pages.map((src, idx) => (
+        <figure
+          class:list={['sv-page rounded-lg overflow-hidden border border-[var(--line)] sheet-paper shadow-[var(--shadow-md)]', idx > 0 && 'hidden']}
+          data-page-idx={idx}
+        >
+          <img
+            src={src}
+            alt={`${title} — Page ${idx + 1}`}
+            class="w-full h-auto block select-none"
+            loading={idx === 0 ? 'eager' : 'lazy'}
+          />
+        </figure>
+      ))}
+    </div>
+  </div>
+
+  <!-- Thumbnails -->
+  {pages.length > 1 && (
+    <div class="flex items-center gap-2.5 overflow-x-auto pb-1" aria-label="Page thumbnails">
+      {pages.map((src, idx) => (
+        <button
+          type="button"
+          class:list={[
+            'sv-thumb shrink-0 w-20 rounded-lg overflow-hidden border-2 p-0.5 bg-[var(--card)] cursor-pointer transition-all',
+            idx === 0 ? 'border-[var(--accent)] opacity-100' : 'border-transparent opacity-65 hover:opacity-100',
+          ]}
+          data-thumb-idx={idx}
+          aria-label={`Jump to page ${idx + 1}`}
+        >
+          <img src={src} alt={`Thumbnail page ${idx + 1}`} class="w-full aspect-[3/4] object-cover rounded" />
+          <span class="block text-[10px] font-mono text-[var(--muted)] py-0.5">p.{idx + 1}</span>
+        </button>
+      ))}
+    </div>
+  )}
+</div>
+
+<script>
+  const root = document.getElementById('sheet-viewer');
+  const stage = document.getElementById('sv-stage');
+  const canvas = document.getElementById('sv-canvas');
+  const pageEls = Array.from(document.querySelectorAll<HTMLElement>('.sv-page'));
+  const thumbEls = Array.from(document.querySelectorAll<HTMLButtonElement>('.sv-thumb'));
+  const indicator = document.getElementById('sv-indicator');
+  const prevBtn = document.getElementById('sv-prev') as HTMLButtonElement | null;
+  const nextBtn = document.getElementById('sv-next') as HTMLButtonElement | null;
+  const spreadBtn = document.getElementById('sv-spread') as HTMLButtonElement | null;
+  const zoomOutBtn = document.getElementById('sv-zoom-out');
+  const zoomInBtn = document.getElementById('sv-zoom-in');
+  const zoomLabel = document.getElementById('sv-zoom-label');
+  const filterSelect = document.getElementById('sv-filter') as HTMLSelectElement | null;
+  const fsBtn = document.getElementById('sv-fullscreen');
+
+  if (root && canvas && pageEls.length) {
+    let current = 0;
+    let spread = false;
+    let zoom = 100;
+    const total = pageEls.length;
+
+    // Track F4: Persist per-song practice tempo (BPM), auto-scroll speed & color filter in localStorage!
+    const prefKey = `sheet_prefs:${window.location.pathname}`;
+    const autoBtn = document.getElementById('sv-autoscroll-btn') as HTMLButtonElement | null;
+    const speedInput = document.getElementById('sv-scroll-speed') as HTMLInputElement | null;
+    const metroBtn = document.getElementById('sv-metro-btn') as HTMLButtonElement | null;
+    const metroDot = document.getElementById('sv-metro-dot');
+    const metroBpmInput = document.getElementById('sv-metro-bpm') as HTMLInputElement | null;
+
+    function loadSheetPrefs() {
+      try {
+        const raw = localStorage.getItem(prefKey);
+        if (!raw) return false;
+        const p = JSON.parse(raw);
+        if (metroBpmInput && p.bpm >= 40 && p.bpm <= 208) metroBpmInput.value = String(p.bpm);
+        if (speedInput && p.speed >= 10 && p.speed <= 90) speedInput.value = String(p.speed);
+        if (filterSelect && ['none', 'warm', 'invert'].includes(p.filter)) {
+          filterSelect.value = p.filter;
+          pageEls.forEach((el) => {
+            const img = el.querySelector('img');
+            if (!img) return;
+            img.classList.remove('sheet-filter-warm', 'sheet-filter-invert');
+            if (p.filter === 'warm') img.classList.add('sheet-filter-warm');
+            if (p.filter === 'invert') img.classList.add('sheet-filter-invert');
+          });
+        }
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    function saveSheetPrefs() {
+      try {
+        localStorage.setItem(
+          prefKey,
+          JSON.stringify({
+            bpm: Number(metroBpmInput?.value || '92'),
+            speed: Number(speedInput?.value || '30'),
+            filter: filterSelect?.value || 'none',
+          })
+        );
+      } catch {}
+    }
+
+    // Default to Warm Paper in dark mode only if user has no saved per-song preference
+    if (!loadSheetPrefs() && filterSelect && document.documentElement.classList.contains('dark')) {
+      filterSelect.value = 'warm';
+      pageEls.forEach((p) => p.querySelector('img')?.classList.add('sheet-filter-warm'));
+    }
+
+    function render() {
+      const visibleCount = spread && total > 1 ? 2 : 1;
+      const start = Math.min(current, Math.max(0, total - visibleCount));
+      current = start;
+      pageEls.forEach((el, i) => {
+        const show = i >= start && i < start + visibleCount;
+        el.classList.toggle('hidden', !show);
+      });
+      canvas!.style.gridTemplateColumns = visibleCount === 2 ? 'repeat(2, minmax(0, 1fr))' : 'minmax(0, 1fr)';
+      canvas!.style.maxWidth = visibleCount === 2 ? `${1200 * (zoom / 100)}px` : `${820 * (zoom / 100)}px`;
+      if (indicator) {
+        indicator.textContent =
+          visibleCount === 2 ? `${start + 1}–${Math.min(start + 2, total)} / ${total}` : `${start + 1} / ${total}`;
+      }
+      if (prevBtn) prevBtn.disabled = start === 0;
+      if (nextBtn) nextBtn.disabled = start + visibleCount >= total;
+      if (zoomLabel) zoomLabel.textContent = `${zoom}%`;
+      thumbEls.forEach((t, i) => {
+        const active = i >= start && i < start + visibleCount;
+        t.classList.toggle('border-[var(--accent)]', active);
+        t.classList.toggle('opacity-100', active);
+        t.classList.toggle('border-transparent', !active);
+        t.classList.toggle('opacity-65', !active);
+      });
+    }
+
+    prevBtn?.addEventListener('click', () => {
+      current = Math.max(0, current - (spread ? 2 : 1));
+      render();
+    });
+    nextBtn?.addEventListener('click', () => {
+      current = Math.min(total - 1, current + (spread ? 2 : 1));
+      render();
+    });
+    spreadBtn?.addEventListener('click', () => {
+      spread = !spread;
+      spreadBtn.setAttribute('aria-pressed', String(spread));
+      spreadBtn.classList.toggle('is-active', spread);
+      render();
+    });
+    zoomInBtn?.addEventListener('click', () => {
+      zoom = Math.min(200, zoom + 15);
+      render();
+    });
+    zoomOutBtn?.addEventListener('click', () => {
+      zoom = Math.max(60, zoom - 15);
+      render();
+    });
+    filterSelect?.addEventListener('change', () => {
+      const mode = filterSelect.value;
+      pageEls.forEach((el) => {
+        const img = el.querySelector('img');
+        if (!img) return;
+        img.classList.remove('sheet-filter-warm', 'sheet-filter-invert');
+        if (mode === 'warm') img.classList.add('sheet-filter-warm');
+        if (mode === 'invert') img.classList.add('sheet-filter-invert');
+      });
+      saveSheetPrefs();
+    });
+    thumbEls.forEach((t) => {
+      t.addEventListener('click', () => {
+        current = Number(t.dataset.thumbIdx || '0');
+        render();
+      });
+    });
+    fsBtn?.addEventListener('click', () => {
+      if (!document.fullscreenElement) stage?.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    });
+
+    // Touch-Swipe Page Turning for Phones & Tablets
+    let touchStartX = 0;
+    let touchStartY = 0;
+    stage?.addEventListener(
+      'touchstart',
+      (e) => {
+        if (e.touches.length !== 1) return;
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+      },
+      { passive: true }
+    );
+    stage?.addEventListener(
+      'touchend',
+      (e) => {
+        if (e.changedTouches.length !== 1 || total <= 1) return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+        if (Math.abs(dx) > 54 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          if (dx < 0) current = Math.min(total - 1, current + (spread ? 2 : 1));
+          else current = Math.max(0, current - (spread ? 2 : 1));
+          render();
+        }
+      },
+      { passive: true }
+    );
+
+    // Hands-Free Auto-Scroll (rAF delta-timed so speed is smooth across 60/120Hz displays)
+    let autoScrolling = false;
+    let autoRaf = 0;
+    let lastScrollTs = 0;
+    let scrollCarry = 0;
+
+    speedInput?.addEventListener('change', saveSheetPrefs);
+
+    function stopAutoScroll() {
+      autoScrolling = false;
+      cancelAnimationFrame(autoRaf);
+      if (autoBtn) {
+        autoBtn.textContent = '▶ Scroll';
+        autoBtn.setAttribute('aria-pressed', 'false');
+        autoBtn.classList.remove('bg-[var(--accent)]', 'text-white', 'dark:text-[#141413]');
+      }
+    }
+
+    function autoScrollStep(ts: number) {
+      if (!autoScrolling) return;
+      if (!lastScrollTs) lastScrollTs = ts;
+      const dt = Math.min(0.1, (ts - lastScrollTs) / 1000);
+      lastScrollTs = ts;
+      const pxPerSec = Number(speedInput?.value || '30');
+      scrollCarry += pxPerSec * dt;
+      const stepPx = Math.floor(scrollCarry);
+      if (stepPx >= 1) {
+        scrollCarry -= stepPx;
+        const inFs = Boolean(document.fullscreenElement);
+        if (inFs && stage) {
+          stage.scrollTop += stepPx;
+        } else {
+          window.scrollBy(0, stepPx);
+        }
+      }
+      autoRaf = requestAnimationFrame(autoScrollStep);
+    }
+
+    autoBtn?.addEventListener('click', () => {
+      if (autoScrolling) {
+        stopAutoScroll();
+      } else {
+        autoScrolling = true;
+        lastScrollTs = 0;
+        scrollCarry = 0;
+        autoBtn.textContent = '⏸ Scroll';
+        autoBtn.setAttribute('aria-pressed', 'true');
+        autoBtn.classList.add('bg-[var(--accent)]', 'text-white', 'dark:text-[#141413]');
+        autoRaf = requestAnimationFrame(autoScrollStep);
+      }
+    });
+
+    // BPM Metronome (Web Audio API — zero external assets, muted by default, 4/4 accented downbeat)
+    let metroTimer: number | null = null;
+    let metroAudioCtx: AudioContext | null = null;
+    let metroBeat = 0;
+
+    function playMetroClick(accent: boolean) {
+      try {
+        const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!metroAudioCtx) metroAudioCtx = new AudioCtx();
+        if (metroAudioCtx.state === 'suspended') metroAudioCtx.resume();
+        const now = metroAudioCtx.currentTime;
+        const osc = metroAudioCtx.createOscillator();
+        const gain = metroAudioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(accent ? 1120 : 820, now);
+        gain.gain.setValueAtTime(accent ? 0.22 : 0.13, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+        osc.connect(gain);
+        gain.connect(metroAudioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.05);
+      } catch {}
+      if (metroDot) {
+        metroDot.style.backgroundColor = accent ? 'var(--accent)' : 'var(--ok)';
+        metroDot.style.transform = 'scale(1.45)';
+        setTimeout(() => {
+          metroDot.style.transform = 'scale(1)';
+        }, 90);
+      }
+    }
+
+    function stopMetronome() {
+      if (metroTimer !== null) {
+        clearInterval(metroTimer);
+        metroTimer = null;
+      }
+      if (metroBtn) {
+        metroBtn.setAttribute('aria-pressed', 'false');
+        metroBtn.classList.remove('bg-[var(--accent-tint)]', 'text-[var(--accent)]');
+      }
+      if (metroDot) metroDot.style.backgroundColor = '';
+    }
+
+    function startMetronome() {
+      stopMetronome();
+      const bpm = Math.max(40, Math.min(208, Number(metroBpmInput?.value || '92') || 92));
+      if (metroBpmInput) metroBpmInput.value = String(bpm);
+      metroBeat = 0;
+      if (metroBtn) {
+        metroBtn.setAttribute('aria-pressed', 'true');
+        metroBtn.classList.add('bg-[var(--accent-tint)]', 'text-[var(--accent)]');
+      }
+      playMetroClick(true);
+      metroBeat = 1;
+      metroTimer = window.setInterval(() => {
+        playMetroClick(metroBeat % 4 === 0);
+        metroBeat += 1;
+      }, Math.round(60000 / bpm));
+    }
+
+    metroBtn?.addEventListener('click', () => {
+      if (metroTimer !== null) stopMetronome();
+      else startMetronome();
+    });
+    metroBpmInput?.addEventListener('change', () => {
+      saveSheetPrefs();
+      if (metroTimer !== null) startMetronome();
+    });
+
+    window.addEventListener('pagehide', () => {
+      stopAutoScroll();
+      stopMetronome();
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLSelectElement) return;
+      if (e.key === 'ArrowLeft') {
+        current = Math.max(0, current - (spread ? 2 : 1));
+        render();
+      } else if (e.key === 'ArrowRight') {
+        current = Math.min(total - 1, current + (spread ? 2 : 1));
+        render();
+      }
+    });
+
+    render();
+  }
+</script>

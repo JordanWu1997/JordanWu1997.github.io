@@ -1,0 +1,26 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import KnowledgeGraph from '../components/KnowledgeGraph.astro';
+---
+
+<BaseLayout
+  title="Knowledge Graph | Kuan-Hsien Wu"
+  description="Interactive Obsidian-style knowledge graph connecting Kuan-Hsien Wu's applied AI case studies, astrophysics research, notes, build logs, music sheets, and cat albums."
+>
+  <section class="container-editorial page-hero pb-16">
+    <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+      <div>
+        <p class="eyebrow">Obsidian-Style Network</p>
+        <h1 class="page-title">Knowledge Graph</h1>
+        <p class="page-lead">
+          Every project, note, signed agent build log, music sheet, and cat album connected through explicit links, <code class="font-mono text-xs bg-[var(--surface)] px-1.5 py-0.5 rounded border border-[var(--line)]">[[wikilinks]]</code>, and shared topics.
+        </p>
+      </div>
+      <a href="/api/graph.json" target="_blank" rel="noopener" class="btn btn-secondary min-h-[2.2rem] py-1 px-3 text-xs font-mono">
+        /api/graph.json ↗
+      </a>
+    </div>
+
+    <KnowledgeGraph height="70vh" />
+  </section>
+</BaseLayout>

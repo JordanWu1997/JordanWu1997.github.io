@@ -1,0 +1,110 @@
+[
+  {
+    "src": "/images/local-ai.jpg",
+    "alt": "Local AI workstation with knowledge retrieval visualization",
+    "caption": "On-Premises Local LLM & Expert Systems",
+    "href": "/work/local-llm-rag-agentic/"
+  },
+  {
+    "src": "/images/computer-vision.jpg",
+    "alt": "Industrial camera with object detection boxes around packages",
+    "caption": "Computer Vision & Object Detection Pipelines",
+    "href": "/work/cv-application/"
+  },
+  {
+    "src": "/images/behavior-analysis.jpg",
+    "alt": "Pose landmarks and movement trajectory analysis",
+    "caption": "Video & Behavior Analysis (YOLO-Pose + VLM)",
+    "href": "/work/video-behavior-vlm/"
+  },
+  {
+    "src": "/images/recognition-ocr.jpg",
+    "alt": "Machine vision camera examining documents and license plates",
+    "caption": "License Plate Recognition & Document OCR",
+    "href": "/work/lpr-ocr-edge-deployment/"
+  },
+  {
+    "src": "/images/edge-ai.jpg",
+    "alt": "Embedded AI board and camera on test bench",
+    "caption": "Edge AI Deployment (OpenVINO & NVIDIA Jetson)",
+    "href": "/work/lpr-ocr-edge-deployment/"
+  },
+  {
+    "src": "/images/data-analytics.jpg",
+    "alt": "Trajectory visualization and statistical histogram",
+    "caption": "Aerial Trajectory Analytics & Data Engineering",
+    "href": "/work/analytics-and-leadership/"
+  },
+  {
+    "src": "/images/speech-ai.jpg",
+    "alt": "Microphone and audio waveform workstation",
+    "caption": "Speech & Multimodal Interfaces (Whisper / TTS)",
+    "href": "/work/local-llm-rag-agentic/"
+  },
+  {
+    "src": "/images/technical-leadership.jpg",
+    "alt": "Team discussing engineering architecture and plans",
+    "caption": "Technical Leadership & ISO/IEC 27001 Practices",
+    "href": "/work/analytics-and-leadership/"
+  },
+  {
+    "src": "/images/llm-application.jpg",
+    "alt": "Local Ollama LLM utilities desk",
+    "caption": "Local LLM Applications (Python & Ollama)",
+    "href": "/work/llm-application/"
+  },
+  {
+    "src": "/images/aheadway.jpg",
+    "alt": "Minimalist compass and laptop on studio desk",
+    "caption": "AheadWay — Independent Software Tooling",
+    "href": "/work/aheadway/"
+  },
+  {
+    "src": "/images/vim-tmux-config.jpg",
+    "alt": "Mechanical keyboard and split terminal panes",
+    "caption": "Vim, Neovim & tmux Keyboard-Driven Workflow",
+    "href": "/work/vim-tmux-config/"
+  },
+  {
+    "src": "/images/i3-sway-config.jpg",
+    "alt": "Dual-monitor Linux tiling window manager desktop",
+    "caption": "i3 & Sway Minimalist Linux Desktop",
+    "href": "/work/i3-sway-config/"
+  },
+  {
+    "src": "/images/knowledge-base.jpg",
+    "alt": "Open notebook with glowing constellation connections",
+    "caption": "Personal Knowledge Base & Linked Notes",
+    "href": "/work/knowledge-base/"
+  },
+  {
+    "src": "/images/observatory.jpg",
+    "alt": "Radio telescope dish beneath a star-filled desert sky",
+    "caption": "Protoplanetary Disk Substructure (ALMA DSHARP)",
+    "href": "/work/protoplanetary-disk-substructure/"
+  },
+  {
+    "src": "/images/hd163296-modeling.jpg",
+    "alt": "Concentric protoplanetary dust rings around young star",
+    "caption": "Radiative Transfer Modeling of HD 163296",
+    "href": "/work/hd163296-modeling/"
+  },
+  {
+    "src": "/images/young-stellar-object-identifier.jpg",
+    "alt": "Newborn protostars shining through cosmic dust lanes",
+    "caption": "Young Stellar Object Multi-Band Classification",
+    "href": "/work/young-stellar-object-identifier/"
+  },
+  {
+    "src": "/images/numerical-analysis.jpg",
+    "alt": "Glowing amber differential equation phase curves",
+    "caption": "Computational Physics & Numerical Analysis",
+    "href": "/work/numerical-analysis/"
+  },
+  {
+    "src": "/images/waveguide-simulation.jpg",
+    "alt": "Electromagnetic standing wave inside metallic waveguide",
+    "caption": "Electromagnetic Waveguide Mode Simulation",
+    "href": "/work/waveguide-simulation/"
+  }
+]
