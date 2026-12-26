@@ -22,7 +22,7 @@ export const SITE = {
   title: 'Kuan-Hsien Wu — Applied AI & Data Science',
   description:
     'Applied AI & Data Science portfolio, blog, and personal collections of Kuan-Hsien Wu (Jordan Wu). From astrophysics research to production computer vision, local LLMs, and agentic AI.',
-  url: process.env.SITE_URL || 'https://instance-20260808-0733.tail443eb6.ts.net',
+  url: process.env.SITE_URL || 'https://www.jordankhwu.dev',
   showcaseOnly,
   liveObservatoryUrl,
   location: 'New Taipei City, Taiwan',

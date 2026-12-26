@@ -34,18 +34,21 @@ jobs:
         env:
           SITE_URL: https://jordanwu1997.github.io
           PUBLIC_SHOWCASE_ONLY: '1'
-          LIVE_OBSERVATORY_URL: ${{ vars.LIVE_OBSERVATORY_URL }}
+          LIVE_OBSERVATORY_URL: ${{ vars.LIVE_OBSERVATORY_URL || 'https://www.jordankhwu.dev' }}
         run: npm run build
 
       - name: Configure GitHub Pages
+        if: github.repository == 'JordanWu1997/JordanWu1997.github.io'
         uses: actions/configure-pages@v5
 
       - name: Upload Pages artifact
+        if: github.repository == 'JordanWu1997/JordanWu1997.github.io'
         uses: actions/upload-pages-artifact@v3
         with:
           path: dist
 
   deploy:
+    if: github.repository == 'JordanWu1997/JordanWu1997.github.io'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

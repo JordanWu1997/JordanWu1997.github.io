@@ -7052,13 +7052,33 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       studioGuideCard?.classList.remove('hidden');
     }
   }
+  let currentAuthMethod = '';
+  const studioLogoutBtn = document.getElementById('studio-logout');
+  function updateAuthUI(status: any) {
+    currentAuthMethod = String(status?.auth_method || '');
+    if (studioLogoutBtn) {
+      if (currentAuthMethod === 'cloudflare_access') {
+        studioLogoutBtn.textContent = 'Logout (Cloudflare Access)';
+        studioLogoutBtn.title = status?.user_email ? `Signed in via Cloudflare Access (${status.user_email})` : 'Signed in via Cloudflare Access';
+      } else {
+        studioLogoutBtn.textContent = 'Logout';
+        studioLogoutBtn.title = 'Signed in via local TOTP session';
+      }
+    }
+  }
   document.getElementById('use-passphrase-btn')?.addEventListener('click', () => {
     deviceTrusted = false;
     showLogin();
     loginPw?.focus();
   });
-  document.getElementById('studio-logout')?.addEventListener('click', async () => {
-    await fetch('/api/auth/logout', { method: 'POST' });
+  studioLogoutBtn?.addEventListener('click', async () => {
+    const res = await fetch('/api/auth/logout', { method: 'POST' }).catch(() => null);
+    const data = res ? await res.json().catch(() => ({})) : {};
+    if (currentAuthMethod === 'cloudflare_access' || data.cf_logout_url) {
+      window.location.href = data.cf_logout_url || '/cdn-cgi/access/logout';
+      return;
+    }
+    currentAuthMethod = '';
     showLogin();
   });
 
@@ -7080,6 +7100,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       return;
     }
     deviceTrusted = Boolean(data.device_trusted);
+    updateAuthUI({ auth_method: 'totp' });
     showApp();
     await handleDeepLink();
   });
@@ -7142,6 +7163,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     .then((r) => r.json())
     .then(async (status) => {
       deviceTrusted = Boolean(status.device_trusted);
+      updateAuthUI(status);
       if (!status.configured) loginUnconf?.classList.remove('hidden');
       if (status.authenticated) { showApp(); await handleDeepLink(); }
       else showLogin();

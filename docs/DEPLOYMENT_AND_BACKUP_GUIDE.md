@@ -117,6 +117,29 @@ systemctl --user restart khw-web.service
 - **Network:** Ensure **WebSockets** is ON.
 - **Caching:** Do **not** cache `/api/*` or HTML (`server.py` already emits `Cache-Control: no-cache` on HTML and `no-store` on APIs so fresh Studio publishes show immediately!).
 
+### 2.7 Cloudflare Access Owner Auth *(Free for up to 50 users, coexists with TOTP!)*
+Purrfolio supports **Dual-Auth**: you can log in once via **Cloudflare Access** (Email 6-digit OTP or Sign in with Google) on your public domain while keeping your existing **Passphrase + Google Authenticator TOTP** active as a local/Tailscale fallback!
+
+1. Open **Cloudflare One (`https://one.dash.cloudflare.com/`) → Access → Applications → Add an application → Self-hosted**.
+2. Name it **`Purrfolio Studio`** and set **Session Duration** (e.g., `7 days` or `1 month`).
+3. Under **Application domain**, add **2 paths** on your domain (do **not** protect `/` or `/api/chat` so public visitors stay unaffected!):
+   - `yourdomain.com` · Path: `studio` *(covers `/studio` and `/studio/*`)*
+   - `yourdomain.com` · Path: `api/edit` *(covers `/api/edit/*`)*
+4. Add a Policy:
+   - **Policy name:** `Owner Only` · **Action:** `Allow`
+   - **Include → Emails:** `jordankhwu@gmail.com` *(your email)*
+5. Under **Login methods**, enable **One-time PIN** (zero setup) and/or **Google** (under **Settings → Authentication → Login methods**).
+6. Save the application, then copy two values from Cloudflare One:
+   - Your **Team Domain** (found in **Settings → Custom Pages** or top bar, e.g., `myteam.cloudflareaccess.com`)
+   - The **Application Audience (AUD) Tag** (shown on your `Purrfolio Studio` app page)
+7. Add those 3 lines to `/home/ubuntu/Desktop/Web/.env` (mode `0600`, gitignored):
+   ```env
+   CF_ACCESS_TEAM_DOMAIN=myteam.cloudflareaccess.com
+   CF_ACCESS_AUD=<paste-your-64-char-AUD-tag>
+   CF_ACCESS_ALLOWED_EMAIL=jordankhwu@gmail.com
+   ```
+8. `server.py` reads `.env` dynamically and cryptographically verifies Cloudflare's signed RS256 `CF_Authorization` cookie & `Cf-Access-Jwt-Assertion` header against `https://<team>.cloudflareaccess.com/cdn-cgi/access/certs` — **zero double-login**, and once signed in at `/studio`, the Edit pencil icon, Inline Editor, QuickSpark, and Noir `AI Edit` unlock automatically across every page!
+
 ---
 
 ## Part 3 — Automated Whole-Project Backup to Google Drive (`rclone`)

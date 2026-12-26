@@ -2,11 +2,13 @@
 
 ### Kuan-Hsien Wu’s Agent-Native Personal Observatory, Portfolio & Second Brain
 
-> **Purrfolio** (*Purr* + *Portfolio*) is an offline-first, AI-native personal website combining an editorial portfolio, Obsidian-linked bilingual knowledge base, Jupyter/Notion Co-Work Studio, live Hybrid RAG + MCP server, and **Noir** — a 2.5D physics-governed autonomous observatory cat — served from a single-port zero-dependency Python sidecar behind Tailscale Funnel.
+> **Purrfolio** (*Purr* + *Portfolio*) is an offline-first, AI-native personal website combining an editorial portfolio, Obsidian-linked bilingual knowledge base, Jupyter/Notion Co-Work Studio, live Hybrid RAG + MCP server, and **Noir** — a 2.5D physics-governed autonomous observatory cat — served from a single-port Python sidecar behind Cloudflare Tunnel + Cloudflare Access with a private Tailscale LLM backend.
 
+[![Live Observatory](https://img.shields.io/badge/Live_Observatory-www.jordankhwu.dev-10B981?logo=cloudflare&logoColor=white)](https://www.jordankhwu.dev)
+[![Static Showcase](https://img.shields.io/badge/GitHub_Pages-jordanwu1997.github.io-24292F?logo=github&logoColor=white)](https://jordanwu1997.github.io)
 [![Astro 5](https://img.shields.io/badge/Astro-5.x-BC52EE?logo=astro&logoColor=white)](https://astro.build)
 [![Tailwind CSS v4](https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
-[![Python 3 Sidecar](https://img.shields.io/badge/Python_3-Zero--Dep_Sidecar-3776AB?logo=python&logoColor=white)](./server.py)
+[![Python 3 Sidecar](https://img.shields.io/badge/Python_3-Sidecar-3776AB?logo=python&logoColor=white)](./server.py)
 [![MCP JSON-RPC 2.0](https://img.shields.io/badge/MCP-JSON--RPC_2.0-10B981)](#agent--machine-readable-endpoints)
 [![Dual-Track SOP](https://img.shields.io/badge/Verified-PC_%2B_Phone_%2B_Visual_E2E-D97757)](#verification-pipeline-pc--phone-sop)
 

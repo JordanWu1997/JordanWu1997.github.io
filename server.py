@@ -1,14 +1,14 @@
-"""Zero-dependency static server, Tailscale LLM proxy, and TOTP-protected Agent Co-Work Studio API.
+"""Static server, Tailscale LLM proxy, and Dual-Auth (Cloudflare Access + TOTP) Agent Co-Work Studio API.
 
 Serves the built Astro site in `dist/` on a single port (default 8000) and exposes:
   Public endpoints:
     - GET    /api/health              -> checks reachability of LLM_BASE_URL/models
     - POST   /api/chat                -> rate-limited, grounded RAG chat proxy using dist/llms-full.txt
-    - GET    /api/auth/status         -> { authenticated, configured, device_trusted }
+    - GET    /api/auth/status         -> { authenticated, configured, auth_method, cf_access_enabled, device_trusted }
     - POST   /api/auth/login          -> verifies (passphrase or trusted device cookie) + TOTP code
     - POST   /api/auth/logout         -> clears session cookie (preserves trusted device cookie)
 
-  Authenticated endpoints (require valid studio_session cookie):
+  Authenticated endpoints (require verified Cloudflare Access JWT OR valid studio_session cookie):
     - POST   /api/auth/revoke-devices -> rotates device_secret & clears all remembered browsers
     - GET    /api/edit/files          -> list Markdown entries by collection
     - GET    /api/edit/file           -> read a Markdown entry (?path=src/content/...)
@@ -78,8 +78,30 @@ ALLOWED_SITE_KEYS = {'subtagline', 'heroIntro', 'aboutBio'}
 
 SESSION_COOKIE = 'studio_session'
 DEVICE_COOKIE = 'studio_device'
+CF_ACCESS_COOKIE = 'CF_Authorization'
 SESSION_TTL = 12 * 3600       # 12 hours
 DEVICE_TTL = 30 * 24 * 3600   # 30 days
+CF_JWKS_TTL = 3600            # 1 hour cache for Cloudflare Access public keys
+CF_JWKS_MIN_REFRESH = 30      # minimum seconds between forced JWKS refreshes
+
+_cf_jwks_lock = threading.Lock()
+_cf_jwks_cache: dict[str, object] = {
+    'issuer': '',
+    'fetched_at': 0.0,
+    'keys': {},
+}
+
+try:
+    from cryptography import x509 as _cf_x509
+    from cryptography.hazmat.primitives import hashes as _cf_hashes
+    from cryptography.hazmat.primitives.asymmetric import padding as _cf_padding, rsa as _cf_rsa
+    _CRYPTOGRAPHY_AVAILABLE = True
+except Exception:
+    _cf_x509 = None
+    _cf_hashes = None
+    _cf_padding = None
+    _cf_rsa = None
+    _CRYPTOGRAPHY_AVAILABLE = False
 
 
 def read_dotenv(path: Path = ENV_FILE) -> dict[str, str]:
@@ -720,6 +742,215 @@ def load_auth_config() -> dict | None:
     except Exception:
         pass
     return None
+
+
+def _b64url_decode(segment: str) -> bytes:
+    pad = '=' * ((4 - len(segment) % 4) % 4)
+    return base64.urlsafe_b64decode(segment + pad)
+
+
+def load_cf_access_config() -> dict | None:
+    """Load optional Cloudflare Access JWT verification settings from environment / .env.
+
+    Fail-closed: all three of CF_ACCESS_TEAM_DOMAIN, CF_ACCESS_AUD, and
+    CF_ACCESS_ALLOWED_EMAIL must be non-empty for Cloudflare Access auth to activate.
+    """
+    raw_team = get_env('CF_ACCESS_TEAM_DOMAIN', '')
+    raw_aud = get_env('CF_ACCESS_AUD', '')
+    raw_emails = get_env('CF_ACCESS_ALLOWED_EMAIL', '')
+    if not (raw_team and raw_aud and raw_emails):
+        return None
+
+    team_host = re.sub(r'^https?://', '', raw_team.strip(), flags=re.IGNORECASE).split('/', 1)[0].strip().lower()
+    if not team_host:
+        return None
+    if '.' not in team_host:
+        team_host = f'{team_host}.cloudflareaccess.com'
+
+    auds = [a.strip() for a in raw_aud.split(',') if a.strip()]
+    emails = [e.strip().lower() for e in raw_emails.split(',') if e.strip() and '@' in e]
+    if not auds or not emails:
+        return None
+
+    issuer = f'https://{team_host}'
+    return {
+        'team_host': team_host,
+        'issuer': issuer,
+        'certs_url': f'{issuer}/cdn-cgi/access/certs',
+        'auds': auds,
+        'emails': emails,
+    }
+
+
+def _parse_cf_jwks_payload(payload: dict) -> dict[str, object]:
+    """Parse Cloudflare /cdn-cgi/access/certs JSON into a {kid: RSAPublicKey} dict."""
+    keys: dict[str, object] = {}
+    if not _CRYPTOGRAPHY_AVAILABLE or not isinstance(payload, dict):
+        return keys
+
+    for jwk in payload.get('keys') or []:
+        if not isinstance(jwk, dict) or jwk.get('kty') != 'RSA':
+            continue
+        kid = str(jwk.get('kid') or '').strip()
+        n_b64 = str(jwk.get('n') or '').strip()
+        e_b64 = str(jwk.get('e') or '').strip()
+        if not (kid and n_b64 and e_b64):
+            continue
+        try:
+            n_int = int.from_bytes(_b64url_decode(n_b64), 'big')
+            e_int = int.from_bytes(_b64url_decode(e_b64), 'big')
+            keys[kid] = _cf_rsa.RSAPublicNumbers(e_int, n_int).public_key()
+        except Exception:
+            continue
+
+    for cert_entry in payload.get('public_certs') or []:
+        if not isinstance(cert_entry, dict):
+            continue
+        kid = str(cert_entry.get('kid') or '').strip()
+        pem = str(cert_entry.get('cert') or '').strip()
+        if not kid or not pem or kid in keys:
+            continue
+        try:
+            cert = _cf_x509.load_pem_x509_certificate(pem.encode('utf-8'))
+            keys[kid] = cert.public_key()
+        except Exception:
+            continue
+
+    return keys
+
+
+def _get_cf_access_public_key(cfg: dict, kid: str):
+    """Fetch & cache Cloudflare Access RSA public keys, refreshing on unknown kid."""
+    now = time.time()
+    issuer = cfg['issuer']
+
+    with _cf_jwks_lock:
+        cached_issuer = str(_cf_jwks_cache.get('issuer') or '')
+        fetched_at = float(_cf_jwks_cache.get('fetched_at') or 0.0)
+        cached_keys = _cf_jwks_cache.get('keys')
+        if not isinstance(cached_keys, dict):
+            cached_keys = {}
+        fresh = (cached_issuer == issuer) and ((now - fetched_at) < CF_JWKS_TTL)
+        if fresh and kid in cached_keys:
+            return cached_keys[kid]
+        if (cached_issuer == issuer) and ((now - fetched_at) < CF_JWKS_MIN_REFRESH) and cached_keys:
+            return cached_keys.get(kid)
+
+    # Fetch outside lock to avoid stalling concurrent requests
+    try:
+        req = urllib.request.Request(
+            cfg['certs_url'],
+            headers={'Accept': 'application/json', 'User-Agent': 'Purrfolio-CFAccess/1.0'},
+            method='GET',
+        )
+        with urllib.request.urlopen(req, timeout=5.0) as resp:
+            raw = resp.read(256 * 1024).decode('utf-8', errors='replace')
+        parsed = json.loads(raw)
+        new_keys = _parse_cf_jwks_payload(parsed)
+    except Exception:
+        new_keys = {}
+
+    with _cf_jwks_lock:
+        if new_keys:
+            _cf_jwks_cache['issuer'] = issuer
+            _cf_jwks_cache['fetched_at'] = time.time()
+            _cf_jwks_cache['keys'] = new_keys
+            return new_keys.get(kid)
+        # Keep prior cache if refresh failed temporarily
+        prev = _cf_jwks_cache.get('keys')
+        if _cf_jwks_cache.get('issuer') == issuer and isinstance(prev, dict):
+            return prev.get(kid)
+    return None
+
+
+def verify_cloudflare_access_jwt(
+    token: str,
+    cfg: dict | None = None,
+    jwks_override: dict[str, object] | None = None,
+) -> dict | None:
+    """Cryptographically verify a Cloudflare Access RS256 JWT (header or CF_Authorization cookie).
+
+    Returns {'email': ..., 'sub': ..., 'exp': ...} when valid, or None on any failure.
+    """
+    if not token or not isinstance(token, str) or len(token) > 8192:
+        return None
+    if not _CRYPTOGRAPHY_AVAILABLE:
+        return None
+    if cfg is None:
+        cfg = load_cf_access_config()
+    if not cfg:
+        return None
+
+    parts = token.strip().split('.')
+    if len(parts) != 3:
+        return None
+    header_b64, payload_b64, sig_b64 = parts
+
+    try:
+        header = json.loads(_b64url_decode(header_b64).decode('utf-8'))
+        payload = json.loads(_b64url_decode(payload_b64).decode('utf-8'))
+        signature = _b64url_decode(sig_b64)
+    except Exception:
+        return None
+
+    if not isinstance(header, dict) or not isinstance(payload, dict):
+        return None
+    # Strictly enforce RS256 — reject alg=none, HS256, etc.
+    if header.get('alg') != 'RS256':
+        return None
+    kid = str(header.get('kid') or '').strip()
+    if not kid:
+        return None
+
+    # Validate issuer
+    iss = str(payload.get('iss') or '').strip().rstrip('/')
+    if not iss or not hmac.compare_digest(iss, cfg['issuer']):
+        return None
+
+    # Validate audience (may be a string or list of strings)
+    aud_claim = payload.get('aud')
+    if isinstance(aud_claim, str):
+        token_auds = [aud_claim]
+    elif isinstance(aud_claim, list):
+        token_auds = [str(a) for a in aud_claim if isinstance(a, str)]
+    else:
+        token_auds = []
+    if not any(hmac.compare_digest(ta, ca) for ta in token_auds for ca in cfg['auds']):
+        return None
+
+    # Validate expiration / not-before with small 30s clock-skew tolerance
+    now = time.time()
+    exp = payload.get('exp')
+    if not isinstance(exp, (int, float)) or now > float(exp) + 30.0:
+        return None
+    nbf = payload.get('nbf')
+    if nbf is not None and (not isinstance(nbf, (int, float)) or now + 30.0 < float(nbf)):
+        return None
+
+    # Validate owner email allowlist
+    email = str(payload.get('email') or '').strip().lower()
+    if not email or not any(hmac.compare_digest(email, allowed) for allowed in cfg['emails']):
+        return None
+
+    # Cryptographically verify RS256 signature
+    if jwks_override is not None:
+        pub_key = jwks_override.get(kid)
+    else:
+        pub_key = _get_cf_access_public_key(cfg, kid)
+    if pub_key is None:
+        return None
+
+    signing_input = f'{header_b64}.{payload_b64}'.encode('ascii')
+    try:
+        pub_key.verify(signature, signing_input, _cf_padding.PKCS1v15(), _cf_hashes.SHA256())
+    except Exception:
+        return None
+
+    return {
+        'email': email,
+        'sub': str(payload.get('sub') or ''),
+        'exp': float(exp),
+    }
 
 
 def init_auth(force: bool = False, passphrase: str | None = None) -> None:
@@ -3570,11 +3801,15 @@ class PortfolioHandler(SimpleHTTPRequestHandler):
     dist_dir: Path = DEFAULT_DIST
 
     def _client_ip(self) -> str:
+        cf_ip = (self.headers.get('CF-Connecting-IP') or '').strip()
+        if cf_ip:
+            return cf_ip
         return self.headers.get('X-Forwarded-For', self.client_address[0]).split(',')[0].strip()
 
     def _is_https(self) -> bool:
         proto = self.headers.get('X-Forwarded-Proto', '').lower()
-        return proto == 'https' or 'Tailscale-Funnel-Request' in self.headers
+        cf_visitor = self.headers.get('CF-Visitor', '').lower()
+        return proto == 'https' or '"https"' in cf_visitor or 'Tailscale-Funnel-Request' in self.headers
 
     def _same_origin_ok(self) -> bool:
         origin = self.headers.get('Origin')
@@ -3596,12 +3831,37 @@ class PortfolioHandler(SimpleHTTPRequestHandler):
         morsel = c.get(name)
         return morsel.value if morsel else ''
 
-    def _session_valid(self) -> bool:
+    def _cf_access_identity(self) -> dict | None:
+        cf_cfg = load_cf_access_config()
+        if not cf_cfg:
+            return None
+        candidates: list[str] = []
+        hdr_tok = (self.headers.get('Cf-Access-Jwt-Assertion') or '').strip()
+        if hdr_tok:
+            candidates.append(hdr_tok)
+        cookie_tok = self._get_cookie(CF_ACCESS_COOKIE).strip()
+        if cookie_tok and cookie_tok not in candidates:
+            candidates.append(cookie_tok)
+        for tok in candidates:
+            verified = verify_cloudflare_access_jwt(tok, cf_cfg)
+            if verified:
+                return verified
+        return None
+
+    def _auth_identity(self) -> tuple[bool, str, str]:
+        """Dual-Auth: accepts either a verified Cloudflare Access JWT OR a local TOTP session."""
+        cf_ident = self._cf_access_identity()
+        if cf_ident:
+            return True, 'cloudflare_access', cf_ident['email']
         cfg = load_auth_config()
-        if not cfg:
-            return False
-        token = self._get_cookie(SESSION_COOKIE)
-        return verify_signed_token(cfg['session_secret'], token, 'session')
+        if cfg:
+            token = self._get_cookie(SESSION_COOKIE)
+            if verify_signed_token(cfg['session_secret'], token, 'session'):
+                return True, 'totp', ''
+        return False, '', ''
+
+    def _session_valid(self) -> bool:
+        return self._auth_identity()[0]
 
     def _device_trusted(self) -> bool:
         cfg = load_auth_config()
@@ -3691,9 +3951,15 @@ class PortfolioHandler(SimpleHTTPRequestHandler):
 
         if path == '/api/auth/status':
             cfg = load_auth_config()
+            cf_cfg = load_cf_access_config()
+            authed, auth_method, user_email = self._auth_identity()
             self._send_json(200, {
-                'configured': cfg is not None,
-                'authenticated': self._session_valid(),
+                'configured': (cfg is not None) or (cf_cfg is not None),
+                'totp_configured': cfg is not None,
+                'cf_access_enabled': cf_cfg is not None,
+                'authenticated': authed,
+                'auth_method': auth_method,
+                'user_email': user_email if authed else '',
                 'device_trusted': self._device_trusted(),
             })
             return
@@ -4071,8 +4337,12 @@ class PortfolioHandler(SimpleHTTPRequestHandler):
             return
 
         if path == '/api/auth/logout':
+            _, auth_method, _ = self._auth_identity()
             headers = [('Set-Cookie', self._cookie_header(SESSION_COOKIE, '', 0))]
-            self._send_json(200, {'ok': True, 'authenticated': False}, extra_headers=headers)
+            payload = {'ok': True, 'authenticated': False}
+            if auth_method == 'cloudflare_access':
+                payload['cf_logout_url'] = '/cdn-cgi/access/logout'
+            self._send_json(200, payload, extra_headers=headers)
             return
 
         if path == '/api/auth/revoke-devices':
