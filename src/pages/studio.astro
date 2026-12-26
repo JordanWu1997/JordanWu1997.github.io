@@ -1181,15 +1181,11 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
                   <!-- Auxiliary VLM Captioner Configuration -->
                   <div id="llm-vlm-config-wrap" class="space-y-3 pt-2 border-t border-[var(--line)]">
-                    <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
                       <span class="font-semibold text-[var(--ink)] text-xs">Auxiliary VLM Captioner (OpenAI-Compatible <code class="font-mono">/v1</code>)</span>
-                      <div class="flex flex-wrap items-center gap-1.5">
-                        <span class="text-[var(--muted)]">Quick fill:</span>
-                        <button type="button" data-vlm-preset="http://100.78.147.70:18081/v1" class="rounded-full border border-[var(--line)] bg-[var(--surface)] px-2.5 py-0.5 text-[var(--text)] hover:border-[var(--accent)] cursor-pointer font-mono">Tailscale :18081</button>
-                        <button type="button" data-vlm-preset="http://127.0.0.1:8081/v1" class="rounded-full border border-[var(--line)] bg-[var(--surface)] px-2.5 py-0.5 text-[var(--text)] hover:border-[var(--accent)] cursor-pointer font-mono">Localhost :8081</button>
-                        <button type="button" data-vlm-preset="" class="rounded-full border border-[var(--line)] bg-[var(--surface)] px-2.5 py-0.5 text-[var(--text)] hover:border-[var(--accent)] cursor-pointer font-mono">Reuse Primary URL</button>
-                      </div>
+                      <button type="button" id="llm-vlm-add-preset-btn" class="text-[11px] font-medium text-[var(--accent)] hover:underline cursor-pointer">+ Save as Preset</button>
                     </div>
+                    <div id="llm-vlm-presets-row" class="flex flex-wrap gap-1.5"></div>
 
                     <label class="block text-xs font-semibold text-[var(--ink)]">
                       VLM Base URL <span class="font-normal text-[var(--muted)]">(leave blank to reuse Primary URL with a different VLM model ID)</span>
@@ -6994,6 +6990,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   const llmProbeMeta = document.getElementById('llm-probe-meta');
   const llmLatencyBadge = document.getElementById('llm-latency-badge');
   const llmPresetsRow = document.getElementById('llm-presets-row');
+  const llmVlmPresetsRow = document.getElementById('llm-vlm-presets-row');
 
   function syncLlmSlidersUI() {
     const setTxt = (id: string, val: string) => { const el = document.getElementById(id); if (el) el.textContent = val; };
@@ -7226,44 +7223,96 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   }
 
   function renderLlmPresets() {
-    if (!llmPresetsRow) return;
-    const curUrl = (llmBaseIn?.value || '').trim().replace(/\/+$/, '');
-    llmPresetsRow.innerHTML = '';
-    llmPresets.forEach((p, idx) => {
-      const active = p.baseUrl.replace(/\/+$/, '') === curUrl;
-      const chip = document.createElement('div');
-      chip.className =
-        'inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] transition-colors ' +
-        (active
-          ? 'border-[var(--accent)] bg-[var(--accent-tint)] text-[var(--ink)] font-semibold'
-          : 'border-[var(--line)] bg-[var(--surface)] text-[var(--text)] hover:border-[var(--accent)]');
-      const pickBtn = document.createElement('button');
-      pickBtn.type = 'button';
-      pickBtn.className = 'cursor-pointer';
-      pickBtn.textContent = p.name;
-      pickBtn.title = p.baseUrl;
-      pickBtn.addEventListener('click', () => {
-        if (llmBaseIn) llmBaseIn.value = p.baseUrl;
-        populateModelOptions([], p.model || 'auto');
-        if (llmModelCustom) llmModelCustom.value = '';
-        renderLlmPresets();
-        runLlmProbe();
+    const makeChipClass = (active: boolean) =>
+      'inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] transition-colors ' +
+      (active
+        ? 'border-[var(--accent)] bg-[var(--accent-tint)] text-[var(--ink)] font-semibold'
+        : 'border-[var(--line)] bg-[var(--surface)] text-[var(--text)] hover:border-[var(--accent)]');
+
+    if (llmPresetsRow) {
+      const curUrl = (llmBaseIn?.value || '').trim().replace(/\/+$/, '');
+      llmPresetsRow.innerHTML = '';
+      llmPresets.forEach((p, idx) => {
+        const active = p.baseUrl.replace(/\/+$/, '') === curUrl;
+        const chip = document.createElement('div');
+        chip.className = makeChipClass(active);
+        const pickBtn = document.createElement('button');
+        pickBtn.type = 'button';
+        pickBtn.className = 'cursor-pointer';
+        pickBtn.textContent = p.name;
+        pickBtn.title = p.baseUrl;
+        pickBtn.addEventListener('click', () => {
+          if (llmBaseIn) llmBaseIn.value = p.baseUrl;
+          populateModelOptions([], p.model || 'auto');
+          if (llmModelCustom) llmModelCustom.value = '';
+          renderLlmPresets();
+          runLlmProbe(false);
+        });
+        chip.append(pickBtn);
+        if (llmPresets.length > 1) {
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'ml-0.5 text-[10px] text-[var(--muted)] hover:text-red-500 cursor-pointer';
+          delBtn.textContent = '×';
+          delBtn.setAttribute('aria-label', `Remove preset ${p.name}`);
+          delBtn.addEventListener('click', () => {
+            llmPresets.splice(idx, 1);
+            renderLlmPresets();
+          });
+          chip.append(delBtn);
+        }
+        llmPresetsRow.append(chip);
       });
-      chip.append(pickBtn);
-      if (llmPresets.length > 1) {
-        const delBtn = document.createElement('button');
-        delBtn.type = 'button';
-        delBtn.className = 'ml-0.5 text-[10px] text-[var(--muted)] hover:text-red-500 cursor-pointer';
-        delBtn.textContent = '×';
-        delBtn.setAttribute('aria-label', `Remove preset ${p.name}`);
-        delBtn.addEventListener('click', () => {
-          llmPresets.splice(idx, 1);
+    }
+
+    if (llmVlmPresetsRow) {
+      const curVlmUrl = (llmVlmUrl?.value || '').trim().replace(/\/+$/, '');
+      llmVlmPresetsRow.innerHTML = '';
+
+      const reuseChip = document.createElement('div');
+      reuseChip.className = makeChipClass(!curVlmUrl);
+      const reuseBtn = document.createElement('button');
+      reuseBtn.type = 'button';
+      reuseBtn.className = 'cursor-pointer';
+      reuseBtn.textContent = '↩ Reuse Primary URL';
+      reuseBtn.title = 'Leave VLM Base URL blank to reuse the Primary LLM endpoint';
+      reuseBtn.addEventListener('click', () => {
+        if (llmVlmUrl) llmVlmUrl.value = '';
+        renderLlmPresets();
+      });
+      reuseChip.append(reuseBtn);
+      llmVlmPresetsRow.append(reuseChip);
+
+      llmPresets.forEach((p, idx) => {
+        const active = curVlmUrl !== '' && p.baseUrl.replace(/\/+$/, '') === curVlmUrl;
+        const chip = document.createElement('div');
+        chip.className = makeChipClass(active);
+        const pickBtn = document.createElement('button');
+        pickBtn.type = 'button';
+        pickBtn.className = 'cursor-pointer';
+        pickBtn.textContent = p.name;
+        pickBtn.title = p.baseUrl;
+        pickBtn.addEventListener('click', () => {
+          if (llmVlmUrl) llmVlmUrl.value = p.baseUrl;
+          if (llmVlmModel) llmVlmModel.value = p.model || 'auto';
           renderLlmPresets();
         });
-        chip.append(delBtn);
-      }
-      llmPresetsRow.append(chip);
-    });
+        chip.append(pickBtn);
+        if (llmPresets.length > 1) {
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'ml-0.5 text-[10px] text-[var(--muted)] hover:text-red-500 cursor-pointer';
+          delBtn.textContent = '×';
+          delBtn.setAttribute('aria-label', `Remove preset ${p.name}`);
+          delBtn.addEventListener('click', () => {
+            llmPresets.splice(idx, 1);
+            renderLlmPresets();
+          });
+          chip.append(delBtn);
+        }
+        llmVlmPresetsRow.append(chip);
+      });
+    }
   }
 
   function renderCapabilityCards(caps: Record<string, { supported: boolean; detail: string }>) {
@@ -7556,10 +7605,16 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   });
   [llmEnTools, llmEnStream, llmRlEnabled].forEach((el) => el?.addEventListener('change', syncPipelineMapBadges));
   [llmModelSel, llmModelCustom, llmWhisperUrl].forEach((el) => el?.addEventListener('input', syncPipelineMapBadges));
-  document.querySelectorAll<HTMLButtonElement>('[data-vlm-preset]').forEach((b) => {
-    b.addEventListener('click', () => {
-      if (llmVlmUrl) llmVlmUrl.value = b.dataset.vlmPreset ?? '';
-    });
+  [llmBaseIn, llmVlmUrl].forEach((el) => el?.addEventListener('input', renderLlmPresets));
+  document.getElementById('llm-vlm-add-preset-btn')?.addEventListener('click', async () => {
+    const url = (llmVlmUrl?.value || '').trim().replace(/\/+$/, '');
+    if (!url.startsWith('http://') && !url.startsWith('https://')) return;
+    const name = await studioPrompt('Save Endpoint Preset', 'Give this VLM/LLM entrypoint a short label:', 'My Custom VLM');
+    if (!name || !name.trim()) return;
+    const model = (llmVlmModel?.value || 'auto').trim() || 'auto';
+    llmPresets = llmPresets.filter((p) => p.baseUrl.replace(/\/+$/, '') !== url);
+    llmPresets.push({ name: name.trim().slice(0, 50), baseUrl: url, model });
+    renderLlmPresets();
   });
   document.getElementById('llm-vlm-clear-key-btn')?.addEventListener('click', () => {
     llmClearVlmKeyFlag = true;
