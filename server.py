@@ -154,6 +154,7 @@ _cache_lock = threading.Lock()
 _context_cache = {'mtime': -1.0, 'text': ''}
 _sparks_lock = threading.Lock()
 _model_cache = {'ts': 0.0, 'model': '', 'base': ''}
+_reach_cache: dict[str, tuple[float, bool]] = {}
 _build_lock = threading.Lock()
 
 _approval_lock = threading.Lock()
@@ -2548,6 +2549,7 @@ def save_llm_settings(updates: dict, fallback_base: str = 'http://100.78.147.70:
         write_atomic(LLM_SETTINGS_FILE, (json.dumps(cur, indent=2, ensure_ascii=False) + '\n').encode('utf-8'), mode=0o600)
     with _cache_lock:
         _model_cache['ts'] = 0.0
+        _reach_cache.clear()
         _model_cache['model'] = None
         _model_cache['base'] = ''
     return cur
@@ -2886,6 +2888,7 @@ def prepare_multimodal_messages(
     total_cap_ms = 0
     any_cached = False
     last_vlm_model = ''
+    last_vlm_base = str(cfg.get('vlmBaseUrl') or cfg.get('baseUrl') or '').rstrip('/')
     errors: list[str] = []
 
     tpl = str(cfg.get('vlmInjectTemplate') or DEFAULT_VLM_INJECT_TEMPLATE)
@@ -2894,6 +2897,7 @@ def prepare_multimodal_messages(
         total_cap_ms += int(cap.get('latencyMs') or 0)
         if cap.get('ok'):
             last_vlm_model = str(cap.get('vlmModel') or last_vlm_model)
+            last_vlm_base = str(cap.get('vlmBaseUrl') or last_vlm_base).rstrip('/')
             any_cached = any_cached or bool(cap.get('cached'))
             block = _safe_expand_vlm_template(
                 tpl,
@@ -2933,6 +2937,7 @@ def prepare_multimodal_messages(
         'route': 'vlm_bridge',
         'imageCount': len(resolved),
         'vlmModel': last_vlm_model,
+        'vlmBaseUrl': last_vlm_base,
         'captionMs': total_cap_ms,
         'cached': any_cached,
         'captions': captions_meta,
@@ -3059,18 +3064,26 @@ def test_vision_pipeline(cfg: dict, image_data_url: str, question: str, dist_dir
             _primary_vision_runtime_cache[vmeta['runtimeCacheKey']] = True
 
     ok = bool(code == 200 and reply)
+    if ok:
+        err_msg = ''
+    elif code:
+        err_msg = f'Stage 2 Primary LLM ({active_base}/chat/completions) HTTP {code}: {err_body}'
+    else:
+        err_msg = f'Stage 2 Primary LLM ({active_base}/chat/completions) unreachable: {err_body or "LLM returned empty reply."}'
     return {
         'ok': ok,
         'route': vmeta.get('route', 'none'),
         'primaryModel': primary_model,
+        'primaryBaseUrl': active_base,
         'vlmModel': vmeta.get('vlmModel', ''),
+        'vlmBaseUrl': str(vmeta.get('vlmBaseUrl') or ''),
         'captionMs': int(vmeta.get('captionMs') or 0),
         'cached': bool(vmeta.get('cached')),
         'llmMs': llm_ms,
         'captions': vmeta.get('captions') or [],
         'injectedContext': str(vmeta.get('injectedContext') or ''),
         'reply': reply,
-        'error': '' if ok else (f'HTTP {code}: {err_body}' if code else (err_body or 'LLM returned empty reply.')),
+        'error': err_msg,
     }
 
 
@@ -3791,11 +3804,30 @@ def probe_llm_endpoint(
     }
 
 
-def detect_model(llm_base: str, timeout: float = 2.0) -> str | None:
+def _is_endpoint_reachable(base_url: str, api_key: str | None = None, timeout: float = 2.0) -> bool:
+    clean = (base_url or '').strip().rstrip('/')
+    if not clean.startswith(('http://', 'https://')):
+        return False
+    now = time.monotonic()
+    with _cache_lock:
+        hit = _reach_cache.get(clean)
+        if hit and now - hit[0] < 15.0:
+            return hit[1]
+    models, _, err = list_endpoint_models(clean, api_key=api_key, timeout=timeout)
+    # Server responded over HTTP even if /models returned 401/404 -> reachable; Connection refused/timeout -> False
+    reachable = bool(models) or str(err or '').startswith('HTTP ')
+    with _cache_lock:
+        _reach_cache[clean] = (now, reachable)
+    return reachable
+
+
+def detect_model(llm_base: str, timeout: float = 2.0, verify_reachable: bool = False) -> str | None:
     cfg = load_llm_settings(llm_base)
     active_base = cfg['baseUrl']
     pref_model = cfg.get('model') or 'auto'
     if pref_model and pref_model != 'auto':
+        if verify_reachable:
+            return pref_model if _is_endpoint_reachable(active_base, api_key=cfg.get('apiKey') or None, timeout=timeout) else None
         return pref_model
     now = time.monotonic()
     with _cache_lock:
@@ -5274,7 +5306,7 @@ class PortfolioHandler(SimpleHTTPRequestHandler):
             cfg = load_llm_settings(self.llm_base)
             llm_enabled = bool(cfg.get('llmEnabled', True))
             vision_enabled = bool(llm_enabled and cfg.get('enableVision', True) and cfg.get('visionMode', 'auto') != 'off')
-            model = detect_model(self.llm_base, timeout=2.0) if llm_enabled else None
+            model = detect_model(self.llm_base, timeout=2.0, verify_reachable=True) if llm_enabled else None
             self._send_json(200, {
                 'ok': True,
                 'llm_enabled': llm_enabled,
@@ -5382,7 +5414,7 @@ class PortfolioHandler(SimpleHTTPRequestHandler):
             if not self._require_auth():
                 return
             cfg = load_llm_settings(self.llm_base)
-            active_model = detect_model(cfg['baseUrl'], timeout=2.0)
+            active_model = detect_model(cfg['baseUrl'], timeout=2.0, verify_reachable=True)
             self._send_json(200, {
                 'ok': True,
                 'settings': mask_llm_settings(cfg),
@@ -6239,7 +6271,7 @@ class PortfolioHandler(SimpleHTTPRequestHandler):
             try:
                 body = self._read_json(32 * 1024)
                 saved = save_llm_settings(body, fallback_base=self.llm_base)
-                active_model = detect_model(saved['baseUrl'], timeout=2.5)
+                active_model = detect_model(saved['baseUrl'], timeout=2.5, verify_reachable=True)
                 self._send_json(200, {
                     'ok': True,
                     'settings': mask_llm_settings(saved),

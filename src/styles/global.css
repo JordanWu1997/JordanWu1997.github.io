@@ -2344,6 +2344,76 @@ html.dark .studio-nav-item.is-active {
 html.dark .studio-nav-item.is-active .studio-tab-badge {
   background: rgba(20, 20, 19, 0.18);
 }
+
+/* Studio Tabs Scroller — visible ‹/› arrows, edge fades & subtle desktop scrollbar */
+.studio-tabs-scroller.has-left-fade::before,
+.studio-tabs-scroller.has-right-fade::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2.25rem;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.studio-tabs-scroller.has-left-fade::before {
+  left: 0;
+  background: linear-gradient(to right, var(--surface) 38%, transparent);
+}
+
+.studio-tabs-scroller.has-right-fade::after {
+  right: 0;
+  background: linear-gradient(to left, var(--surface) 38%, transparent);
+}
+
+.studio-tabs-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--line-strong);
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.studio-tabs-arrow:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--surface-elevated);
+}
+
+.studio-tabs-arrow-left {
+  left: 0;
+}
+
+.studio-tabs-arrow-right {
+  right: 0;
+}
+
+@media (pointer: fine) {
+  #studio-flat-tabs:hover {
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+  }
+  #studio-flat-tabs:hover::-webkit-scrollbar {
+    display: block;
+    height: 3px;
+  }
+  #studio-flat-tabs:hover::-webkit-scrollbar-thumb {
+    background: var(--line-strong);
+    border-radius: 9999px;
+  }
+}
 }
 
 /* Agent-Natural Page Element Picker Cursor */

@@ -99,33 +99,53 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         </div>
 
         <div id="studio-tabs-body" class="flex items-center justify-between gap-2">
-          <!-- Single Flat Horizontally Scrollable Title-Row Tabs -->
-          <nav id="studio-flat-tabs" class="title-row-scroll flex-1 min-w-0 py-0.5" role="tablist" aria-label="Studio collections">
-            <button type="button" class="studio-nav-item is-active inline-flex items-center gap-1.5 cursor-pointer py-1.5 px-2.5 sm:px-3 text-xs min-h-[2.25rem] sm:min-h-[2rem]" data-nav="notes">
-              <span>✎ Notes</span><span class="studio-tab-badge font-mono text-[10px] rounded-full px-1.5" data-count="notes">0</span>
+          <!-- Single Flat Horizontally Scrollable Title-Row Tabs with PC Scroll Arrows & Edge Fades -->
+          <div id="studio-tabs-scroller" class="studio-tabs-scroller relative flex-1 min-w-0 flex items-center">
+            <button
+              type="button"
+              id="studio-tabs-scroll-left"
+              class="studio-tabs-arrow studio-tabs-arrow-left hidden"
+              title="Scroll tabs left"
+              aria-label="Scroll tabs left"
+            >
+              <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6" /></svg>
             </button>
-            <button type="button" class="studio-nav-item inline-flex items-center gap-1.5 cursor-pointer py-1.5 px-2.5 sm:px-3 text-xs min-h-[2.25rem] sm:min-h-[2rem]" data-nav="sparks">
-              <span>⚡ Sparks</span><span class="studio-tab-badge font-mono text-[10px] rounded-full px-1.5" data-count="sparks">0</span>
+            <nav id="studio-flat-tabs" class="title-row-scroll flex-1 min-w-0 py-0.5 scroll-smooth" role="tablist" aria-label="Studio collections">
+              <button type="button" class="studio-nav-item is-active inline-flex items-center gap-1.5 cursor-pointer py-1.5 px-2.5 text-xs min-h-[2.25rem] sm:min-h-[2rem]" data-nav="notes" title="Notes &amp; Diary">
+                <span class="shrink-0 leading-none" aria-hidden="true">✎</span><span>Notes</span><span class="studio-tab-badge font-mono text-[10px] rounded-full px-1.5" data-count="notes">0</span>
+              </button>
+              <button type="button" class="studio-nav-item inline-flex items-center gap-1.5 cursor-pointer py-1.5 px-2.5 text-xs min-h-[2.25rem] sm:min-h-[2rem]" data-nav="sparks" title="Sparks Inbox">
+                <span class="shrink-0 leading-none" aria-hidden="true">⚡</span><span>Sparks</span><span class="studio-tab-badge font-mono text-[10px] rounded-full px-1.5" data-count="sparks">0</span>
+              </button>
+              <button type="button" class="studio-nav-item inline-flex items-center gap-1.5 cursor-pointer py-1.5 px-2.5 text-xs min-h-[2.25rem] sm:min-h-[2rem]" data-nav="projects" title="Work &amp; Projects">
+                <span class="shrink-0 leading-none" aria-hidden="true">◆</span><span>Work</span><span class="studio-tab-badge font-mono text-[10px] rounded-full px-1.5" data-count="projects">0</span>
+              </button>
+              <button type="button" class="studio-nav-item inline-flex items-center gap-1.5 cursor-pointer py-1.5 px-2.5 text-xs min-h-[2.25rem] sm:min-h-[2rem]" data-nav="cats" title="Cat Albums">
+                <span class="shrink-0 leading-none" aria-hidden="true">🐾</span><span>Cats</span><span class="studio-tab-badge font-mono text-[10px] rounded-full px-1.5" data-count="cats">0</span>
+              </button>
+              <button type="button" class="studio-nav-item inline-flex items-center gap-1.5 cursor-pointer py-1.5 px-2.5 text-xs min-h-[2.25rem] sm:min-h-[2rem]" data-nav="sheets" title="Music Sheets">
+                <span class="shrink-0 leading-none" aria-hidden="true">♪</span><span>Sheets</span><span class="studio-tab-badge font-mono text-[10px] rounded-full px-1.5" data-count="sheets">0</span>
+              </button>
+              <button type="button" class="studio-nav-item inline-flex items-center gap-1.5 cursor-pointer py-1.5 px-2.5 text-xs min-h-[2.25rem] sm:min-h-[2rem]" data-nav="media" title="Media Library">
+                <span class="shrink-0 leading-none" aria-hidden="true">🖼️</span><span>Media</span><span class="studio-tab-badge font-mono text-[10px] rounded-full px-1.5" data-count="media">0</span>
+              </button>
+              <button type="button" class="studio-nav-item inline-flex items-center gap-1.5 cursor-pointer py-1.5 px-2.5 text-xs min-h-[2.25rem] sm:min-h-[2rem]" data-nav="slideshow" title="Hero Cover Slideshow">
+                <span class="shrink-0 leading-none" aria-hidden="true">🏠</span><span>Hero</span><span class="studio-tab-badge font-mono text-[10px] rounded-full px-1.5" data-count="slideshow">0</span>
+              </button>
+              <button type="button" class="studio-nav-item inline-flex items-center gap-1.5 cursor-pointer py-1.5 px-2.5 text-xs min-h-[2.25rem] sm:min-h-[2rem]" data-nav="llm" id="studio-nav-llm" title="Agent LLM &amp; Vision Pipeline">
+                <span class="shrink-0 leading-none" aria-hidden="true">🤖</span><span>LLM</span><span id="llm-tab-dot" class="h-2 w-2 rounded-full bg-[var(--muted)]/50" aria-hidden="true"></span>
+              </button>
+            </nav>
+            <button
+              type="button"
+              id="studio-tabs-scroll-right"
+              class="studio-tabs-arrow studio-tabs-arrow-right hidden"
+              title="Scroll tabs right"
+              aria-label="Scroll tabs right"
+            >
+              <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6" /></svg>
             </button>
-            <button type="button" class="studio-nav-item inline-flex items-center gap-1.5 cursor-pointer py-1.5 px-2.5 sm:px-3 text-xs min-h-[2.25rem] sm:min-h-[2rem]" data-nav="projects">
-              <span>◆ Work</span><span class="studio-tab-badge font-mono text-[10px] rounded-full px-1.5" data-count="projects">0</span>
-            </button>
-            <button type="button" class="studio-nav-item inline-flex items-center gap-1.5 cursor-pointer py-1.5 px-2.5 sm:px-3 text-xs min-h-[2.25rem] sm:min-h-[2rem]" data-nav="cats">
-              <span>🐾 Cats</span><span class="studio-tab-badge font-mono text-[10px] rounded-full px-1.5" data-count="cats">0</span>
-            </button>
-            <button type="button" class="studio-nav-item inline-flex items-center gap-1.5 cursor-pointer py-1.5 px-2.5 sm:px-3 text-xs min-h-[2.25rem] sm:min-h-[2rem]" data-nav="sheets">
-              <span>♪ Sheets</span><span class="studio-tab-badge font-mono text-[10px] rounded-full px-1.5" data-count="sheets">0</span>
-            </button>
-            <button type="button" class="studio-nav-item inline-flex items-center gap-1.5 cursor-pointer py-1.5 px-2.5 sm:px-3 text-xs min-h-[2.25rem] sm:min-h-[2rem]" data-nav="media">
-              <span>🖼️ Media</span><span class="studio-tab-badge font-mono text-[10px] rounded-full px-1.5" data-count="media">0</span>
-            </button>
-            <button type="button" class="studio-nav-item inline-flex items-center gap-1.5 cursor-pointer py-1.5 px-2.5 sm:px-3 text-xs min-h-[2.25rem] sm:min-h-[2rem]" data-nav="slideshow">
-              <span>🏠 Hero</span><span class="studio-tab-badge font-mono text-[10px] rounded-full px-1.5" data-count="slideshow">0</span>
-            </button>
-            <button type="button" class="studio-nav-item inline-flex items-center gap-1.5 cursor-pointer py-1.5 px-2.5 sm:px-3 text-xs min-h-[2.25rem] sm:min-h-[2rem]" data-nav="llm" id="studio-nav-llm">
-              <span>🤖 LLM</span><span id="llm-tab-dot" class="h-2 w-2 rounded-full bg-[var(--muted)]/50" aria-hidden="true"></span>
-            </button>
-          </nav>
+          </div>
 
           <!-- Icon-First Right Utility Strip (Progressive Disclosure "+" Menu · Search · Help · Collapse) -->
           <div class="flex items-center gap-1 shrink-0">
@@ -2686,9 +2706,50 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     tabsCollapsed = collapsed;
     document.getElementById('studio-tabs-body')?.classList.toggle('hidden', collapsed);
     document.getElementById('studio-tabs-collapsed-bar')?.classList.toggle('hidden', !collapsed);
+    if (!collapsed) requestAnimationFrame(() => updateStudioTabArrows());
   }
   document.getElementById('studio-tabs-collapse-btn')?.addEventListener('click', () => setTabsCollapsed(true));
   document.getElementById('studio-tabs-expand-btn')?.addEventListener('click', () => setTabsCollapsed(false));
+
+  // PC-friendly Studio tab scroller: ‹/› arrow buttons, edge fades, mouse-wheel horizontal scroll, ResizeObserver
+  const studioTabsScroller = document.getElementById('studio-tabs-scroller');
+  const studioFlatTabs = document.getElementById('studio-flat-tabs');
+  const studioTabsLeftBtn = document.getElementById('studio-tabs-scroll-left');
+  const studioTabsRightBtn = document.getElementById('studio-tabs-scroll-right');
+  function updateStudioTabArrows() {
+    if (!studioFlatTabs || !studioTabsScroller) return;
+    const maxScroll = studioFlatTabs.scrollWidth - studioFlatTabs.clientWidth;
+    const hasOverflow = maxScroll > 4;
+    const showLeft = hasOverflow && studioFlatTabs.scrollLeft > 4;
+    const showRight = hasOverflow && studioFlatTabs.scrollLeft < maxScroll - 4;
+    studioTabsLeftBtn?.classList.toggle('hidden', !showLeft);
+    studioTabsRightBtn?.classList.toggle('hidden', !showRight);
+    studioTabsScroller.classList.toggle('has-left-fade', showLeft);
+    studioTabsScroller.classList.toggle('has-right-fade', showRight);
+  }
+  studioTabsLeftBtn?.addEventListener('click', () => {
+    studioFlatTabs?.scrollBy({ left: -220, behavior: 'smooth' });
+  });
+  studioTabsRightBtn?.addEventListener('click', () => {
+    studioFlatTabs?.scrollBy({ left: 220, behavior: 'smooth' });
+  });
+  studioFlatTabs?.addEventListener('scroll', updateStudioTabArrows, { passive: true });
+  studioFlatTabs?.addEventListener(
+    'wheel',
+    (e) => {
+      if (!studioFlatTabs) return;
+      if (studioFlatTabs.scrollWidth > studioFlatTabs.clientWidth + 2 && Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+        e.preventDefault();
+        studioFlatTabs.scrollLeft += e.deltaY;
+      }
+    },
+    { passive: false },
+  );
+  window.addEventListener('resize', updateStudioTabArrows, { passive: true });
+  if (studioFlatTabs && typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(updateStudioTabArrows).observe(studioFlatTabs);
+  }
+  requestAnimationFrame(updateStudioTabArrows);
 
   document.getElementById('studio-sidebar-hide-btn')?.addEventListener('click', () => {
     desktopSidebarCollapsed = true;
@@ -4526,7 +4587,11 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       const active = b.dataset.nav === activeNav;
       b.classList.toggle('is-active', active);
       b.setAttribute('aria-current', active ? 'page' : 'false');
+      if (active) {
+        try { b.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' }); } catch {}
+      }
     });
+    requestAnimationFrame(updateStudioTabArrows);
     syncSectionMeta();
   }
 
@@ -7570,6 +7635,11 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       }
       if (out) {
         const parts: string[] = [];
+        if (d.vlmBaseUrl || d.primaryBaseUrl) {
+          const s1 = d.route === 'vlm_bridge' && d.vlmBaseUrl ? `Stage 1 VLM (${d.vlmModel || 'auto'} @ ${d.vlmBaseUrl}) → ` : '';
+          const s2 = d.primaryBaseUrl ? `Stage 2 Primary LLM (${d.primaryModel || 'auto'} @ ${d.primaryBaseUrl})` : '';
+          parts.push(`PIPELINE: ${s1}${s2}`);
+        }
         if (d.error) parts.push(`ERROR: ${d.error}`);
         if (d.injectedContext) parts.push(`INJECTED ARGUMENT:\n${d.injectedContext}`);
         if (d.reply) parts.push(`PRIMARY LLM REPLY (${d.primaryModel || ''}):\n${d.reply}`);
