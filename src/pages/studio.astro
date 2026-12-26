@@ -125,17 +125,6 @@ import BaseLayout from '../layouts/BaseLayout.astro';
             <button type="button" class="studio-nav-item inline-flex items-center gap-1.5 cursor-pointer py-1.5 px-2.5 sm:px-3 text-xs min-h-[2.25rem] sm:min-h-[2rem]" data-nav="llm" id="studio-nav-llm">
               <span>🤖 LLM</span><span id="llm-tab-dot" class="h-2 w-2 rounded-full bg-[var(--muted)]/50" aria-hidden="true"></span>
             </button>
-            <button
-              type="button"
-              id="studio-firecrawl-quick-toggle"
-              class="inline-flex items-center gap-1.5 rounded-full border border-[var(--line-strong)] bg-[var(--card)] px-2.5 py-1 text-xs min-h-[2.25rem] sm:min-h-[2rem] text-[var(--muted)] hover:border-[var(--accent)] hover:text-[var(--ink)] cursor-pointer transition-colors shrink-0"
-              aria-pressed="false"
-              title="Toggle local Firecrawl live web access for Noir Agent (configure URL in 🤖 LLM tab)"
-            >
-              <span aria-hidden="true">🔥</span>
-              <span>Web</span>
-              <span id="studio-fc-dot" class="h-2 w-2 rounded-full bg-[var(--muted)]/45" aria-hidden="true"></span>
-            </button>
           </nav>
 
           <!-- Icon-First Right Utility Strip (Progressive Disclosure "+" Menu · Search · Help · Collapse) -->
@@ -989,6 +978,17 @@ import BaseLayout from '../layouts/BaseLayout.astro';
                 <h1 class="text-2xl sm:text-3xl text-[var(--ink)] mt-0.5 flex flex-wrap items-center gap-2.5">
                   <span>🤖 Agent LLM Settings</span>
                   <span id="llm-status-pill" class="rounded-full border border-[var(--line-strong)] bg-[var(--surface)] px-2.5 py-0.5 text-xs font-mono text-[var(--muted)]">Checking…</span>
+                  <button
+                    type="button"
+                    id="studio-firecrawl-quick-toggle"
+                    class="inline-flex items-center gap-1.5 rounded-full border border-[var(--line-strong)] bg-[var(--card)] px-2.5 py-0.5 text-xs min-h-[1.85rem] text-[var(--muted)] hover:border-[var(--accent)] hover:text-[var(--ink)] cursor-pointer transition-colors"
+                    aria-pressed="false"
+                    title="Quickly toggle local Firecrawl live web access for Noir Agent"
+                  >
+                    <span aria-hidden="true">🔥</span>
+                    <span>Web</span>
+                    <span id="studio-fc-dot" class="h-2 w-2 rounded-full bg-[var(--muted)]/45" aria-hidden="true"></span>
+                  </button>
                 </h1>
                 <p class="text-xs text-[var(--muted)] mt-1">
                   Connect any OpenAI-compatible <code class="font-mono">/v1</code> endpoint, probe real capabilities (Chat, Streaming, Vision, Tools, Reasoning, Embeddings, Audio), and tune reasoning effort &amp; sampling live — zero rebuild needed.
@@ -1257,7 +1257,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
                     <span id="llm-fc-status-pill" class="rounded-full border border-[var(--line-strong)] bg-[var(--surface)] px-2 py-0.5 text-[10.5px] font-mono text-[var(--muted)]">OFF</span>
                   </h2>
                   <p class="text-[11px] text-[var(--muted)] mt-0.5">
-                    Give Noir Co-Work Agent live web access via your self-hosted Firecrawl API (<code class="font-mono">firecrawl_search</code>, <code class="font-mono">firecrawl_scrape</code>, <code class="font-mono">firecrawl_map</code>). You can also toggle this in 1 tap from the Studio tab bar (<strong>🔥 Web</strong>).
+                    Give Noir Co-Work Agent live web access via your self-hosted Firecrawl API (<code class="font-mono">firecrawl_search</code>, <code class="font-mono">firecrawl_scrape</code>, <code class="font-mono">firecrawl_map</code>).
                   </p>
                 </div>
                 <label class="inline-flex items-center gap-2 cursor-pointer select-none">
@@ -6456,8 +6456,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     if (studioFcQuickBtn) {
       studioFcQuickBtn.setAttribute('aria-pressed', String(on));
       studioFcQuickBtn.className = on
-        ? 'inline-flex items-center gap-1.5 rounded-full border border-[var(--ok)]/50 bg-[var(--ok-tint)] px-2.5 py-1 text-xs min-h-[2.25rem] sm:min-h-[2rem] text-[var(--ink)] font-semibold hover:opacity-90 cursor-pointer transition-colors shrink-0'
-        : 'inline-flex items-center gap-1.5 rounded-full border border-[var(--line-strong)] bg-[var(--card)] px-2.5 py-1 text-xs min-h-[2.25rem] sm:min-h-[2rem] text-[var(--muted)] hover:border-[var(--accent)] hover:text-[var(--ink)] cursor-pointer transition-colors shrink-0';
+        ? 'inline-flex items-center gap-1.5 rounded-full border border-[var(--ok)]/50 bg-[var(--ok-tint)] px-2.5 py-0.5 text-xs min-h-[1.85rem] text-[var(--ink)] font-semibold hover:opacity-90 cursor-pointer transition-colors'
+        : 'inline-flex items-center gap-1.5 rounded-full border border-[var(--line-strong)] bg-[var(--card)] px-2.5 py-0.5 text-xs min-h-[1.85rem] text-[var(--muted)] hover:border-[var(--accent)] hover:text-[var(--ink)] cursor-pointer transition-colors';
     }
     if (studioFcDot) {
       studioFcDot.className = on
