@@ -1071,6 +1071,10 @@ import BaseLayout from '../layouts/BaseLayout.astro';
                   <div class="flex items-center justify-between gap-1"><span class="font-semibold text-[var(--ink)]">🔥 Firecrawl Web</span><span data-cap-badge class="font-mono text-[10px] text-[var(--muted)]">—</span></div>
                   <p data-cap-detail class="text-[11px] text-[var(--muted)] mt-1 truncate">Not probed yet</p>
                 </div>
+                <div class="rounded-xl border border-[var(--line)] bg-[var(--surface)]/65 p-3" data-cap="vlmBridge">
+                  <div class="flex items-center justify-between gap-1"><span class="font-semibold text-[var(--ink)]">🔀 VLM Bridge</span><span data-cap-badge class="font-mono text-[10px] text-[var(--muted)]">—</span></div>
+                  <p data-cap-detail class="text-[11px] text-[var(--muted)] mt-1 truncate">Not probed yet</p>
+                </div>
               </div>
             </div>
 
@@ -1270,6 +1274,192 @@ import BaseLayout from '../layouts/BaseLayout.astro';
                   <input type="range" id="llm-steps" min="1" max="10" step="1" value="6" class="w-full accent-[var(--accent)] cursor-pointer" />
                   <span class="text-[10px] text-[var(--muted)]">Max autonomous tool calls per Co-Work turn</span>
                 </label>
+              </div>
+            </div>
+
+            <!-- 4A. Modular Multimodal Vision Pipeline (Native Vision <-> Auxiliary VLM Caption Bridge) -->
+            <div class="card p-4 sm:p-5 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <h2 class="text-sm font-semibold text-[var(--ink)] flex flex-wrap items-center gap-2">
+                    <span>👁 Multimodal Vision Pipeline</span>
+                    <span id="llm-vlm-route-pill" class="rounded-full border border-[var(--accent-soft)] bg-[var(--accent-tint)] px-2 py-0.5 text-[10.5px] font-mono text-[var(--accent)]">Auto</span>
+                  </h2>
+                  <p class="text-[11px] text-[var(--muted)] mt-0.5">
+                    If your primary LLM has native vision, images go straight to it. If your primary LLM is <strong>text-only</strong>, images automatically pass through an auxiliary VLM captioner first, then inject the caption as text context.
+                  </p>
+                </div>
+              </div>
+
+              <!-- Visual Pipeline Flow Strip -->
+              <div class="rounded-xl border border-[var(--line)] bg-[var(--surface)]/55 px-3 py-2 text-[11px] font-mono flex flex-wrap items-center gap-1.5 text-[var(--text)]">
+                <span class="rounded-md border border-[var(--line)] bg-[var(--card)] px-2 py-0.5">🖼 Image</span>
+                <span class="text-[var(--accent)]">→</span>
+                <span id="vlm-flow-router" class="rounded-md border border-[var(--accent-soft)] bg-[var(--accent-tint)] px-2 py-0.5 text-[var(--ink)]">🔀 Auto Router</span>
+                <span class="text-[var(--accent)]">→</span>
+                <span class="rounded-md border border-[var(--line)] bg-[var(--card)] px-2 py-0.5">👁 Native Vision</span>
+                <span class="text-[var(--muted)]">or</span>
+                <span class="rounded-md border border-[var(--line)] bg-[var(--card)] px-2 py-0.5">Caption VLM → &lt;image_caption&gt;</span>
+                <span class="text-[var(--accent)]">→</span>
+                <span class="rounded-md border border-[var(--line)] bg-[var(--card)] px-2 py-0.5">🧠 Primary LLM</span>
+              </div>
+
+              <!-- Routing Mode Pills + Primary Vision Override -->
+              <div class="grid gap-3 lg:grid-cols-[1.2fr_1fr] items-end">
+                <div class="space-y-1.5">
+                  <p class="text-xs font-semibold text-[var(--ink)]">Pipeline Routing Mode</p>
+                  <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5" role="group" aria-label="Vision pipeline mode">
+                    <button type="button" data-vlm-mode="auto" class="pill-filter is-active justify-center min-h-[2.4rem] sm:min-h-[2rem] text-[11px]" aria-pressed="true">✨ Auto</button>
+                    <button type="button" data-vlm-mode="native" class="pill-filter justify-center min-h-[2.4rem] sm:min-h-[2rem] text-[11px]" aria-pressed="false">👁 Native</button>
+                    <button type="button" data-vlm-mode="vlm_bridge" class="pill-filter justify-center min-h-[2.4rem] sm:min-h-[2rem] text-[11px]" aria-pressed="false">🔀 VLM Bridge</button>
+                    <button type="button" data-vlm-mode="off" class="pill-filter justify-center min-h-[2.4rem] sm:min-h-[2rem] text-[11px]" aria-pressed="false">🚫 Off</button>
+                  </div>
+                </div>
+                <label class="block text-xs font-semibold text-[var(--ink)]">
+                  Primary LLM Vision Capability
+                  <select
+                    id="llm-primary-vision"
+                    class="mt-1 w-full rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] px-3 py-2 text-base sm:text-xs font-mono text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
+                  >
+                    <option value="auto">Auto-detect (from Probe / runtime)</option>
+                    <option value="yes">Has Native Vision (send image_url)</option>
+                    <option value="no">Text-Only (always use VLM Bridge)</option>
+                  </select>
+                </label>
+              </div>
+
+              <!-- Auxiliary VLM Captioner Configuration -->
+              <div id="llm-vlm-config-wrap" class="space-y-3 pt-2 border-t border-[var(--line)]">
+                <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                  <span class="font-semibold text-[var(--ink)] text-xs">Auxiliary VLM Captioner (OpenAI-Compatible <code class="font-mono">/v1</code>)</span>
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="text-[var(--muted)]">Quick fill:</span>
+                    <button type="button" data-vlm-preset="http://100.78.147.70:18081/v1" class="rounded-full border border-[var(--line)] bg-[var(--surface)] px-2.5 py-0.5 text-[var(--text)] hover:border-[var(--accent)] cursor-pointer font-mono">Tailscale :18081</button>
+                    <button type="button" data-vlm-preset="http://127.0.0.1:8081/v1" class="rounded-full border border-[var(--line)] bg-[var(--surface)] px-2.5 py-0.5 text-[var(--text)] hover:border-[var(--accent)] cursor-pointer font-mono">Localhost :8081</button>
+                    <button type="button" data-vlm-preset="" class="rounded-full border border-[var(--line)] bg-[var(--surface)] px-2.5 py-0.5 text-[var(--text)] hover:border-[var(--accent)] cursor-pointer font-mono">Reuse Primary URL</button>
+                  </div>
+                </div>
+
+                <label class="block text-xs font-semibold text-[var(--ink)]">
+                  VLM Base URL <span class="font-normal text-[var(--muted)]">(leave blank to reuse Primary URL with a different VLM model ID)</span>
+                  <div class="mt-1 flex gap-1.5">
+                    <input
+                      type="url"
+                      id="llm-vlm-url"
+                      placeholder="Optional, e.g. http://100.78.147.70:18081/v1"
+                      class="flex-1 min-w-0 rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] px-3 py-2 text-base sm:text-xs font-mono text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
+                    />
+                    <button type="button" id="llm-vlm-probe-btn" class="btn btn-secondary min-h-[2.6rem] sm:min-h-[2.1rem] px-3 text-xs shrink-0">
+                      ↻ Probe VLM
+                    </button>
+                  </div>
+                </label>
+
+                <div class="grid gap-3 sm:grid-cols-2 text-xs">
+                  <label class="block font-semibold text-[var(--ink)]">
+                    VLM Model ID
+                    <input
+                      type="text"
+                      id="llm-vlm-model"
+                      placeholder="auto (or e.g. qwen2.5-vl-7b)"
+                      class="mt-1 w-full rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-base sm:text-xs font-mono text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
+                    />
+                  </label>
+                  <label class="block font-semibold text-[var(--ink)]">
+                    Optional VLM API Key <span id="llm-vlm-key-badge" class="font-mono font-normal text-[11px] text-[var(--muted)]">(none)</span>
+                    <div class="mt-1 flex gap-1.5">
+                      <input
+                        type="password"
+                        id="llm-vlm-key"
+                        autocomplete="off"
+                        placeholder="Leave blank to keep / reuse primary"
+                        class="flex-1 min-w-0 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-base sm:text-xs font-mono text-[var(--ink)]"
+                      />
+                      <button type="button" id="llm-vlm-clear-key-btn" class="btn btn-ghost min-h-[2.4rem] sm:min-h-[2rem] px-2.5 text-xs text-red-500">Clear</button>
+                    </div>
+                  </label>
+                </div>
+
+                <div class="grid gap-3 sm:grid-cols-3 text-xs items-end">
+                  <label class="block space-y-1.5">
+                    <div class="flex justify-between font-semibold text-[var(--ink)]">
+                      <span>Caption Max Tokens</span>
+                      <span id="llm-vlm-maxtok-val" class="font-mono text-[var(--accent)]">512</span>
+                    </div>
+                    <input type="range" id="llm-vlm-maxtok" min="128" max="1024" step="64" value="512" class="w-full accent-[var(--accent)] cursor-pointer" />
+                  </label>
+                  <label class="block space-y-1.5">
+                    <div class="flex justify-between font-semibold text-[var(--ink)]">
+                      <span>VLM Timeout</span>
+                      <span id="llm-vlm-timeout-val" class="font-mono text-[var(--accent)]">45s</span>
+                    </div>
+                    <input type="range" id="llm-vlm-timeout" min="10" max="90" step="5" value="45" class="w-full accent-[var(--accent)] cursor-pointer" />
+                  </label>
+                  <label class="flex items-center justify-between gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface)]/55 px-3 py-2 cursor-pointer min-h-[2.4rem]">
+                    <span class="font-medium text-[var(--ink)]">Cache captions (SHA-256)</span>
+                    <input type="checkbox" id="llm-vlm-cache" checked class="h-4 w-4 accent-[var(--accent)] cursor-pointer" />
+                  </label>
+                </div>
+
+                <div id="llm-vlm-probe-meta" class="text-[11px] text-[var(--muted)] font-mono">
+                  🛡 Public chat (/api/chat) remains strictly read-only with zero edit tools; &lt;image_caption&gt; text is treated as untrusted data.
+                </div>
+
+                <!-- Editable Prompt & Argument Injection Template -->
+                <details class="rounded-xl border border-[var(--line)] bg-[var(--surface)]/55 p-3 text-xs">
+                  <summary class="cursor-pointer font-semibold text-[var(--ink)] select-none">🧩 Customize Caption Prompt &amp; LLM Argument Template</summary>
+                  <div class="mt-3 space-y-3">
+                    <label class="block font-semibold text-[var(--ink)]">
+                      Stage 1 — Auxiliary VLM Captioning Prompt
+                      <textarea
+                        id="llm-vlm-prompt"
+                        rows="3"
+                        class="mt-1 w-full rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2 text-base sm:text-xs font-mono text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
+                      ></textarea>
+                    </label>
+                    <label class="block font-semibold text-[var(--ink)]">
+                      Stage 2 — Argument Injection Template <span class="font-normal font-mono text-[10.5px] text-[var(--muted)]">(vars: {`{vlm_model}`}, {`{route}`}, {`{label}`}, {`{caption}`})</span>
+                      <textarea
+                        id="llm-vlm-template"
+                        rows="3"
+                        class="mt-1 w-full rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2 text-base sm:text-xs font-mono text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
+                      ></textarea>
+                    </label>
+                  </div>
+                </details>
+
+                <!-- Interactive End-to-End Vision Pipeline Tester -->
+                <div class="rounded-xl border border-[var(--line-strong)] bg-[var(--surface)]/65 p-3.5 space-y-3">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h3 class="text-xs font-semibold text-[var(--ink)]">🧪 Test Vision Pipeline Live</h3>
+                      <p class="text-[11px] text-[var(--muted)]">Tests your current unsaved routing settings end-to-end (Native vs VLM Bridge → Primary LLM). Leave image blank to use a built-in 1×1 PNG.</p>
+                    </div>
+                    <button type="button" id="vlm-test-run-btn" class="btn btn-primary min-h-[2.45rem] sm:min-h-[2.05rem] px-3.5 text-xs shrink-0">
+                      ▶ Run Pipeline Test
+                    </button>
+                  </div>
+                  <div class="grid gap-2 sm:grid-cols-[auto_minmax(0,1fr)] items-center text-xs">
+                    <label class="btn btn-secondary min-h-[2.4rem] sm:min-h-[2.05rem] px-3 text-xs cursor-pointer">
+                      <span id="vlm-test-file-label">🖼 Pick Test Image</span>
+                      <input type="file" id="vlm-test-file" accept="image/*" class="hidden" />
+                    </label>
+                    <input
+                      type="text"
+                      id="vlm-test-question"
+                      value="What do you see in this image?"
+                      placeholder="Question to pass downstream to primary LLM"
+                      class="w-full min-w-0 rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2 text-base sm:text-xs font-mono text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
+                    />
+                  </div>
+                  <div id="vlm-test-result" class="hidden space-y-2 pt-2 border-t border-[var(--line)] text-xs min-w-0">
+                    <div class="flex flex-wrap items-center gap-2 font-mono text-[11px]">
+                      <span id="vlm-test-badge" class="rounded-full px-2 py-0.5 font-bold border">—</span>
+                      <span id="vlm-test-latency" class="rounded-full border border-[var(--line)] bg-[var(--card)] px-2 py-0.5 text-[var(--muted)]">0 ms</span>
+                    </div>
+                    <pre id="vlm-test-output" class="max-w-full rounded-xl border border-[var(--line)] bg-[var(--card)] p-3 font-mono text-[11px] leading-relaxed text-[var(--text)] max-h-64 overflow-auto whitespace-pre-wrap break-words"></pre>
+                  </div>
+                </div>
               </div>
             </div>
 
@@ -6528,6 +6718,25 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   const llmFcKeyBadge = document.getElementById('llm-fc-key-badge');
   const llmFcTimeout = document.getElementById('llm-fc-timeout') as HTMLInputElement | null;
   const llmFcTestMeta = document.getElementById('llm-fc-test-meta');
+  // Vision Pipeline controls
+  let llmVisionMode: 'auto' | 'native' | 'vlm_bridge' | 'off' = 'auto';
+  let llmClearVlmKeyFlag = false;
+  let vlmTestImageDataUrl = '';
+  const llmVlmModeBtns = document.querySelectorAll<HTMLButtonElement>('[data-vlm-mode]');
+  const llmVlmRoutePill = document.getElementById('llm-vlm-route-pill');
+  const llmVlmFlowRouter = document.getElementById('vlm-flow-router');
+  const llmPrimaryVision = document.getElementById('llm-primary-vision') as HTMLSelectElement | null;
+  const llmVlmUrl = document.getElementById('llm-vlm-url') as HTMLInputElement | null;
+  const llmVlmModel = document.getElementById('llm-vlm-model') as HTMLInputElement | null;
+  const llmVlmKey = document.getElementById('llm-vlm-key') as HTMLInputElement | null;
+  const llmVlmKeyBadge = document.getElementById('llm-vlm-key-badge');
+  const llmVlmMaxTok = document.getElementById('llm-vlm-maxtok') as HTMLInputElement | null;
+  const llmVlmTimeout = document.getElementById('llm-vlm-timeout') as HTMLInputElement | null;
+  const llmVlmCache = document.getElementById('llm-vlm-cache') as HTMLInputElement | null;
+  const llmVlmPrompt = document.getElementById('llm-vlm-prompt') as HTMLTextAreaElement | null;
+  const llmVlmTemplate = document.getElementById('llm-vlm-template') as HTMLTextAreaElement | null;
+  const llmVlmProbeMeta = document.getElementById('llm-vlm-probe-meta');
+  const llmVlmConfigWrap = document.getElementById('llm-vlm-config-wrap');
   const llmMasterEnabled = document.getElementById('llm-master-enabled') as HTMLInputElement | null;
   const llmMasterEnabledLabel = document.getElementById('llm-master-enabled-label');
   const studioLlmMasterBtn = document.getElementById('studio-llm-master-toggle') as HTMLButtonElement | null;
@@ -6554,6 +6763,25 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     if (llmRlGlobal) setTxt('llm-rl-global-val', `${llmRlGlobal.value} req`);
     if (llmRlWindow) setTxt('llm-rl-window-val', `${llmRlWindow.value}s`);
     if (llmFcTimeout) setTxt('llm-fc-timeout-val', `${llmFcTimeout.value}s`);
+    if (llmVlmMaxTok) setTxt('llm-vlm-maxtok-val', String(llmVlmMaxTok.value));
+    if (llmVlmTimeout) setTxt('llm-vlm-timeout-val', `${llmVlmTimeout.value}s`);
+  }
+
+  function syncVisionPipelineUI() {
+    const labelMap: Record<string, string> = {
+      auto: '✨ Auto (Smart)',
+      native: '👁 Native Only',
+      vlm_bridge: '🔀 VLM Bridge',
+      off: '🚫 OFF',
+    };
+    llmVlmModeBtns.forEach((b) => {
+      const act = b.dataset.vlmMode === llmVisionMode;
+      b.classList.toggle('is-active', act);
+      b.setAttribute('aria-pressed', String(act));
+    });
+    if (llmVlmRoutePill) llmVlmRoutePill.textContent = labelMap[llmVisionMode] || 'Auto';
+    if (llmVlmFlowRouter) llmVlmFlowRouter.textContent = labelMap[llmVisionMode] || '🔀 Auto Router';
+    if (llmVlmConfigWrap) llmVlmConfigWrap.classList.toggle('opacity-55', llmVisionMode === 'off');
   }
 
   function syncMasterLlmUI() {
@@ -6784,9 +7012,22 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     llmClearFcKeyFlag = false;
     if (llmFcKeyBadge) llmFcKeyBadge.textContent = s.hasFirecrawlKey ? `(saved: ${s.firecrawlKeyPreview || '••••'})` : '(none)';
     if (llmFcTimeout) llmFcTimeout.value = String(s.firecrawlTimeoutSec ?? 30);
+    llmVisionMode = (['auto', 'native', 'vlm_bridge', 'off'].includes(s.visionMode) ? s.visionMode : 'auto') as typeof llmVisionMode;
+    if (llmPrimaryVision) llmPrimaryVision.value = ['auto', 'yes', 'no'].includes(s.primaryHasVision) ? s.primaryHasVision : 'auto';
+    if (llmVlmUrl) llmVlmUrl.value = s.vlmBaseUrl || '';
+    if (llmVlmModel) llmVlmModel.value = s.vlmModel || 'auto';
+    if (llmVlmKey) llmVlmKey.value = '';
+    llmClearVlmKeyFlag = false;
+    if (llmVlmKeyBadge) llmVlmKeyBadge.textContent = s.hasVlmKey ? `(saved: ${s.vlmKeyPreview || '••••'})` : '(none)';
+    if (llmVlmMaxTok) llmVlmMaxTok.value = String(s.vlmMaxTokens ?? 512);
+    if (llmVlmTimeout) llmVlmTimeout.value = String(s.vlmTimeoutSec ?? 45);
+    if (llmVlmCache) llmVlmCache.checked = s.vlmCacheEnabled !== false;
+    if (llmVlmPrompt) llmVlmPrompt.value = s.vlmCaptionPrompt || '';
+    if (llmVlmTemplate) llmVlmTemplate.value = s.vlmInjectTemplate || '';
     llmPresets = Array.isArray(s.presets) ? s.presets : [];
     renderLlmPresets();
     syncReasoningUI();
+    syncVisionPipelineUI();
     syncMasterLlmUI();
     syncFirecrawlUI();
     syncLlmSlidersUI();
@@ -6810,13 +7051,16 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     const whisperBaseUrl = (llmWhisperUrl?.value || '').trim();
     const firecrawlBaseUrl = (llmFcUrl?.value || '').trim();
     const firecrawlApiKey = (llmFcKey?.value || '').trim();
-    if (llmProbeMeta) llmProbeMeta.textContent = `Probing ${baseUrl} (models, chat, tools, 1×1 PNG vision, reasoning, embeddings, whisper & firecrawl)…`;
+    const vlmBaseUrl = (llmVlmUrl?.value || '').trim();
+    const vlmModel = (llmVlmModel?.value || 'auto').trim();
+    const vlmApiKey = (llmVlmKey?.value || '').trim();
+    if (llmProbeMeta) llmProbeMeta.textContent = `Probing ${baseUrl} (models, chat, tools, 1×1 PNG vision, reasoning, embeddings, whisper, firecrawl & VLM bridge)…`;
     if (llmStatusPill) llmStatusPill.textContent = 'Probing…';
     try {
       const r = await fetch('/api/edit/llm-probe', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ baseUrl, model, apiKey, whisperBaseUrl, firecrawlBaseUrl, firecrawlApiKey }),
+        body: JSON.stringify({ baseUrl, model, apiKey, whisperBaseUrl, firecrawlBaseUrl, firecrawlApiKey, vlmBaseUrl, vlmModel, vlmApiKey }),
       });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(d.error || 'Probe failed.');
@@ -6860,6 +7104,17 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           timeoutSec: Number(llmTimeout?.value || 90),
           maxAgentSteps: Number(llmSteps?.value || 6),
           enableVision: Boolean(llmEnVision?.checked),
+          visionMode: llmVisionMode,
+          primaryHasVision: llmPrimaryVision?.value || 'auto',
+          vlmBaseUrl: (llmVlmUrl?.value || '').trim(),
+          vlmModel: (llmVlmModel?.value || 'auto').trim(),
+          vlmApiKey: (llmVlmKey?.value || '').trim(),
+          clearVlmApiKey: llmClearVlmKeyFlag,
+          vlmMaxTokens: Number(llmVlmMaxTok?.value || 512),
+          vlmTimeoutSec: Number(llmVlmTimeout?.value || 45),
+          vlmCacheEnabled: Boolean(llmVlmCache?.checked),
+          vlmCaptionPrompt: (llmVlmPrompt?.value || '').trim(),
+          vlmInjectTemplate: (llmVlmTemplate?.value || '').trim(),
           enableTools: Boolean(llmEnTools?.checked),
           enableStreaming: Boolean(llmEnStream?.checked),
           rateLimitEnabled: Boolean(llmRlEnabled?.checked),
@@ -6904,7 +7159,126 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       }
     });
   });
-  [llmTemp, llmTopP, llmMaxTok, llmTimeout, llmSteps, llmRlMax, llmRlGlobal, llmRlWindow, llmFcTimeout].forEach((el) => el?.addEventListener('input', syncLlmSlidersUI));
+  [llmTemp, llmTopP, llmMaxTok, llmTimeout, llmSteps, llmRlMax, llmRlGlobal, llmRlWindow, llmFcTimeout, llmVlmMaxTok, llmVlmTimeout].forEach((el) => el?.addEventListener('input', syncLlmSlidersUI));
+  llmVlmModeBtns.forEach((b) => {
+    b.addEventListener('click', () => {
+      const m = b.dataset.vlmMode;
+      if (m === 'auto' || m === 'native' || m === 'vlm_bridge' || m === 'off') {
+        llmVisionMode = m;
+        syncVisionPipelineUI();
+      }
+    });
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-vlm-preset]').forEach((b) => {
+    b.addEventListener('click', () => {
+      if (llmVlmUrl) llmVlmUrl.value = b.dataset.vlmPreset ?? '';
+    });
+  });
+  document.getElementById('llm-vlm-clear-key-btn')?.addEventListener('click', () => {
+    llmClearVlmKeyFlag = true;
+    if (llmVlmKey) llmVlmKey.value = '';
+    if (llmVlmKeyBadge) llmVlmKeyBadge.textContent = '(will clear on save)';
+  });
+  document.getElementById('llm-vlm-probe-btn')?.addEventListener('click', async () => {
+    if (llmVlmProbeMeta) llmVlmProbeMeta.textContent = 'Probing auxiliary VLM with 1×1 PNG…';
+    try {
+      const r = await fetch('/api/edit/vlm-probe', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          vlmBaseUrl: (llmVlmUrl?.value || '').trim(),
+          vlmModel: (llmVlmModel?.value || 'auto').trim(),
+          vlmApiKey: (llmVlmKey?.value || '').trim(),
+        }),
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.error || 'VLM probe failed.');
+      renderCapabilityCards({ vlmBridge: { supported: Boolean(d.supported), detail: String(d.detail || '') } });
+      if (llmVlmProbeMeta) {
+        llmVlmProbeMeta.textContent = d.supported
+          ? `✓ Auxiliary VLM ready: ${d.detail}`
+          : `✕ ${d.detail || 'Auxiliary VLM does not accept image_url.'}`;
+      }
+      if (d.activeModel && llmVlmModel && (!llmVlmModel.value.trim() || llmVlmModel.value.trim() === 'auto')) {
+        llmVlmModel.value = String(d.activeModel);
+      }
+    } catch (err: any) {
+      if (llmVlmProbeMeta) llmVlmProbeMeta.textContent = `✕ ${err?.message || 'VLM probe failed.'}`;
+    }
+  });
+  const vlmTestFileIn = document.getElementById('vlm-test-file') as HTMLInputElement | null;
+  const vlmTestFileLbl = document.getElementById('vlm-test-file-label');
+  vlmTestFileIn?.addEventListener('change', async () => {
+    const f = vlmTestFileIn.files?.[0];
+    if (!f) {
+      vlmTestImageDataUrl = '';
+      if (vlmTestFileLbl) vlmTestFileLbl.textContent = '🖼 Pick Test Image';
+      return;
+    }
+    try {
+      vlmTestImageDataUrl = await readFileAsDataUrl(f);
+      if (vlmTestFileLbl) vlmTestFileLbl.textContent = `🖼 ${f.name.slice(0, 20)}`;
+    } catch {}
+  });
+  document.getElementById('vlm-test-run-btn')?.addEventListener('click', async (e) => {
+    const btn = e.currentTarget as HTMLButtonElement;
+    const orig = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = '⏳ Running…';
+    const box = document.getElementById('vlm-test-result');
+    const badge = document.getElementById('vlm-test-badge');
+    const lat = document.getElementById('vlm-test-latency');
+    const out = document.getElementById('vlm-test-output');
+    box?.classList.remove('hidden');
+    if (out) out.textContent = 'Running Vision -> Primary LLM pipeline test…';
+    try {
+      const r = await fetch('/api/edit/vision-pipeline-test', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          baseUrl: (llmBaseIn?.value || '').trim(),
+          model: (llmModelCustom?.value || '').trim() || (llmModelSel?.value || 'auto'),
+          apiKey: (llmApiKeyIn?.value || '').trim(),
+          visionMode: llmVisionMode,
+          primaryHasVision: llmPrimaryVision?.value || 'auto',
+          vlmBaseUrl: (llmVlmUrl?.value || '').trim(),
+          vlmModel: (llmVlmModel?.value || 'auto').trim(),
+          vlmApiKey: (llmVlmKey?.value || '').trim(),
+          vlmCaptionPrompt: (llmVlmPrompt?.value || '').trim(),
+          vlmInjectTemplate: (llmVlmTemplate?.value || '').trim(),
+          vlmMaxTokens: Number(llmVlmMaxTok?.value || 512),
+          vlmTimeoutSec: Number(llmVlmTimeout?.value || 45),
+          vlmCacheEnabled: Boolean(llmVlmCache?.checked),
+          imageDataUrl: vlmTestImageDataUrl,
+          question: (document.getElementById('vlm-test-question') as HTMLInputElement | null)?.value || 'What do you see in this image?',
+        }),
+      });
+      const d = await r.json().catch(() => ({ ok: false, error: 'Invalid response.' }));
+      const ok = Boolean(d.ok);
+      if (badge) {
+        const routeTxt = d.route === 'native' ? '👁 Native Vision' : d.route === 'vlm_bridge' ? `🔀 VLM Bridge (${d.vlmModel || 'VLM'})` : String(d.route || 'error');
+        badge.textContent = ok ? `✓ ${routeTxt}` : `✕ ${routeTxt}`;
+        badge.className = ok
+          ? 'rounded-full px-2 py-0.5 font-bold border border-[var(--ok)]/40 bg-[var(--ok-tint)] text-[var(--ok)]'
+          : 'rounded-full px-2 py-0.5 font-bold border border-red-500/40 bg-red-500/15 text-red-500';
+      }
+      if (lat) {
+        lat.textContent = d.captionMs ? `VLM ${d.captionMs}ms${d.cached ? ' (cached)' : ''} + LLM ${d.llmMs || 0}ms` : `LLM ${d.llmMs || 0}ms`;
+      }
+      if (out) {
+        const parts: string[] = [];
+        if (d.error) parts.push(`ERROR: ${d.error}`);
+        if (d.injectedContext) parts.push(`INJECTED ARGUMENT:\n${d.injectedContext}`);
+        if (d.reply) parts.push(`PRIMARY LLM REPLY (${d.primaryModel || ''}):\n${d.reply}`);
+        out.textContent = parts.join('\n\n') || '(empty)';
+      }
+    } catch (err: any) {
+      if (out) out.textContent = err?.message || 'Test request failed.';
+    } finally {
+      btn.disabled = false;
+      btn.textContent = orig || '▶ Run Pipeline Test';
+    }
+  });
   llmFcEnabled?.addEventListener('change', syncFirecrawlUI);
   async function toggleMasterLlmState(nextState: boolean) {
     if (llmMasterEnabled) llmMasterEnabled.checked = nextState;
@@ -7429,7 +7803,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       if (tEl && s.title) tEl.value = String(s.title);
       if (aEl && s.album) aEl.value = String(s.album);
       if (cEl && s.caption) cEl.value = String(s.caption);
-      if (catStatus) catStatus.textContent = `✓ Suggested via ${d.model || 'Local AI'} (${d.usedVision ? 'Vision VLM' : 'Smart Text'}) — review & publish!`;
+      if (catStatus) catStatus.textContent = `✓ Suggested via ${d.model || 'Local AI'} (${d.visionRoute === 'vlm_bridge' ? `VLM Bridge: ${d.vlmModel || 'VLM'}` : d.usedVision ? 'Native Vision' : 'Smart Text'}) — review & publish!`;
     } catch (e: any) {
       if (catStatus) catStatus.textContent = e?.message || 'Could not auto-fill.';
     }
@@ -7505,7 +7879,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       if (cEl && s.composer) cEl.value = String(s.composer);
       if (iEl && ['guitar', 'classical', 'piano', 'other'].includes(s.instrument)) iEl.value = s.instrument;
       if (dEl && ['beginner', 'intermediate', 'advanced'].includes(s.difficulty)) dEl.value = s.difficulty;
-      if (sheetStatus) sheetStatus.textContent = `✓ Suggested via ${d.model || 'Local AI'} (${d.usedVision ? 'Vision VLM' : 'Smart Text'}) — review & publish!`;
+      if (sheetStatus) sheetStatus.textContent = `✓ Suggested via ${d.model || 'Local AI'} (${d.visionRoute === 'vlm_bridge' ? `VLM Bridge: ${d.vlmModel || 'VLM'}` : d.usedVision ? 'Native Vision' : 'Smart Text'}) — review & publish!`;
     } catch (e: any) {
       if (sheetStatus) sheetStatus.textContent = e?.message || 'Could not auto-fill.';
     }

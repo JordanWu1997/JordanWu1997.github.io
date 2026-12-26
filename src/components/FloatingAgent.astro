@@ -1050,6 +1050,25 @@ import { SITE } from '../data/site';
             </button>
           </div>
 
+          <!-- Attached Image Preview Pill (routes via Native Vision OR VLM Caption Bridge!) -->
+          <div
+            id="fa-img-strip"
+            class="hidden px-3 pt-2 pb-1.5 items-center justify-between gap-2 border-b border-[var(--line)] bg-[var(--surface)]/80 text-[11px]"
+          >
+            <div class="flex items-center gap-2 min-w-0">
+              <img id="fa-img-thumb" src="" alt="Attached image preview" class="h-8 w-8 rounded-lg object-cover border border-[var(--line-strong)] shrink-0" />
+              <span id="fa-img-label" class="truncate font-medium text-[var(--ink)]">image</span>
+            </div>
+            <button
+              type="button"
+              id="fa-img-clear"
+              class="rounded-md px-1.5 py-0.5 text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--card)] cursor-pointer shrink-0"
+              aria-label="Remove attached image"
+            >
+              ✕
+            </button>
+          </div>
+
           <!-- Auto-Revealing 1-Tap Draft Cleanup Strip for Typed OR Voice Input (Works for BOTH Visitors & Editors!) -->
           <div
             id="fa-draft-assist"
@@ -1119,6 +1138,16 @@ import { SITE } from '../data/site';
                 <span class="text-sm sm:text-xs">🎯</span>
                 <span>Pick</span>
               </button>
+              <button
+                type="button"
+                id="fa-img-btn"
+                class="h-11 sm:h-8 px-2.5 sm:px-2 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:border-[var(--accent)] text-xs sm:text-[11px] font-medium text-[var(--ink)] inline-flex items-center gap-1 cursor-pointer shrink-0 transition-colors"
+                title="Attach an image (routes through Native Vision or auxiliary VLM Caption Bridge)"
+                aria-label="Attach image"
+              >
+                <span aria-hidden="true">🖼</span>
+              </button>
+              <input type="file" id="fa-img-input" accept="image/*" class="hidden" />
               <button
                 type="button"
                 id="fa-tools-toggle"
@@ -1529,6 +1558,72 @@ import { SITE } from '../data/site';
     coworkBar?.classList.toggle('hidden', !(activeTab === 'chat' && coworkToolsOpen && isAuthed));
   });
   let attachedCtx: AttachedPageCtx | null = null;
+  let pendingImage: { dataUrl: string; label: string } | null = null;
+  const faImgBtn = document.getElementById('fa-img-btn');
+  const faImgInput = document.getElementById('fa-img-input') as HTMLInputElement | null;
+  const faImgStrip = document.getElementById('fa-img-strip');
+  const faImgThumb = document.getElementById('fa-img-thumb') as HTMLImageElement | null;
+  const faImgLabel = document.getElementById('fa-img-label');
+  const faImgClear = document.getElementById('fa-img-clear');
+
+  function setPendingImage(img: { dataUrl: string; label: string } | null) {
+    pendingImage = img;
+    if (faImgStrip) {
+      faImgStrip.classList.toggle('hidden', !img);
+      faImgStrip.classList.toggle('flex', Boolean(img));
+    }
+    if (img) {
+      if (faImgThumb) faImgThumb.src = img.dataUrl;
+      if (faImgLabel) faImgLabel.textContent = img.label || 'image';
+    } else if (faImgInput) {
+      faImgInput.value = '';
+    }
+  }
+
+  function resizeImageFileToDataUrl(file: File): Promise<string> {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('Could not read image.'));
+      reader.onload = () => {
+        const rawUrl = String(reader.result || '');
+        const img = new Image();
+        img.onerror = () => resolve(rawUrl);
+        img.onload = () => {
+          const maxDim = 1024;
+          const scale = Math.min(1, maxDim / Math.max(img.width || 1, img.height || 1));
+          const w = Math.max(1, Math.round((img.width || 1) * scale));
+          const h = Math.max(1, Math.round((img.height || 1) * scale));
+          try {
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return resolve(rawUrl);
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', 0.82));
+          } catch {
+            resolve(rawUrl);
+          }
+        };
+        img.src = rawUrl;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  faImgBtn?.addEventListener('click', () => faImgInput?.click());
+  faImgClear?.addEventListener('click', () => setPendingImage(null));
+  faImgInput?.addEventListener('change', async () => {
+    const f = faImgInput.files?.[0];
+    if (!f) return;
+    try {
+      const dataUrl = await resizeImageFileToDataUrl(f);
+      setPendingImage({ dataUrl, label: f.name.slice(0, 48) });
+      narrate('🐾 Image attached — ask me anything about it!', 'happy');
+    } catch {
+      narrate('🐾 Could not load that image.', 'alert');
+    }
+  });
   let history: { role: 'user' | 'assistant'; content: string; isCowork?: boolean }[] = [];
   let activeAbort: AbortController | null = null;
 
@@ -5418,6 +5513,13 @@ import { SITE } from '../data/site';
     sources?: string[];
     citations?: TraceCitation[];
     tools?: { name: string; mutated?: boolean; target?: string }[];
+    visionPipeline?: {
+      route?: string;
+      vlmModel?: string;
+      captionMs?: number;
+      cached?: boolean;
+      captions?: { label?: string; caption?: string; vlmModel?: string; ms?: number; cached?: boolean }[];
+    } | null;
   }
 
   function exportRoleFitBrief(text: string, format: 'md' | 'pdf') {
@@ -5467,6 +5569,7 @@ import { SITE } from '../data/site';
     quickAssistAction?: string;
     subMode: ChatSubMode;
     attachedCtx?: AttachedPageCtx | null;
+    images?: { dataUrl?: string; src?: string; label?: string }[];
   }
 
   function renderBubble(
@@ -5522,9 +5625,16 @@ import { SITE } from '../data/site';
         const toolsHtml = (trace.tools || []).length
           ? `<div class="mt-1 space-y-0.5">${(trace.tools || []).map((t) => `<div>${t.mutated ? '✓' : '⚙'} ${escapeHtml(t.name)} ${escapeHtml(t.target || '')}</div>`).join('')}</div>`
           : '';
+        const vp = trace.visionPipeline;
+        const visionHtml = vp && vp.route && vp.route !== 'none'
+          ? `<div class="pt-1 border-t border-[var(--line)]/60 space-y-1">
+              <div class="text-[var(--ink)]">${vp.route === 'native' ? '👁 <strong>Native Vision</strong> (image sent directly to LLM)' : vp.route === 'vlm_bridge' ? `🔀 <strong>VLM Bridge</strong> via ${escapeHtml(vp.vlmModel || 'VLM')} (${vp.captionMs || 0}ms${vp.cached ? ', cached' : ''})` : `⚠ Vision route: ${escapeHtml(vp.route)}`}</div>
+              ${(vp.captions || []).map((c) => `<div class="rounded bg-[var(--surface)] border border-[var(--line)] px-2 py-1 text-[10px] text-[var(--text)]">${escapeHtml((c.caption || '').slice(0, 260))}${(c.caption || '').length > 260 ? '…' : ''}</div>`).join('')}
+            </div>`
+          : '';
         det.innerHTML = `
           <summary class="px-2.5 py-1.5 cursor-pointer text-[var(--muted)] hover:text-[var(--ink)] flex items-center justify-between gap-2 list-none">
-            <span class="truncate">▶ Trace · ${escapeHtml([sec, tps, trace.model || 'Local LLM'].filter(Boolean).join(' · '))}</span>
+            <span class="truncate">▶ Trace · ${escapeHtml([sec, tps, vp?.route === 'vlm_bridge' ? 'VLM→LLM' : vp?.route === 'native' ? 'Vision' : '', trace.model || 'Local LLM'].filter(Boolean).join(' · '))}</span>
             <span class="shrink-0">▾</span>
           </summary>
           <div class="px-2.5 pb-2 pt-1.5 border-t border-[var(--line)] space-y-1.5 text-[10.5px] text-[var(--text)]">
@@ -5533,6 +5643,7 @@ import { SITE } from '../data/site';
               ${trace.ttftMs ? `<span>TTFT: <strong class="text-[var(--ink)]">${trace.ttftMs}ms</strong></span>` : ''}
               ${trace.tokensEst ? `<span>Est Tokens: <strong class="text-[var(--ink)]">~${trace.tokensEst}</strong></span>` : ''}
             </div>
+            ${visionHtml}
             <div><span class="text-[var(--muted)]">Sources:</span>${srcHtml}</div>
             ${toolsHtml ? `<div><span class="text-[var(--muted)]">Tool Calls:</span>${toolsHtml}</div>` : ''}
           </div>
@@ -5561,7 +5672,7 @@ import { SITE } from '../data/site';
               history.pop();
               saveHistory();
             }
-            sendMessage(retryReq.text, retryReq.quickAssistAction, retryReq.subMode, { isRetry: true, retryCtx: retryReq.attachedCtx });
+            sendMessage(retryReq.text, retryReq.quickAssistAction, retryReq.subMode, { isRetry: true, retryCtx: retryReq.attachedCtx, retryImages: retryReq.images });
           });
           actions.append(retryBtn);
         }
@@ -5717,16 +5828,24 @@ import { SITE } from '../data/site';
     text: string,
     quickAssistAction?: string,
     forceSubMode?: ChatSubMode,
-    retryOpts?: { isRetry?: boolean; retryCtx?: AttachedPageCtx | null }
+    retryOpts?: { isRetry?: boolean; retryCtx?: AttachedPageCtx | null; retryImages?: { dataUrl?: string; src?: string; label?: string }[] }
   ) {
     if (voiceCtrl.isListening()) voiceCtrl.stop();
-    const q = text.trim();
+    const activeImages: { dataUrl?: string; src?: string; label?: string }[] = retryOpts?.isRetry
+      ? (retryOpts.retryImages || [])
+      : pendingImage
+        ? [{ dataUrl: pendingImage.dataUrl, label: pendingImage.label }]
+        : (attachedCtx?.imageSrc ? [{ src: attachedCtx.imageSrc, label: attachedCtx.label }] : []);
+    const q = text.trim() || (activeImages.length ? 'What do you see in this image?' : '');
     if (!q && !quickAssistAction) return;
     setTab('chat');
     if (forceSubMode) setChatSubMode(forceSubMode);
     if (!retryOpts?.isRetry && input) {
       input.value = '';
       autoResizeInput();
+    }
+    if (!retryOpts?.isRetry && pendingImage) {
+      setPendingImage(null);
     }
     if (sendBtn) sendBtn.classList.add('hidden');
     stopBtn?.classList.remove('hidden');
@@ -5739,11 +5858,13 @@ import { SITE } from '../data/site';
       quickAssistAction,
       subMode: chatSubMode,
       attachedCtx: activeCtx,
+      images: activeImages,
     };
 
+    const imgTag = activeImages.length ? `🖼 [${activeImages[0].label || 'image'}]\n` : '';
     const displayLabel = activeCtx
-      ? (q.includes(activeCtx.text.slice(0, 24)) ? q : `📎 [${activeCtx.kind}: ${activeCtx.label}]\n${q || `Co-Work: ${quickAssistAction}`}`)
-      : (q || `Co-Work: ${quickAssistAction}`);
+      ? (q.includes(activeCtx.text.slice(0, 24)) ? `${imgTag}${q}` : `${imgTag}📎 [${activeCtx.kind}: ${activeCtx.label}]\n${q || `Co-Work: ${quickAssistAction}`}`)
+      : `${imgTag}${q || `Co-Work: ${quickAssistAction}`}`;
     const modelPrompt = activeCtx && !q.includes(activeCtx.text.slice(0, 24))
       ? `${q}\n\n[Attached page element from ${activeCtx.pagePath} (${activeCtx.kind}${activeCtx.copyPath ? `, copyPath=${activeCtx.copyPath}` : ''}${activeCtx.mdFile ? `, file=${activeCtx.mdFile}` : ''}${activeCtx.mdField ? `, field=${activeCtx.mdField}` : ''})]:\n"""\n${activeCtx.text.slice(0, 900)}\n"""`
       : (q || `Co-Work: ${quickAssistAction}`);
@@ -5773,6 +5894,7 @@ import { SITE } from '../data/site';
               messages: history.slice(-8).map((m) => ({ role: m.role, content: m.content })),
               currentPath: studioCtx.currentPath,
               selectedCell: studioCtx.selectedCell,
+              ...(activeImages.length ? { images: activeImages } : {}),
             };
 
         const res = await fetch(endpoint, {
@@ -5808,6 +5930,7 @@ import { SITE } from '../data/site';
             messages: history.slice(-8).map((m) => ({ role: m.role, content: m.content })),
             mode: wasJd ? 'jd-match' : 'ask',
             stream: true,
+            ...(activeImages.length ? { images: activeImages } : {}),
           }),
           signal: activeAbort.signal,
         });
