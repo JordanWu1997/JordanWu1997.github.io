@@ -1346,6 +1346,19 @@ import BaseLayout from '../layouts/BaseLayout.astro';
                         />
                       </label>
                     </div>
+                    <label class="block font-medium text-[var(--text)]">
+                      Optional Whisper API Key <span id="llm-whisper-key-badge" class="font-mono font-normal text-[11px] text-[var(--muted)]">(none)</span>
+                      <div class="mt-1 flex gap-1.5">
+                        <input
+                          type="password"
+                          id="llm-whisper-key"
+                          autocomplete="off"
+                          placeholder="Leave blank to keep / no key"
+                          class="flex-1 min-w-0 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-base sm:text-xs font-mono text-[var(--ink)]"
+                        />
+                        <button type="button" id="llm-whisper-clear-key-btn" class="btn btn-ghost min-h-[2.4rem] sm:min-h-[2rem] px-2.5 text-xs text-red-500">Clear</button>
+                      </div>
+                    </label>
                   </div>
                 </div>
               </details>
@@ -1370,98 +1383,100 @@ import BaseLayout from '../layouts/BaseLayout.astro';
                 </summary>
 
                 <div class="p-4 sm:p-5 border-t border-[var(--line)] space-y-5">
-                  <div class="grid gap-5 lg:grid-cols-2">
-                    <!-- Left: Entrypoint & Model Connection -->
-                    <div class="space-y-3.5">
-                      <div class="flex items-center justify-between gap-2">
-                        <h3 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">API Entrypoint</h3>
-                        <button type="button" id="llm-add-preset-btn" class="text-[11px] font-medium text-[var(--accent)] hover:underline cursor-pointer">+ Save as Preset</button>
-                      </div>
-                      <div id="llm-presets-row" class="flex flex-wrap gap-1.5"></div>
+                  <!-- Row 1: API Entrypoint & Model Connection -->
+                  <div class="space-y-3.5">
+                    <div class="flex items-center justify-between gap-2">
+                      <h3 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">API Entrypoint</h3>
+                      <button type="button" id="llm-add-preset-btn" class="text-[11px] font-medium text-[var(--accent)] hover:underline cursor-pointer">+ Save as Preset</button>
+                    </div>
+                    <div id="llm-presets-row" class="flex flex-wrap gap-1.5"></div>
 
+                    <label class="block text-xs font-semibold text-[var(--ink)]">
+                      OpenAI-Compatible Base URL
+                      <div class="mt-1 flex gap-1.5">
+                        <input
+                          type="url"
+                          id="llm-base-url"
+                          placeholder="http://100.78.147.70:18080/v1"
+                          class="flex-1 min-w-0 rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] px-3 py-2 text-base sm:text-xs font-mono text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
+                        />
+                        <button type="button" id="llm-fetch-models-btn" class="btn btn-secondary min-h-[2.6rem] sm:min-h-[2.1rem] px-3 text-xs shrink-0" title="Probe primary LLM connection, models, tools &amp; vision capabilities">
+                          ↻ Probe LLM
+                        </button>
+                      </div>
+                    </label>
+
+                    <div id="llm-core-probe-meta" class="text-[11px] text-[var(--muted)] font-mono">
+                      Click ↻ Probe LLM to verify connection, discover /models, and check Vision/Tools/Reasoning support.
+                    </div>
+
+                    <div class="grid gap-2.5 sm:grid-cols-2">
                       <label class="block text-xs font-semibold text-[var(--ink)]">
-                        OpenAI-Compatible Base URL
-                        <div class="mt-1 flex gap-1.5">
-                          <input
-                            type="url"
-                            id="llm-base-url"
-                            placeholder="http://100.78.147.70:18080/v1"
-                            class="flex-1 min-w-0 rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] px-3 py-2 text-base sm:text-xs font-mono text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
-                          />
-                          <button type="button" id="llm-fetch-models-btn" class="btn btn-secondary min-h-[2.6rem] sm:min-h-[2.1rem] px-3 text-xs shrink-0" title="Query /models from this entrypoint">
-                            ↻ Models
-                          </button>
-                        </div>
+                        Detected / Selected Model
+                        <select
+                          id="llm-model-select"
+                          class="mt-1 w-full rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] px-3 py-2 text-base sm:text-xs font-mono text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
+                        >
+                          <option value="auto">auto (detect from /models)</option>
+                        </select>
                       </label>
-
-                      <div class="grid gap-2.5 sm:grid-cols-2">
-                        <label class="block text-xs font-semibold text-[var(--ink)]">
-                          Detected / Selected Model
-                          <select
-                            id="llm-model-select"
-                            class="mt-1 w-full rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] px-3 py-2 text-base sm:text-xs font-mono text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
-                          >
-                            <option value="auto">auto (detect from /models)</option>
-                          </select>
-                        </label>
-                        <label class="block text-xs font-semibold text-[var(--ink)]">
-                          Custom Model Override
-                          <input
-                            type="text"
-                            id="llm-model-custom"
-                            placeholder="Leave blank to use dropdown"
-                            class="mt-1 w-full rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-base sm:text-xs font-mono text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
-                          />
-                        </label>
-                      </div>
-
-                      <details class="rounded-xl border border-[var(--line)] bg-[var(--surface)]/55 p-3 text-xs">
-                        <summary class="cursor-pointer font-semibold text-[var(--ink)] select-none">🔐 Bearer API Key <span id="llm-key-badge" class="font-mono font-normal text-[11px] text-[var(--muted)]">(none)</span></summary>
-                        <div class="mt-2.5 flex gap-1.5">
-                          <input
-                            type="password"
-                            id="llm-api-key"
-                            autocomplete="off"
-                            placeholder="Leave blank to keep existing key"
-                            class="flex-1 min-w-0 rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2 text-base sm:text-xs font-mono text-[var(--ink)]"
-                          />
-                          <button type="button" id="llm-clear-key-btn" class="btn btn-ghost min-h-[2.4rem] sm:min-h-[2rem] px-2.5 text-xs text-red-500">Clear</button>
-                        </div>
-                      </details>
-                    </div>
-
-                    <!-- Right: Reasoning & Effort -->
-                    <div class="space-y-3.5 lg:pl-5 lg:border-l lg:border-[var(--line)]">
-                      <div class="flex items-center justify-between gap-2">
-                        <div>
-                          <h3 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">Reasoning &amp; Effort</h3>
-                          <p class="text-[11px] text-[var(--muted)] mt-0.5">Controls <code class="font-mono">enable_thinking</code> &amp; <code class="font-mono">reasoning_effort</code>.</p>
-                        </div>
-                        <label class="inline-flex items-center gap-2 cursor-pointer select-none">
-                          <input type="checkbox" id="llm-reasoning-toggle" class="h-5 w-5 accent-[var(--accent)] rounded cursor-pointer" />
-                          <span id="llm-reasoning-label" class="text-xs font-semibold text-[var(--ink)]">OFF (Fast)</span>
-                        </label>
-                      </div>
-
-                      <div id="llm-effort-wrap" class="space-y-2 transition-opacity">
-                        <div class="grid grid-cols-3 gap-2" role="group" aria-label="Reasoning effort level">
-                          <button type="button" data-llm-effort="low" class="pill-filter justify-center min-h-[2.6rem] sm:min-h-[2.1rem] text-xs">Low · Fast</button>
-                          <button type="button" data-llm-effort="medium" class="pill-filter is-active justify-center min-h-[2.6rem] sm:min-h-[2.1rem] text-xs">Medium</button>
-                          <button type="button" data-llm-effort="high" class="pill-filter justify-center min-h-[2.6rem] sm:min-h-[2.1rem] text-xs">High · Deep</button>
-                        </div>
-                      </div>
-
-                      <label class="flex items-start gap-2.5 rounded-xl border border-[var(--line)] bg-[var(--surface)]/55 p-3 text-xs cursor-pointer">
-                        <input type="checkbox" id="llm-hide-think" checked class="mt-0.5 h-4 w-4 accent-[var(--accent)] cursor-pointer shrink-0" />
-                        <span>
-                          <strong class="text-[var(--ink)] block">Hide raw &lt;think&gt; blocks in final replies</strong>
-                          <span class="text-[11px] text-[var(--muted)]">Keeps Noir chat, Crystallizer drafts, and Studio cell diffs crisp while thinking stays internal.</span>
-                        </span>
+                      <label class="block text-xs font-semibold text-[var(--ink)]">
+                        Custom Model Override
+                        <input
+                          type="text"
+                          id="llm-model-custom"
+                          placeholder="Leave blank to use dropdown"
+                          class="mt-1 w-full rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-base sm:text-xs font-mono text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
+                        />
                       </label>
                     </div>
+
+                    <details class="rounded-xl border border-[var(--line)] bg-[var(--surface)]/55 p-3 text-xs">
+                      <summary class="cursor-pointer font-semibold text-[var(--ink)] select-none">🔐 Bearer API Key <span id="llm-key-badge" class="font-mono font-normal text-[11px] text-[var(--muted)]">(none)</span></summary>
+                      <div class="mt-2.5 flex gap-1.5">
+                        <input
+                          type="password"
+                          id="llm-api-key"
+                          autocomplete="off"
+                          placeholder="Leave blank to keep existing key"
+                          class="flex-1 min-w-0 rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2 text-base sm:text-xs font-mono text-[var(--ink)]"
+                        />
+                        <button type="button" id="llm-clear-key-btn" class="btn btn-ghost min-h-[2.4rem] sm:min-h-[2rem] px-2.5 text-xs text-red-500">Clear</button>
+                      </div>
+                    </details>
                   </div>
 
-                  <!-- Bottom Strip: Sampling & Runtime Tuning -->
+                  <!-- Row 2: Reasoning & Effort -->
+                  <div class="pt-4 border-t border-[var(--line)] space-y-3.5">
+                    <div class="flex items-center justify-between gap-2">
+                      <div>
+                        <h3 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">Reasoning &amp; Effort</h3>
+                        <p class="text-[11px] text-[var(--muted)] mt-0.5">Controls <code class="font-mono">enable_thinking</code> &amp; <code class="font-mono">reasoning_effort</code>.</p>
+                      </div>
+                      <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                        <input type="checkbox" id="llm-reasoning-toggle" class="h-5 w-5 accent-[var(--accent)] rounded cursor-pointer" />
+                        <span id="llm-reasoning-label" class="text-xs font-semibold text-[var(--ink)]">OFF (Fast)</span>
+                      </label>
+                    </div>
+
+                    <div id="llm-effort-wrap" class="space-y-2 transition-opacity">
+                      <div class="grid grid-cols-3 gap-2" role="group" aria-label="Reasoning effort level">
+                        <button type="button" data-llm-effort="low" class="pill-filter justify-center min-h-[2.6rem] sm:min-h-[2.1rem] text-xs">Low · Fast</button>
+                        <button type="button" data-llm-effort="medium" class="pill-filter is-active justify-center min-h-[2.6rem] sm:min-h-[2.1rem] text-xs">Medium</button>
+                        <button type="button" data-llm-effort="high" class="pill-filter justify-center min-h-[2.6rem] sm:min-h-[2.1rem] text-xs">High · Deep</button>
+                      </div>
+                    </div>
+
+                    <label class="flex items-start gap-2.5 rounded-xl border border-[var(--line)] bg-[var(--surface)]/55 p-3 text-xs cursor-pointer">
+                      <input type="checkbox" id="llm-hide-think" checked class="mt-0.5 h-4 w-4 accent-[var(--accent)] cursor-pointer shrink-0" />
+                      <span>
+                        <strong class="text-[var(--ink)] block">Hide raw &lt;think&gt; blocks in final replies</strong>
+                        <span class="text-[11px] text-[var(--muted)]">Keeps Noir chat, Crystallizer drafts, and Studio cell diffs crisp while thinking stays internal.</span>
+                      </span>
+                    </label>
+                  </div>
+
+                  <!-- Row 3: Sampling & Runtime Tuning -->
                   <div class="pt-4 border-t border-[var(--line)] space-y-3">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                       <h3 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">🎛 Generation &amp; Runtime Tuning</h3>
@@ -6859,14 +6874,18 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   let llmPresets: LlmPreset[] = [];
   let llmEffortVal: 'low' | 'medium' | 'high' = 'medium';
   let llmClearApiKeyFlag = false;
+  let llmClearWhisperKeyFlag = false;
 
   const llmBaseIn = document.getElementById('llm-base-url') as HTMLInputElement | null;
   const llmModelSel = document.getElementById('llm-model-select') as HTMLSelectElement | null;
   const llmModelCustom = document.getElementById('llm-model-custom') as HTMLInputElement | null;
   const llmApiKeyIn = document.getElementById('llm-api-key') as HTMLInputElement | null;
   const llmKeyBadge = document.getElementById('llm-key-badge');
+  const llmCoreProbeMeta = document.getElementById('llm-core-probe-meta');
   const llmWhisperUrl = document.getElementById('llm-whisper-url') as HTMLInputElement | null;
   const llmWhisperModel = document.getElementById('llm-whisper-model') as HTMLInputElement | null;
+  const llmWhisperKey = document.getElementById('llm-whisper-key') as HTMLInputElement | null;
+  const llmWhisperKeyBadge = document.getElementById('llm-whisper-key-badge');
   const llmReasonToggle = document.getElementById('llm-reasoning-toggle') as HTMLInputElement | null;
   const llmReasonLbl = document.getElementById('llm-reasoning-label');
   const llmEffortWrap = document.getElementById('llm-effort-wrap');
@@ -7288,6 +7307,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     if (llmKeyBadge) llmKeyBadge.textContent = s.hasApiKey ? `(saved: ${s.apiKeyPreview || '••••'})` : '(none)';
     if (llmWhisperUrl) llmWhisperUrl.value = s.whisperBaseUrl || '';
     if (llmWhisperModel) llmWhisperModel.value = s.whisperModel || 'whisper-1';
+    if (llmWhisperKey) llmWhisperKey.value = '';
+    llmClearWhisperKeyFlag = false;
+    if (llmWhisperKeyBadge) llmWhisperKeyBadge.textContent = s.hasWhisperKey ? `(saved: ${s.whisperKeyPreview || '••••'})` : '(none)';
     if (llmReasonToggle) llmReasonToggle.checked = Boolean(s.reasoningEnabled);
     llmEffortVal = s.reasoningEffort === 'low' || s.reasoningEffort === 'high' ? s.reasoningEffort : 'medium';
     if (llmHideThink) llmHideThink.checked = s.hideThinkingTags !== false;
@@ -7345,25 +7367,29 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     } catch {}
   }
 
-  async function runLlmProbe() {
-    const probeDetails = document.getElementById('pipe-stage-probe') as HTMLDetailsElement | null;
-    if (probeDetails) probeDetails.open = true;
+  async function runLlmProbe(openStage5 = true) {
+    if (openStage5) {
+      const probeDetails = document.getElementById('pipe-stage-probe') as HTMLDetailsElement | null;
+      if (probeDetails) probeDetails.open = true;
+    }
     const baseUrl = (llmBaseIn?.value || '').trim();
     const model = (llmModelCustom?.value || '').trim() || (llmModelSel?.value || 'auto');
     const apiKey = (llmApiKeyIn?.value || '').trim();
     const whisperBaseUrl = (llmWhisperUrl?.value || '').trim();
+    const whisperApiKey = (llmWhisperKey?.value || '').trim();
     const firecrawlBaseUrl = (llmFcUrl?.value || '').trim();
     const firecrawlApiKey = (llmFcKey?.value || '').trim();
     const vlmBaseUrl = (llmVlmUrl?.value || '').trim();
     const vlmModel = (llmVlmModel?.value || 'auto').trim();
     const vlmApiKey = (llmVlmKey?.value || '').trim();
     if (llmProbeMeta) llmProbeMeta.textContent = `Probing ${baseUrl} (models, chat, tools, 1×1 PNG vision, reasoning, embeddings, whisper, firecrawl & VLM bridge)…`;
+    if (llmCoreProbeMeta) llmCoreProbeMeta.textContent = `Probing ${baseUrl} (models, chat, tools, vision, reasoning)…`;
     if (llmStatusPill) llmStatusPill.textContent = 'Probing…';
     try {
       const r = await fetch('/api/edit/llm-probe', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ baseUrl, model, apiKey, whisperBaseUrl, firecrawlBaseUrl, firecrawlApiKey, vlmBaseUrl, vlmModel, vlmApiKey }),
+        body: JSON.stringify({ baseUrl, model, apiKey, whisperBaseUrl, whisperApiKey, firecrawlBaseUrl, firecrawlApiKey, vlmBaseUrl, vlmModel, vlmApiKey }),
       });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(d.error || 'Probe failed.');
@@ -7381,9 +7407,15 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           ? `Connected to ${d.baseUrl} · Active model: ${d.activeModel || 'unknown'} (${(d.models || []).length} model${(d.models || []).length === 1 ? '' : 's'} reported)`
           : `Unreachable (${d.error || 'connection failed'}) — check Tailscale or server status.`;
       }
+      if (llmCoreProbeMeta) {
+        llmCoreProbeMeta.textContent = d.online
+          ? `✓ Primary LLM ready: ${d.activeModel || 'ok'} (${d.latencyMs || 0} ms) · ${(d.models || []).length} model(s) · Vision: ${d.capabilities?.vision?.supported ? 'YES' : 'NO'} · Tools: ${d.capabilities?.tools?.supported ? 'YES' : 'NO'}`
+          : `✕ ${d.error || 'Unreachable'} — check Tailscale or server status.`;
+      }
     } catch (err: any) {
       setLlmOnlineBadge(false);
       if (llmProbeMeta) llmProbeMeta.textContent = err?.message || 'Probe failed.';
+      if (llmCoreProbeMeta) llmCoreProbeMeta.textContent = `✕ ${err?.message || 'Probe failed.'}`;
     }
   }
 
@@ -7428,6 +7460,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           rateLimitWindowSec: Number(llmRlWindow?.value || 60),
           whisperBaseUrl: (llmWhisperUrl?.value || '').trim(),
           whisperModel: (llmWhisperModel?.value || 'whisper-1').trim(),
+          whisperApiKey: (llmWhisperKey?.value || '').trim(),
+          clearWhisperApiKey: llmClearWhisperKeyFlag,
           firecrawlEnabled: Boolean(llmFcEnabled?.checked),
           firecrawlBaseUrl: (llmFcUrl?.value || '').trim(),
           firecrawlApiKey: (llmFcKey?.value || '').trim(),
@@ -7934,8 +7968,13 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     llmPresets.push({ name: name.trim().slice(0, 50), baseUrl: url, model });
     renderLlmPresets();
   });
-  document.getElementById('llm-probe-btn')?.addEventListener('click', runLlmProbe);
-  document.getElementById('llm-fetch-models-btn')?.addEventListener('click', runLlmProbe);
+  document.getElementById('llm-whisper-clear-key-btn')?.addEventListener('click', () => {
+    llmClearWhisperKeyFlag = true;
+    if (llmWhisperKey) llmWhisperKey.value = '';
+    if (llmWhisperKeyBadge) llmWhisperKeyBadge.textContent = '(will clear on save)';
+  });
+  document.getElementById('llm-probe-btn')?.addEventListener('click', () => runLlmProbe(true));
+  document.getElementById('llm-fetch-models-btn')?.addEventListener('click', () => runLlmProbe(false));
   document.getElementById('llm-save-btn')?.addEventListener('click', () => saveLlmSettings(false));
   document.getElementById('llm-save-top-btn')?.addEventListener('click', () => saveLlmSettings(false));
   document.getElementById('llm-reset-btn')?.addEventListener('click', () => saveLlmSettings(true));

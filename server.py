@@ -2311,6 +2311,7 @@ def default_llm_settings(fallback_base: str = 'http://100.78.147.70:18080/v1') -
         'rateLimitBypassOwner': True,
         'whisperBaseUrl': get_env('WHISPER_API_BASE', ''),
         'whisperModel': get_env('WHISPER_MODEL', 'whisper-1'),
+        'whisperApiKey': get_env('WHISPER_API_KEY', ''),
         'firecrawlEnabled': False,
         'firecrawlBaseUrl': get_env('FIRECRAWL_BASE_URL', 'http://127.0.0.1:3002').rstrip('/'),
         'firecrawlApiKey': get_env('FIRECRAWL_API_KEY', ''),
@@ -2409,6 +2410,8 @@ def load_llm_settings(fallback_base: str = 'http://100.78.147.70:18080/v1') -> d
                         cfg['whisperBaseUrl'] = raw['whisperBaseUrl'].strip().rstrip('/')[:300]
                     if isinstance(raw.get('whisperModel'), str) and raw['whisperModel'].strip():
                         cfg['whisperModel'] = raw['whisperModel'].strip()[:100]
+                    if isinstance(raw.get('whisperApiKey'), str):
+                        cfg['whisperApiKey'] = raw['whisperApiKey'].strip()[:400]
                     if 'firecrawlEnabled' in raw:
                         cfg['firecrawlEnabled'] = bool(raw['firecrawlEnabled'])
                     if isinstance(raw.get('firecrawlBaseUrl'), str):
@@ -2521,6 +2524,10 @@ def save_llm_settings(updates: dict, fallback_base: str = 'http://100.78.147.70:
             cur['whisperBaseUrl'] = wb[:300]
         if isinstance(updates.get('whisperModel'), str) and updates['whisperModel'].strip():
             cur['whisperModel'] = updates['whisperModel'].strip()[:100]
+        if updates.get('clearWhisperApiKey'):
+            cur['whisperApiKey'] = ''
+        elif isinstance(updates.get('whisperApiKey'), str) and updates['whisperApiKey'].strip():
+            cur['whisperApiKey'] = updates['whisperApiKey'].strip()[:400]
         if 'firecrawlEnabled' in updates:
             cur['firecrawlEnabled'] = bool(updates['firecrawlEnabled'])
         if isinstance(updates.get('firecrawlBaseUrl'), str):
@@ -2566,6 +2573,9 @@ def mask_llm_settings(cfg: dict) -> dict:
     raw_vlm = str(out.pop('vlmApiKey', '') or '') or get_env('VLM_API_KEY', '')
     out['hasVlmKey'] = bool(raw_vlm)
     out['vlmKeyPreview'] = (f'{raw_vlm[:4]}…{raw_vlm[-4:]}' if len(raw_vlm) > 10 else ('••••' if raw_vlm else ''))
+    raw_wh = str(out.pop('whisperApiKey', '') or '') or get_env('WHISPER_API_KEY', '')
+    out['hasWhisperKey'] = bool(raw_wh)
+    out['whisperKeyPreview'] = (f'{raw_wh[:4]}…{raw_wh[-4:]}' if len(raw_wh) > 10 else ('••••' if raw_wh else ''))
     return out
 
 
@@ -3626,6 +3636,7 @@ def probe_llm_endpoint(
     model_pref: str = 'auto',
     api_key: str | None = None,
     whisper_base: str = '',
+    whisper_key: str = '',
     firecrawl_base: str = '',
     firecrawl_key: str = '',
     vlm_base: str = '',
@@ -3773,7 +3784,8 @@ def probe_llm_endpoint(
     # 5. Whisper STT probe
     wb = (whisper_base or '').strip().rstrip('/')
     if wb.startswith(('http://', 'https://')):
-        _, w_ms, w_err = list_endpoint_models(wb, api_key=api_key, timeout=2.5)
+        w_key = (whisper_key or '').strip() or (api_key if wb == clean_base else None)
+        _, w_ms, w_err = list_endpoint_models(wb, api_key=w_key, timeout=2.5)
         caps['whisper'] = {
             'supported': not bool(w_err),
             'detail': f'Reachable ({w_ms} ms)' if not w_err else f'Unreachable ({w_err})',
@@ -6377,6 +6389,7 @@ class PortfolioHandler(SimpleHTTPRequestHandler):
                 probe_model = str(body.get('model') or cur.get('model') or 'auto').strip()
                 probe_key = str(body.get('apiKey') or '').strip() or cur.get('apiKey') or None
                 probe_whisper = str(body.get('whisperBaseUrl') if 'whisperBaseUrl' in body else cur.get('whisperBaseUrl', '')).strip()
+                probe_whisper_key = str(body.get('whisperApiKey') or '').strip() or cur.get('whisperApiKey', '')
                 probe_fc_url = str(body.get('firecrawlBaseUrl') if 'firecrawlBaseUrl' in body else cur.get('firecrawlBaseUrl', '')).strip()
                 probe_fc_key = str(body.get('firecrawlApiKey') or '').strip() or cur.get('firecrawlApiKey', '')
                 probe_vlm_url = str(body.get('vlmBaseUrl') if 'vlmBaseUrl' in body else cur.get('vlmBaseUrl', '')).strip()
@@ -6387,6 +6400,7 @@ class PortfolioHandler(SimpleHTTPRequestHandler):
                     model_pref=probe_model,
                     api_key=probe_key,
                     whisper_base=probe_whisper,
+                    whisper_key=probe_whisper_key,
                     firecrawl_base=probe_fc_url,
                     firecrawl_key=probe_fc_key,
                     vlm_base=probe_vlm_url,
@@ -6557,6 +6571,9 @@ class PortfolioHandler(SimpleHTTPRequestHandler):
             llm_cfg = load_llm_settings(self.llm_base)
             whisper_base = (llm_cfg.get('whisperBaseUrl') or get_env('WHISPER_API_BASE', '') or llm_cfg['baseUrl']).rstrip('/')
             whisper_model = llm_cfg.get('whisperModel') or get_env('WHISPER_MODEL', 'whisper-1')
+            whisper_key = str(llm_cfg.get('whisperApiKey') or get_env('WHISPER_API_KEY', '') or '').strip()
+            if not whisper_key and whisper_base == str(llm_cfg.get('baseUrl') or '').rstrip('/'):
+                whisper_key = str(llm_cfg.get('apiKey') or LLM_API_KEY or '').strip()
             ext = 'webm' if 'webm' in mime else ('mp4' if 'mp4' in mime else 'wav')
             boundary = f'----KhwWhisper{secrets.token_hex(8)}'
             parts_b = [
@@ -6575,7 +6592,7 @@ class PortfolioHandler(SimpleHTTPRequestHandler):
                 req = urllib.request.Request(
                     f'{whisper_base}/audio/transcriptions',
                     data=mp_body,
-                    headers=_build_headers({'Content-Type': f'multipart/form-data; boundary={boundary}'}),
+                    headers=_build_headers({'Content-Type': f'multipart/form-data; boundary={boundary}'}, api_key_override=whisper_key),
                     method='POST',
                 )
                 with urllib.request.urlopen(req, timeout=35.0) as resp:
