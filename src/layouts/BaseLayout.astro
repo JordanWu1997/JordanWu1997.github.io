@@ -41,7 +41,7 @@ const jsonLd = {
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-llm-agent={SITE.defaultLlmEnabled ? 'on' : 'off'} data-showcase-only={SITE.showcaseOnly ? '1' : '0'}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content" />
@@ -125,10 +125,16 @@ const jsonLd = {
             type="button"
             data-open-nyx="ask"
             class="inline-flex items-center gap-2 rounded-lg border border-[var(--accent-soft)]/70 bg-[var(--accent-tint)]/75 px-3 py-1.5 text-xs font-semibold text-[var(--ink)] hover:border-[var(--accent)] hover:bg-[var(--accent-tint)] cursor-pointer transition-colors"
-            aria-label="Open AI Assistant Hub (Ask, Search, Actions)"
+            aria-label="Open Assistant Hub (Search, Links, or AI)"
           >
-            <span class="text-[var(--accent)]">✦</span>
-            <span data-cat-name-label>Noir AI</span>
+            <span class="inline-flex items-center gap-2" data-llm-only>
+              <span class="text-[var(--accent)]">✦</span>
+              <span data-cat-name-label>Noir AI</span>
+            </span>
+            <span class="inline-flex items-center gap-1.5" data-llm-off-only>
+              <span aria-hidden="true">⌕</span>
+              <span>Search</span>
+            </span>
             <kbd class="hidden sm:inline-block rounded border border-[var(--line-strong)] bg-[var(--card)] px-1.5 py-0.5 text-[10px] font-mono text-[var(--muted)]">⌘K</kbd>
           </button>
 
@@ -223,7 +229,8 @@ const jsonLd = {
           })}
         </div>
         <div class="pt-2 border-t border-[var(--line)] grid grid-cols-2 gap-2">
-          <button type="button" data-open-nyx="voice" class="btn btn-primary min-h-[44px] text-xs">🎤 Voice Ask</button>
+          <button type="button" data-open-nyx="voice" data-llm-only class="btn btn-primary min-h-[44px] text-xs">🎤 Voice Ask</button>
+          <button type="button" data-open-nyx="search" data-llm-off-only class="btn btn-primary min-h-[44px] text-xs">⌕ Search</button>
           <a href="/studio/" class="btn btn-secondary min-h-[44px] text-xs">❖ Studio</a>
           <button type="button" data-open-agent-modal class="btn btn-secondary min-h-[44px] text-xs font-mono">&lt;/&gt; MD View</button>
           <button

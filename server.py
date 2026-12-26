@@ -2260,6 +2260,7 @@ _TINY_PNG_DATA_URL = (
 def default_llm_settings(fallback_base: str = 'http://100.78.147.70:18080/v1') -> dict:
     clean_base = str(fallback_base or 'http://100.78.147.70:18080/v1').rstrip('/')
     return {
+        'llmEnabled': True,
         'baseUrl': clean_base,
         'model': CONFIGURED_MODEL or 'auto',
         'apiKey': '',
@@ -2316,6 +2317,8 @@ def load_llm_settings(fallback_base: str = 'http://100.78.147.70:18080/v1') -> d
             try:
                 raw = json.loads(LLM_SETTINGS_FILE.read_text(encoding='utf-8'))
                 if isinstance(raw, dict):
+                    if 'llmEnabled' in raw:
+                        cfg['llmEnabled'] = bool(raw['llmEnabled'])
                     if isinstance(raw.get('baseUrl'), str) and raw['baseUrl'].strip().startswith(('http://', 'https://')):
                         cfg['baseUrl'] = raw['baseUrl'].strip().rstrip('/')
                     if isinstance(raw.get('model'), str) and raw['model'].strip():
@@ -2384,6 +2387,8 @@ def save_llm_settings(updates: dict, fallback_base: str = 'http://100.78.147.70:
     if updates.get('reset'):
         cur = default_llm_settings(fallback_base)
     else:
+        if 'llmEnabled' in updates:
+            cur['llmEnabled'] = bool(updates['llmEnabled'])
         if isinstance(updates.get('baseUrl'), str):
             bu = updates['baseUrl'].strip().rstrip('/')
             if not bu.startswith(('http://', 'https://')):
@@ -2696,6 +2701,259 @@ def execute_firecrawl_tool(name: str, args: dict, cfg: dict) -> dict:
         return {'ok': True, 'url': url, 'count': len(clean_links), 'links': clean_links}
 
     return {'error': f'Unknown Firecrawl tool: {name}'}
+
+
+def _firecrawl_diagnostic_hint(err_str: str, http_status: int, base_url: str) -> str:
+    low = (err_str or '').lower()
+    if http_status in (401, 403):
+        return 'Authentication rejected — enter your Firecrawl Bearer API key (or check TEST_API_KEY / USE_DB_AUTHENTICATION in your Firecrawl .env).'
+    if http_status == 404:
+        return 'Endpoint returned 404 — check that Base URL has no trailing /v1 (use e.g. http://127.0.0.1:3002) and verify Firecrawl version.'
+    if http_status == 402:
+        return 'HTTP 402 Payment/Credits required — check your Firecrawl Cloud quota or switch to your self-hosted local URL.'
+    if http_status >= 500:
+        return 'Firecrawl server returned 5xx — check your Firecrawl Docker logs (Redis / Playwright / Worker containers).'
+    if 'refused' in low:
+        return f'Connection refused at {base_url} — verify Firecrawl is running, listening on that port, and bound to 0.0.0.0 if accessed over Tailscale.'
+    if 'timed out' in low or 'timeout' in low:
+        return 'Request timed out — check Tailscale/firewall routing, or increase the Firecrawl Timeout slider.'
+    if 'name or service not known' in low or 'nodename' in low or 'gaierror' in low:
+        return 'DNS lookup failed — check the hostname/IP in Firecrawl Base URL.'
+    if 'blocked internal' in low or 'blocked non-public' in low:
+        return 'Target URL blocked by SSRF guard — test with a public https:// webpage (e.g. https://example.com).'
+    if 'no route to host' in low or 'network is unreachable' in low:
+        return 'Host unreachable — check Tailscale status (tailscale status) or LAN firewall rules.'
+    return ''
+
+
+def debug_firecrawl_call(
+    base_url: str,
+    api_key: str,
+    action: str,
+    *,
+    url: str = '',
+    query: str = '',
+    limit: int = 5,
+    only_main: bool = True,
+    timeout: float = 30.0,
+) -> dict:
+    """Execute a live diagnostic Firecrawl API call and return full HTTP status, latency, headers, cURL & raw response."""
+    clean_base = str(base_url or '').strip().rstrip('/')
+    act = str(action or 'health').strip().lower()
+    if not clean_base.startswith(('http://', 'https://')):
+        return {
+            'ok': False,
+            'action': act,
+            'endpoint': clean_base,
+            'httpStatus': 0,
+            'latencyMs': 0,
+            'error': 'Firecrawl Base URL must start with http:// or https://',
+            'diagnosticHint': 'Enter e.g. http://127.0.0.1:3002 or http://<tailscale-ip>:3002',
+        }
+
+    auth_hdr = {'Authorization': f'Bearer {api_key}'} if api_key else {}
+    curl_auth = ' -H "Authorization: Bearer $FIRECRAWL_API_KEY"' if api_key else ''
+
+    # 1. Health / multi-path connectivity check
+    if act == 'health':
+        attempts = []
+        t_all = time.monotonic()
+        overall_ok = False
+        best_status = 0
+        best_body = ''
+        best_headers: dict[str, str] = {}
+        best_ep = f'{clean_base}/v1/health/liveness'
+        last_err = ''
+        for p in ('/v1/health/liveness', '/test', '/'):
+            ep = f'{clean_base}{p}'
+            t0 = time.monotonic()
+            req = urllib.request.Request(ep, headers={'Accept': 'application/json', 'User-Agent': 'Purrfolio-Firecrawl-Debug/1.0', **auth_hdr}, method='GET')
+            try:
+                with urllib.request.urlopen(req, timeout=min(timeout, 8.0)) as resp:
+                    ms = int((time.monotonic() - t0) * 1000)
+                    body = resp.read(8192).decode('utf-8', 'replace')
+                    hdrs = {k.lower(): v for k, v in resp.headers.items() if k.lower() in ('content-type', 'server', 'x-powered-by', 'date')}
+                    attempts.append({'endpoint': f'GET {ep}', 'status': resp.status, 'latencyMs': ms, 'preview': body[:240]})
+                    if not overall_ok:
+                        overall_ok = True
+                        best_status = resp.status
+                        best_body = body
+                        best_headers = hdrs
+                        best_ep = f'GET {ep}'
+            except urllib.error.HTTPError as exc:
+                ms = int((time.monotonic() - t0) * 1000)
+                body = ''
+                try:
+                    body = exc.read(4096).decode('utf-8', 'replace')
+                except Exception:
+                    pass
+                attempts.append({'endpoint': f'GET {ep}', 'status': exc.code, 'latencyMs': ms, 'preview': body[:240]})
+                last_err = f'HTTP {exc.code}: {body[:140]}'
+                if best_status == 0:
+                    best_status = exc.code
+                    best_body = body
+                    best_ep = f'GET {ep}'
+            except Exception as exc:
+                ms = int((time.monotonic() - t0) * 1000)
+                last_err = str(exc)[:200]
+                attempts.append({'endpoint': f'GET {ep}', 'status': 0, 'latencyMs': ms, 'error': last_err})
+                break
+        total_ms = int((time.monotonic() - t_all) * 1000)
+        return {
+            'ok': overall_ok,
+            'action': 'health',
+            'endpoint': best_ep,
+            'httpStatus': best_status,
+            'latencyMs': total_ms,
+            'requestPayload': None,
+            'curlHint': f'curl -i{curl_auth} "{clean_base}/v1/health/liveness"',
+            'responseHeaders': best_headers,
+            'markdownPreview': '',
+            'rawResponse': json.dumps({'attempts': attempts, 'sampleBody': best_body[:1500]}, indent=2, ensure_ascii=False),
+            'error': '' if overall_ok else (last_err or 'No health endpoint responded.'),
+            'diagnosticHint': '' if overall_ok else _firecrawl_diagnostic_hint(last_err, best_status, clean_base),
+        }
+
+    # 2. Scrape / Search / Map POST calls
+    try:
+        if act == 'scrape':
+            target_url = _validate_public_web_url(url or 'https://example.com')
+            paths = ['/v1/scrape', '/v2/scrape']
+            payload: dict = {'url': target_url, 'formats': ['markdown'], 'onlyMainContent': bool(only_main)}
+        elif act == 'search':
+            q = str(query or '').strip()[:300]
+            if not q:
+                raise ValueError('Search query is required.')
+            paths = ['/v1/search', '/v2/search']
+            payload = {
+                'query': q,
+                'limit': _clamp_int(limit, 1, 8, 3),
+                'scrapeOptions': {'formats': ['markdown'], 'onlyMainContent': True},
+            }
+        elif act == 'map':
+            target_url = _validate_public_web_url(url or 'https://docs.astro.build')
+            paths = ['/v1/map', '/v2/map']
+            payload = {'url': target_url, 'limit': _clamp_int(limit, 1, 50, 15)}
+            if query.strip():
+                payload['search'] = query.strip()[:160]
+        else:
+            raise ValueError(f'Unsupported action: {act}')
+    except Exception as exc:
+        err_msg = str(exc)
+        return {
+            'ok': False,
+            'action': act,
+            'endpoint': f'POST {clean_base}/v1/{act}',
+            'httpStatus': 0,
+            'latencyMs': 0,
+            'requestPayload': None,
+            'curlHint': '',
+            'responseHeaders': {},
+            'markdownPreview': '',
+            'rawResponse': '',
+            'error': err_msg,
+            'diagnosticHint': _firecrawl_diagnostic_hint(err_msg, 0, clean_base),
+        }
+
+    payload_str = json.dumps(payload, ensure_ascii=False)
+    headers = {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'User-Agent': 'Purrfolio-Firecrawl-Debug/1.0',
+        **auth_hdr,
+    }
+
+    last_res: dict | None = None
+    for idx, rel in enumerate(paths):
+        ep = f'{clean_base}{rel}'
+        t0 = time.monotonic()
+        req = urllib.request.Request(ep, data=payload_str.encode('utf-8'), headers=headers, method='POST')
+        curl_cmd = f"curl -sS -X POST \"{ep}\" -H \"Content-Type: application/json\"{curl_auth} -d '{payload_str}'"
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                ms = int((time.monotonic() - t0) * 1000)
+                raw = resp.read(2 * 1024 * 1024).decode('utf-8', 'replace')
+                hdrs = {k.lower(): v for k, v in resp.headers.items() if k.lower() in ('content-type', 'server', 'x-powered-by', 'x-ratelimit-remaining', 'date')}
+                md_preview = ''
+                pretty_raw = raw[:12000]
+                try:
+                    parsed = json.loads(raw)
+                    pretty_raw = json.dumps(parsed, indent=2, ensure_ascii=False)[:12000]
+                    if act == 'scrape':
+                        d = parsed.get('data') if isinstance(parsed.get('data'), dict) else parsed
+                        md_preview = str(d.get('markdown') or d.get('content') or '')[:4000]
+                    elif act == 'search':
+                        items = parsed.get('data') if isinstance(parsed.get('data'), list) else (parsed.get('web') if isinstance(parsed.get('web'), list) else [])
+                        md_preview = '\n\n'.join(
+                            f"### {i+1}. {it.get('title') or it.get('url') or 'Result'}\n{it.get('url') or ''}\n{(it.get('description') or it.get('markdown') or '')[:320]}"
+                            for i, it in enumerate(items[:8]) if isinstance(it, dict)
+                        )
+                    elif act == 'map':
+                        links = parsed.get('links') if isinstance(parsed.get('links'), list) else (parsed.get('data') if isinstance(parsed.get('data'), list) else [])
+                        md_preview = '\n'.join(
+                            (lk if isinstance(lk, str) else str(lk.get('url') or ''))
+                            for lk in links[:30]
+                        )
+                except Exception:
+                    pass
+                return {
+                    'ok': True,
+                    'action': act,
+                    'endpoint': f'POST {ep}',
+                    'httpStatus': resp.status,
+                    'latencyMs': ms,
+                    'requestPayload': payload,
+                    'curlHint': curl_cmd,
+                    'responseHeaders': hdrs,
+                    'markdownPreview': md_preview,
+                    'rawResponse': pretty_raw,
+                    'error': '',
+                    'diagnosticHint': '',
+                }
+        except urllib.error.HTTPError as exc:
+            ms = int((time.monotonic() - t0) * 1000)
+            body = ''
+            try:
+                body = exc.read(16384).decode('utf-8', 'replace')
+            except Exception:
+                pass
+            hdrs = {k.lower(): v for k, v in (exc.headers.items() if exc.headers else []) if k.lower() in ('content-type', 'server', 'x-powered-by')}
+            err_msg = f'HTTP {exc.code} {exc.reason}'
+            last_res = {
+                'ok': False,
+                'action': act,
+                'endpoint': f'POST {ep}',
+                'httpStatus': exc.code,
+                'latencyMs': ms,
+                'requestPayload': payload,
+                'curlHint': curl_cmd,
+                'responseHeaders': hdrs,
+                'markdownPreview': '',
+                'rawResponse': body[:8000],
+                'error': err_msg,
+                'diagnosticHint': _firecrawl_diagnostic_hint(err_msg, exc.code, clean_base),
+            }
+            if exc.code in (404, 405) and idx + 1 < len(paths):
+                continue
+            return last_res
+        except Exception as exc:
+            ms = int((time.monotonic() - t0) * 1000)
+            err_msg = str(exc)[:300]
+            return {
+                'ok': False,
+                'action': act,
+                'endpoint': f'POST {ep}',
+                'httpStatus': 0,
+                'latencyMs': ms,
+                'requestPayload': payload,
+                'curlHint': curl_cmd,
+                'responseHeaders': {},
+                'markdownPreview': '',
+                'rawResponse': '',
+                'error': err_msg,
+                'diagnosticHint': _firecrawl_diagnostic_hint(err_msg, 0, clean_base),
+            }
+    return last_res or {'ok': False, 'action': act, 'error': 'Unknown Firecrawl error'}
 
 
 def strip_thinking_output(text: str, cfg: dict | None = None) -> str:
@@ -4251,13 +4509,32 @@ class PortfolioHandler(SimpleHTTPRequestHandler):
             return False
         return True
 
+    def _require_llm_enabled(self) -> bool:
+        cfg = load_llm_settings(self.llm_base)
+        if not bool(cfg.get('llmEnabled', True)):
+            self._send_json(503, {
+                'ok': False,
+                'disabled': True,
+                'fallback': True,
+                'error': 'LLM agent is disabled in Studio -> LLM Settings.',
+            })
+            return False
+        return True
+
     def do_GET(self):
         parsed = urlsplit(self.path)
         path = parsed.path
 
         if path == '/api/health':
-            model = detect_model(self.llm_base, timeout=2.0)
-            self._send_json(200, {'ok': True, 'llm_online': bool(model), 'model': model})
+            cfg = load_llm_settings(self.llm_base)
+            llm_enabled = bool(cfg.get('llmEnabled', True))
+            model = detect_model(self.llm_base, timeout=2.0) if llm_enabled else None
+            self._send_json(200, {
+                'ok': True,
+                'llm_enabled': llm_enabled,
+                'llm_online': bool(llm_enabled and model),
+                'model': model,
+            })
             return
 
         if path == '/api/mcp':
@@ -4402,6 +4679,8 @@ class PortfolioHandler(SimpleHTTPRequestHandler):
 
         if path == '/api/edit/weekly-digest':
             if not self._require_auth():
+                return
+            if not self._require_llm_enabled():
                 return
             self._send_json(200, build_weekly_digest_payload())
             return
@@ -4986,6 +5265,8 @@ class PortfolioHandler(SimpleHTTPRequestHandler):
         if path == '/api/edit/agent-cowork':
             if not self._require_auth():
                 return
+            if not self._require_llm_enabled():
+                return
             try:
                 body = self._read_json(128 * 1024)
             except Exception:
@@ -5036,6 +5317,8 @@ class PortfolioHandler(SimpleHTTPRequestHandler):
 
         if path == '/api/edit/ai-assist':
             if not self._require_auth():
+                return
+            if not self._require_llm_enabled():
                 return
             try:
                 body = self._read_json(128 * 1024)
@@ -5152,6 +5435,8 @@ class PortfolioHandler(SimpleHTTPRequestHandler):
             return
 
         if path == '/api/agent/evals/run':
+            if not self._require_llm_enabled():
+                return
             if not allow_request(self._client_ip(), route='/api/agent/evals/run', is_owner=self._session_valid()):
                 self._send_json(429, {'ok': False, 'error': 'Rate limit exceeded. Try again shortly.'})
                 return
@@ -5164,6 +5449,8 @@ class PortfolioHandler(SimpleHTTPRequestHandler):
 
         if path == '/api/edit/vision-suggest':
             if not self._require_auth():
+                return
+            if not self._require_llm_enabled():
                 return
             try:
                 body = self._read_json(6 * 1024 * 1024)
@@ -5337,8 +5624,34 @@ class PortfolioHandler(SimpleHTTPRequestHandler):
                 self._send_json(400, {'ok': False, 'error': str(exc)})
             return
 
+        if path == '/api/edit/firecrawl-debug':
+            if not self._require_auth():
+                return
+            try:
+                body = self._read_json(16 * 1024)
+                cur = load_llm_settings(self.llm_base)
+                fc_url = str(body.get('firecrawlBaseUrl') if 'firecrawlBaseUrl' in body else cur.get('firecrawlBaseUrl', '')).strip()
+                fc_key = str(body.get('firecrawlApiKey') or '').strip() or cur.get('firecrawlApiKey', '')
+                fc_timeout = float(_clamp_int(body.get('firecrawlTimeoutSec'), 5, 120, int(cur.get('firecrawlTimeoutSec', 30))))
+                res = debug_firecrawl_call(
+                    fc_url,
+                    fc_key,
+                    str(body.get('action') or 'health'),
+                    url=str(body.get('url') or ''),
+                    query=str(body.get('query') or ''),
+                    limit=_clamp_int(body.get('limit'), 1, 50, 3),
+                    only_main=True if 'onlyMainContent' not in body else bool(body.get('onlyMainContent')),
+                    timeout=fc_timeout,
+                )
+                self._send_json(200, res)
+            except Exception as exc:
+                self._send_json(400, {'ok': False, 'error': str(exc)})
+            return
+
         if path == '/api/edit/synthesize':
             if not self._require_auth():
+                return
+            if not self._require_llm_enabled():
                 return
             try:
                 body = self._read_json(64 * 1024)
@@ -5579,6 +5892,8 @@ class PortfolioHandler(SimpleHTTPRequestHandler):
             return
 
         if path == '/api/text-assist':
+            if not self._require_llm_enabled():
+                return
             client_ip = self._client_ip()
             if not allow_request(client_ip, route='/api/text-assist', is_owner=self._session_valid()):
                 self._send_json(429, {'ok': False, 'error': 'Rate limit exceeded. Please wait a moment.'})
@@ -5628,6 +5943,8 @@ class PortfolioHandler(SimpleHTTPRequestHandler):
             return
 
         if path == '/api/chat':
+            if not self._require_llm_enabled():
+                return
             client_ip = self._client_ip()
             if not allow_request(client_ip, route='/api/chat', is_owner=self._session_valid()):
                 self._send_json(429, {'error': 'Rate limit exceeded. Please wait a moment.'})

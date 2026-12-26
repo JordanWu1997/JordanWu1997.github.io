@@ -155,7 +155,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
                 </button>
                 <input type="file" id="studio-import-md-input" accept=".md,.markdown,text/markdown,text/plain" multiple class="hidden" />
                 <div class="border-t border-[var(--line)] my-1 pt-1 space-y-0.5">
-                  <button type="button" id="studio-memory-btn" class="w-full text-left px-3 py-2 rounded-lg hover:bg-[var(--surface)] cursor-pointer text-[var(--text)] flex items-center gap-2">
+                  <button type="button" id="studio-memory-btn" data-llm-only class="w-full text-left px-3 py-2 rounded-lg hover:bg-[var(--surface)] cursor-pointer text-[var(--text)] flex items-center gap-2">
                     <span>🧠</span><span>Noir Persistent Memory</span>
                   </button>
                   <button type="button" id="studio-messages-btn" class="w-full text-left px-3 py-2 rounded-lg hover:bg-[var(--surface)] cursor-pointer text-[var(--text)] flex items-center justify-between gap-2">
@@ -168,7 +168,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
                   <button type="button" id="studio-brief-btn" class="w-full text-left px-3 py-2 rounded-lg hover:bg-[var(--surface)] cursor-pointer text-[var(--text)] flex items-center gap-2">
                     <span>🎯</span><span>Recruiter Brief Link</span>
                   </button>
-                  <button type="button" id="studio-weekly-digest-btn" class="w-full text-left px-3 py-2 rounded-lg hover:bg-[var(--surface)] cursor-pointer text-[var(--text)] flex items-center gap-2">
+                  <button type="button" id="studio-weekly-digest-btn" data-llm-only class="w-full text-left px-3 py-2 rounded-lg hover:bg-[var(--surface)] cursor-pointer text-[var(--text)] flex items-center gap-2">
                     <span>🗓</span><span>Weekly Journal Digest</span>
                   </button>
                   <a href="/api/edit/export-backup" id="studio-backup-zip-btn" class="w-full text-left px-3 py-2 rounded-lg hover:bg-[var(--surface)] cursor-pointer text-[var(--text)] flex items-center gap-2">
@@ -267,6 +267,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
                 <button
                   type="button"
                   id="studio-synth-toggle"
+                  data-llm-only
                   class="inline-flex items-center gap-1 rounded-md border border-[var(--line)] bg-[var(--card)] px-2 py-0.5 text-[11px] text-[var(--text)] hover:border-[var(--accent)] cursor-pointer"
                   aria-pressed="false"
                   title="Select 2–6 notes to synthesize together with Noir (NotebookLM style)"
@@ -977,6 +978,16 @@ import BaseLayout from '../layouts/BaseLayout.astro';
                 <p class="eyebrow">OpenAI-Compatible API · Live Control</p>
                 <h1 class="text-2xl sm:text-3xl text-[var(--ink)] mt-0.5 flex flex-wrap items-center gap-2.5">
                   <span>🤖 Agent LLM Settings</span>
+                  <button
+                    type="button"
+                    id="studio-llm-master-toggle"
+                    class="inline-flex items-center gap-1.5 rounded-full border border-[var(--ok)]/50 bg-[var(--ok-tint)] px-2.5 py-0.5 text-xs min-h-[1.85rem] text-[var(--ink)] font-semibold hover:opacity-90 cursor-pointer transition-colors"
+                    aria-pressed="true"
+                    title="Master toggle: enable or disable all LLM Agent features across the website"
+                  >
+                    <span id="studio-llm-master-dot" class="h-2 w-2 rounded-full bg-[var(--ok)]" aria-hidden="true"></span>
+                    <span id="studio-llm-master-label">Agent: ON</span>
+                  </button>
                   <span id="llm-status-pill" class="rounded-full border border-[var(--line-strong)] bg-[var(--surface)] px-2.5 py-0.5 text-xs font-mono text-[var(--muted)]">Checking…</span>
                   <button
                     type="button"
@@ -1002,6 +1013,20 @@ import BaseLayout from '../layouts/BaseLayout.astro';
                   💾 Save &amp; Apply
                 </button>
               </div>
+            </div>
+
+            <!-- 0. Master LLM Agent Switch -->
+            <div class="card p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-[var(--accent-soft)]/60 bg-[var(--surface)]/60">
+              <div class="min-w-0">
+                <h2 class="text-sm font-semibold text-[var(--ink)]">Master LLM Agent Toggle</h2>
+                <p class="text-[11px] text-[var(--muted)] mt-0.5">
+                  When <strong>OFF</strong>, all LLM Chat, Voice Ask, Page Picker, AI Assist, and Live RAG/Eval controls are hidden across the entire site, and Noir falls back cleanly to <strong>Search + Links + Settings</strong>. (Static <code class="font-mono">github.io</code> defaults to OFF.)
+                </p>
+              </div>
+              <label class="inline-flex items-center gap-2 cursor-pointer select-none shrink-0">
+                <input type="checkbox" id="llm-master-enabled" checked class="h-5 w-5 accent-[var(--accent)] rounded cursor-pointer" />
+                <span id="llm-master-enabled-label" class="text-xs font-semibold text-[var(--ink)]">ON</span>
+              </label>
             </div>
 
             <!-- 1. Live Capability Matrix -->
@@ -1315,6 +1340,89 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
                 <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface)]/55 px-3 py-2 text-[11px]">
                   <span id="llm-fc-test-meta" class="text-[var(--muted)]">🛡 SSRF guard active: only public http(s) URLs allowed (localhost, LAN, Tailscale &amp; cloud metadata blocked).</span>
+                </div>
+
+                <!-- Interactive Firecrawl API Caller & Network Debugger -->
+                <div class="rounded-xl border border-[var(--line-strong)] bg-[var(--surface)]/65 p-3.5 space-y-3">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="min-w-0">
+                      <h3 class="text-xs font-semibold text-[var(--ink)]">🛠 Firecrawl API Caller &amp; Network Debugger</h3>
+                      <p class="text-[11px] text-[var(--muted)]">Send live requests from this server to your Firecrawl endpoint (uses the Base URL &amp; API Key above immediately) to inspect HTTP status, latency, headers, Markdown &amp; raw JSON.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Firecrawl API action">
+                      <button type="button" data-fc-action="health" class="pill-filter is-active min-h-[2.1rem] sm:min-h-[1.8rem] px-2.5 text-[11px]" aria-pressed="true">🩺 Health</button>
+                      <button type="button" data-fc-action="scrape" class="pill-filter min-h-[2.1rem] sm:min-h-[1.8rem] px-2.5 text-[11px]" aria-pressed="false">📄 Scrape</button>
+                      <button type="button" data-fc-action="search" class="pill-filter min-h-[2.1rem] sm:min-h-[1.8rem] px-2.5 text-[11px]" aria-pressed="false">🔎 Search</button>
+                      <button type="button" data-fc-action="map" class="pill-filter min-h-[2.1rem] sm:min-h-[1.8rem] px-2.5 text-[11px]" aria-pressed="false">🗺 Map</button>
+                    </div>
+                  </div>
+
+                  <!-- Action-specific inputs -->
+                  <div id="fc-dbg-url-wrap" class="hidden grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto] items-end text-xs">
+                    <label class="block font-semibold text-[var(--ink)] min-w-0">
+                      Target Public URL
+                      <input
+                        type="url"
+                        id="fc-dbg-url"
+                        value="https://example.com"
+                        placeholder="https://example.com"
+                        class="mt-1 w-full rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2 text-base sm:text-xs font-mono text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
+                      />
+                    </label>
+                    <label id="fc-dbg-main-wrap" class="inline-flex items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2 cursor-pointer min-h-[2.4rem] sm:min-h-[2.1rem]">
+                      <input type="checkbox" id="fc-dbg-only-main" checked class="h-4 w-4 accent-[var(--accent)] cursor-pointer" />
+                      <span class="text-[11px] font-medium text-[var(--ink)] whitespace-nowrap">onlyMainContent</span>
+                    </label>
+                  </div>
+
+                  <div id="fc-dbg-query-wrap" class="hidden grid gap-2 sm:grid-cols-[minmax(0,1fr)_6.5rem] items-end text-xs">
+                    <label class="block font-semibold text-[var(--ink)] min-w-0">
+                      <span id="fc-dbg-query-label">Search Query</span>
+                      <input
+                        type="text"
+                        id="fc-dbg-query"
+                        placeholder="e.g. Astro 5 release notes"
+                        class="mt-1 w-full rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2 text-base sm:text-xs font-mono text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
+                      />
+                    </label>
+                    <label class="block font-semibold text-[var(--ink)]">
+                      Limit
+                      <input
+                        type="number"
+                        id="fc-dbg-limit"
+                        min="1"
+                        max="50"
+                        value="3"
+                        class="mt-1 w-full rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2 text-base sm:text-xs font-mono text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
+                      />
+                    </label>
+                  </div>
+
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <button type="button" id="fc-dbg-run-btn" class="btn btn-primary min-h-[2.45rem] sm:min-h-[2.05rem] px-3.5 text-xs">
+                        ▶ Send Firecrawl API Call
+                      </button>
+                      <button type="button" id="fc-dbg-copy-curl-btn" class="hidden btn btn-secondary min-h-[2.45rem] sm:min-h-[2.05rem] px-2.5 text-xs">
+                        📋 Copy cURL
+                      </button>
+                    </div>
+                    <div id="fc-dbg-view-tabs" class="hidden inline-flex items-center rounded-lg border border-[var(--line)] bg-[var(--card)] p-0.5 text-[11px]">
+                      <button type="button" data-fc-view="preview" class="rounded-md px-2 py-0.5 font-medium bg-[var(--accent-tint)] text-[var(--ink)] cursor-pointer">Parsed / MD</button>
+                      <button type="button" data-fc-view="raw" class="rounded-md px-2 py-0.5 text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer">Raw JSON &amp; Headers</button>
+                    </div>
+                  </div>
+
+                  <!-- Live Diagnostic Result -->
+                  <div id="fc-dbg-result" class="hidden space-y-2 pt-2 border-t border-[var(--line)] text-xs min-w-0">
+                    <div class="flex flex-wrap items-center gap-2 font-mono text-[11px]">
+                      <span id="fc-dbg-status-badge" class="rounded-full px-2 py-0.5 font-bold border">—</span>
+                      <span id="fc-dbg-latency" class="rounded-full border border-[var(--line)] bg-[var(--card)] px-2 py-0.5 text-[var(--muted)]">0 ms</span>
+                      <span id="fc-dbg-endpoint" class="text-[var(--ink)] break-all"></span>
+                    </div>
+                    <div id="fc-dbg-hint" class="hidden rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-[11px] text-[var(--ink)] break-words"></div>
+                    <pre id="fc-dbg-output" class="max-w-full rounded-xl border border-[var(--line)] bg-[var(--card)] p-3 font-mono text-[11px] leading-relaxed text-[var(--text)] max-h-72 overflow-auto whitespace-pre-wrap break-words"></pre>
+                  </div>
                 </div>
               </div>
             </div>
@@ -6420,6 +6528,11 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   const llmFcKeyBadge = document.getElementById('llm-fc-key-badge');
   const llmFcTimeout = document.getElementById('llm-fc-timeout') as HTMLInputElement | null;
   const llmFcTestMeta = document.getElementById('llm-fc-test-meta');
+  const llmMasterEnabled = document.getElementById('llm-master-enabled') as HTMLInputElement | null;
+  const llmMasterEnabledLabel = document.getElementById('llm-master-enabled-label');
+  const studioLlmMasterBtn = document.getElementById('studio-llm-master-toggle') as HTMLButtonElement | null;
+  const studioLlmMasterDot = document.getElementById('studio-llm-master-dot');
+  const studioLlmMasterLabel = document.getElementById('studio-llm-master-label');
   const studioFcQuickBtn = document.getElementById('studio-firecrawl-quick-toggle') as HTMLButtonElement | null;
   const studioFcDot = document.getElementById('studio-fc-dot');
   let llmClearFcKeyFlag = false;
@@ -6441,6 +6554,28 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     if (llmRlGlobal) setTxt('llm-rl-global-val', `${llmRlGlobal.value} req`);
     if (llmRlWindow) setTxt('llm-rl-window-val', `${llmRlWindow.value}s`);
     if (llmFcTimeout) setTxt('llm-fc-timeout-val', `${llmFcTimeout.value}s`);
+  }
+
+  function syncMasterLlmUI() {
+    const on = Boolean(llmMasterEnabled?.checked);
+    document.documentElement.dataset.llmAgent = on ? 'on' : 'off';
+    if (llmMasterEnabledLabel) llmMasterEnabledLabel.textContent = on ? 'ON' : 'OFF (Hidden)';
+    if (studioLlmMasterLabel) studioLlmMasterLabel.textContent = on ? 'Agent: ON' : 'Agent: OFF';
+    if (studioLlmMasterBtn) {
+      studioLlmMasterBtn.setAttribute('aria-pressed', String(on));
+      studioLlmMasterBtn.className = on
+        ? 'inline-flex items-center gap-1.5 rounded-full border border-[var(--ok)]/50 bg-[var(--ok-tint)] px-2.5 py-0.5 text-xs min-h-[1.85rem] text-[var(--ink)] font-semibold hover:opacity-90 cursor-pointer transition-colors'
+        : 'inline-flex items-center gap-1.5 rounded-full border border-[var(--line-strong)] bg-[var(--card)] px-2.5 py-0.5 text-xs min-h-[1.85rem] text-[var(--muted)] hover:border-[var(--accent)] hover:text-[var(--ink)] cursor-pointer transition-colors';
+    }
+    if (studioLlmMasterDot) {
+      studioLlmMasterDot.className = on
+        ? 'h-2 w-2 rounded-full bg-[var(--ok)]'
+        : 'h-2 w-2 rounded-full bg-[var(--muted)]/45';
+    }
+    if (llmTabDot && !on) {
+      llmTabDot.className = 'h-2 w-2 rounded-full bg-[var(--muted)]/45';
+    }
+    window.dispatchEvent(new CustomEvent('purrfolio:llm-state', { detail: { enabled: on } }));
   }
 
   function syncFirecrawlUI() {
@@ -6642,6 +6777,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     if (llmRlMax) llmRlMax.value = String(s.rateLimitMax ?? 25);
     if (llmRlGlobal) llmRlGlobal.value = String(s.rateLimitGlobalMax ?? 120);
     if (llmRlWindow) llmRlWindow.value = String(s.rateLimitWindowSec ?? 60);
+    if (llmMasterEnabled) llmMasterEnabled.checked = s.llmEnabled !== false;
     if (llmFcEnabled) llmFcEnabled.checked = Boolean(s.firecrawlEnabled);
     if (llmFcUrl) llmFcUrl.value = s.firecrawlBaseUrl || 'http://127.0.0.1:3002';
     if (llmFcKey) llmFcKey.value = '';
@@ -6651,6 +6787,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     llmPresets = Array.isArray(s.presets) ? s.presets : [];
     renderLlmPresets();
     syncReasoningUI();
+    syncMasterLlmUI();
     syncFirecrawlUI();
     syncLlmSlidersUI();
   }
@@ -6709,6 +6846,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     const payload = reset
       ? { reset: true }
       : {
+          llmEnabled: llmMasterEnabled ? Boolean(llmMasterEnabled.checked) : true,
           baseUrl: (llmBaseIn?.value || '').trim(),
           model: selectedModel,
           apiKey: (llmApiKeyIn?.value || '').trim(),
@@ -6768,6 +6906,28 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   });
   [llmTemp, llmTopP, llmMaxTok, llmTimeout, llmSteps, llmRlMax, llmRlGlobal, llmRlWindow, llmFcTimeout].forEach((el) => el?.addEventListener('input', syncLlmSlidersUI));
   llmFcEnabled?.addEventListener('change', syncFirecrawlUI);
+  async function toggleMasterLlmState(nextState: boolean) {
+    if (llmMasterEnabled) llmMasterEnabled.checked = nextState;
+    syncMasterLlmUI();
+    try {
+      const r = await fetch('/api/edit/llm-settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ llmEnabled: nextState }),
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || !d.ok) throw new Error(d.error || 'Could not update LLM Agent toggle.');
+      applySettingsToForm(d.settings);
+      setLlmOnlineBadge(nextState && Boolean(d.online), d.detectedModel || d.settings?.model);
+      setStatus(nextState ? '🤖 LLM Agent enabled across the site ✓' : 'LLM Agent disabled — Search & Links fallback active');
+    } catch (err: any) {
+      if (llmMasterEnabled) llmMasterEnabled.checked = !nextState;
+      syncMasterLlmUI();
+      setStatus(err?.message || 'Could not update LLM Agent toggle.');
+    }
+  }
+  llmMasterEnabled?.addEventListener('change', () => toggleMasterLlmState(Boolean(llmMasterEnabled.checked)));
+  studioLlmMasterBtn?.addEventListener('click', () => toggleMasterLlmState(!Boolean(llmMasterEnabled?.checked)));
   studioFcQuickBtn?.addEventListener('click', async () => {
     const nextState = !Boolean(llmFcEnabled?.checked);
     if (llmFcEnabled) llmFcEnabled.checked = nextState;
@@ -6821,6 +6981,168 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       if (llmFcTestMeta) llmFcTestMeta.textContent = `✕ ${err?.message || 'Could not reach Firecrawl.'}`;
     }
   });
+
+  // Firecrawl Interactive API Caller & Network Debugger
+  let fcDbgAction: 'health' | 'scrape' | 'search' | 'map' = 'health';
+  let fcDbgView: 'preview' | 'raw' = 'raw';
+  let fcDbgLastData: any = null;
+  const fcDbgActionBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-fc-action]'));
+  const fcDbgUrlWrap = document.getElementById('fc-dbg-url-wrap');
+  const fcDbgMainWrap = document.getElementById('fc-dbg-main-wrap');
+  const fcDbgQueryWrap = document.getElementById('fc-dbg-query-wrap');
+  const fcDbgQueryLabel = document.getElementById('fc-dbg-query-label');
+  const fcDbgUrlIn = document.getElementById('fc-dbg-url') as HTMLInputElement | null;
+  const fcDbgOnlyMainIn = document.getElementById('fc-dbg-only-main') as HTMLInputElement | null;
+  const fcDbgQueryIn = document.getElementById('fc-dbg-query') as HTMLInputElement | null;
+  const fcDbgLimitIn = document.getElementById('fc-dbg-limit') as HTMLInputElement | null;
+  const fcDbgRunBtn = document.getElementById('fc-dbg-run-btn') as HTMLButtonElement | null;
+  const fcDbgCopyCurlBtn = document.getElementById('fc-dbg-copy-curl-btn') as HTMLButtonElement | null;
+  const fcDbgViewTabs = document.getElementById('fc-dbg-view-tabs');
+  const fcDbgResultBox = document.getElementById('fc-dbg-result');
+  const fcDbgStatusBadge = document.getElementById('fc-dbg-status-badge');
+  const fcDbgLatency = document.getElementById('fc-dbg-latency');
+  const fcDbgEndpoint = document.getElementById('fc-dbg-endpoint');
+  const fcDbgHint = document.getElementById('fc-dbg-hint');
+  const fcDbgOutput = document.getElementById('fc-dbg-output');
+
+  function syncFcDebuggerUI() {
+    fcDbgActionBtns.forEach((b) => {
+      const act = b.dataset.fcAction === fcDbgAction;
+      b.classList.toggle('is-active', act);
+      b.setAttribute('aria-pressed', String(act));
+    });
+    fcDbgUrlWrap?.classList.toggle('hidden', fcDbgAction !== 'scrape' && fcDbgAction !== 'map');
+    fcDbgMainWrap?.classList.toggle('hidden', fcDbgAction !== 'scrape');
+    fcDbgQueryWrap?.classList.toggle('hidden', fcDbgAction !== 'search' && fcDbgAction !== 'map');
+    if (fcDbgQueryLabel) {
+      fcDbgQueryLabel.textContent = fcDbgAction === 'map' ? 'Optional Filter Keyword' : 'Search Query';
+    }
+    if (fcDbgQueryIn) {
+      fcDbgQueryIn.placeholder = fcDbgAction === 'map' ? 'Optional path keyword (leave blank for all)' : 'e.g. Astro 5 release notes';
+    }
+    if (fcDbgLimitIn) {
+      fcDbgLimitIn.value = fcDbgAction === 'map' ? '15' : '3';
+    }
+  }
+
+  function renderFcDebugOutput() {
+    if (!fcDbgLastData || !fcDbgOutput) return;
+    const d = fcDbgLastData;
+    document.querySelectorAll<HTMLButtonElement>('[data-fc-view]').forEach((b) => {
+      const active = b.dataset.fcView === fcDbgView;
+      b.className = active
+        ? 'rounded-md px-2 py-0.5 font-medium bg-[var(--accent-tint)] text-[var(--ink)] cursor-pointer'
+        : 'rounded-md px-2 py-0.5 text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer';
+    });
+    if (fcDbgView === 'preview' && d.markdownPreview) {
+      fcDbgOutput.textContent = d.markdownPreview;
+    } else {
+      const parts: string[] = [];
+      if (d.error) parts.push(`ERROR: ${d.error}`);
+      if (d.requestPayload) parts.push(`REQUEST PAYLOAD:\n${JSON.stringify(d.requestPayload, null, 2)}`);
+      if (d.responseHeaders && Object.keys(d.responseHeaders).length) {
+        parts.push(`RESPONSE HEADERS:\n${JSON.stringify(d.responseHeaders, null, 2)}`);
+      }
+      if (d.rawResponse) parts.push(`RESPONSE BODY:\n${d.rawResponse}`);
+      fcDbgOutput.textContent = parts.join('\n\n') || '(empty response)';
+    }
+  }
+
+  fcDbgActionBtns.forEach((b) => {
+    b.addEventListener('click', () => {
+      const a = b.dataset.fcAction;
+      if (a === 'health' || a === 'scrape' || a === 'search' || a === 'map') {
+        fcDbgAction = a;
+        syncFcDebuggerUI();
+      }
+    });
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-fc-view]').forEach((b) => {
+    b.addEventListener('click', () => {
+      fcDbgView = b.dataset.fcView === 'preview' ? 'preview' : 'raw';
+      renderFcDebugOutput();
+    });
+  });
+
+  fcDbgCopyCurlBtn?.addEventListener('click', async () => {
+    const cmd = String(fcDbgLastData?.curlHint || '');
+    if (!cmd) return;
+    try {
+      await navigator.clipboard.writeText(cmd);
+      setStatus('Copied cURL debug command ✓');
+    } catch {
+      setStatus('Could not copy cURL to clipboard.');
+    }
+  });
+
+  fcDbgRunBtn?.addEventListener('click', async () => {
+    if (!fcDbgRunBtn) return;
+    const orig = fcDbgRunBtn.textContent;
+    fcDbgRunBtn.disabled = true;
+    fcDbgRunBtn.textContent = `⏳ Calling ${fcDbgAction}…`;
+    fcDbgResultBox?.classList.remove('hidden');
+    if (fcDbgOutput) fcDbgOutput.textContent = `Sending ${fcDbgAction} request to ${(llmFcUrl?.value || '').trim()}…`;
+    if (fcDbgHint) fcDbgHint.classList.add('hidden');
+    try {
+      const r = await fetch('/api/edit/firecrawl-debug', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          firecrawlBaseUrl: (llmFcUrl?.value || '').trim(),
+          firecrawlApiKey: (llmFcKey?.value || '').trim(),
+          firecrawlTimeoutSec: Number(llmFcTimeout?.value || 30),
+          action: fcDbgAction,
+          url: (fcDbgUrlIn?.value || '').trim(),
+          query: (fcDbgQueryIn?.value || '').trim(),
+          limit: Number(fcDbgLimitIn?.value || 3),
+          onlyMainContent: Boolean(fcDbgOnlyMainIn?.checked),
+        }),
+      });
+      const d = await r.json().catch(() => ({ ok: false, error: 'Invalid JSON response from server.py' }));
+      fcDbgLastData = d;
+      const ok = Boolean(d.ok);
+      if (fcDbgStatusBadge) {
+        fcDbgStatusBadge.textContent = ok
+          ? `✓ HTTP ${d.httpStatus || 200} OK`
+          : `✕ ${d.httpStatus ? `HTTP ${d.httpStatus}` : 'NETWORK ERR'}`;
+        fcDbgStatusBadge.className = ok
+          ? 'rounded-full px-2 py-0.5 font-bold border border-[var(--ok)]/40 bg-[var(--ok-tint)] text-[var(--ok)]'
+          : 'rounded-full px-2 py-0.5 font-bold border border-red-500/40 bg-red-500/15 text-red-600 dark:text-red-400';
+      }
+      if (fcDbgLatency) fcDbgLatency.textContent = `${d.latencyMs ?? 0} ms`;
+      if (fcDbgEndpoint) fcDbgEndpoint.textContent = String(d.endpoint || '');
+      if (fcDbgHint) {
+        const hint = String(d.diagnosticHint || '');
+        if (hint) {
+          fcDbgHint.textContent = `💡 Hint: ${hint}`;
+          fcDbgHint.classList.remove('hidden');
+        } else {
+          fcDbgHint.classList.add('hidden');
+        }
+      }
+      fcDbgCopyCurlBtn?.classList.toggle('hidden', !d.curlHint);
+      fcDbgViewTabs?.classList.toggle('hidden', !d.markdownPreview);
+      fcDbgView = d.markdownPreview ? 'preview' : 'raw';
+      renderFcDebugOutput();
+      renderCapabilityCards({
+        firecrawl: {
+          supported: ok,
+          detail: ok ? `${fcDbgAction} OK (${d.latencyMs || 0} ms)` : (d.error || 'Failed'),
+        },
+      });
+    } catch (err: any) {
+      if (fcDbgStatusBadge) {
+        fcDbgStatusBadge.textContent = '✕ CLIENT ERR';
+        fcDbgStatusBadge.className = 'rounded-full px-2 py-0.5 font-bold border border-red-500/40 bg-red-500/15 text-red-500';
+      }
+      if (fcDbgOutput) fcDbgOutput.textContent = err?.message || 'Failed to call /api/edit/firecrawl-debug.';
+    } finally {
+      fcDbgRunBtn.disabled = false;
+      fcDbgRunBtn.textContent = orig || '▶ Send Firecrawl API Call';
+    }
+  });
+  syncFcDebuggerUI();
   document.getElementById('llm-rl-refresh-btn')?.addEventListener('click', refreshLlmRateStats);
   document.getElementById('llm-rl-reset-btn')?.addEventListener('click', async () => {
     try {

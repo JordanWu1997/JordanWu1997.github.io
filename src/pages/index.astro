@@ -68,7 +68,7 @@ function fmtDate(d: Date) {
     </div>
 
     <!-- Flagship All-in-One Noir AI Console (Voice-First + Zero Jargon for PC & Phone!) -->
-    <div class="mt-10 rounded-2xl border border-[var(--accent-soft)]/50 bg-[var(--dark-panel)] text-[var(--dark-panel-ink)] p-5 sm:p-6 shadow-[var(--shadow-lg)]">
+    <div data-llm-only class="mt-10 rounded-2xl border border-[var(--accent-soft)]/50 bg-[var(--dark-panel)] text-[var(--dark-panel-ink)] p-5 sm:p-6 shadow-[var(--shadow-lg)]">
       <div class="flex flex-col lg:flex-row lg:items-center gap-5">
         <div class="lg:w-[36%] shrink-0 space-y-2">
           <div class="flex flex-wrap items-center gap-2">
@@ -387,19 +387,25 @@ function fmtDate(d: Date) {
     });
   });
 
-  // Live Local LLM badge on Home hero console
-  fetch('/api/health')
-    .then((r) => (r.ok ? r.json() : null))
-    .then((h) => {
-      const dot = document.getElementById('hero-llm-dot');
-      const lbl = document.getElementById('hero-llm-label');
-      if (h?.llm_online) {
-        if (dot) dot.style.backgroundColor = 'var(--ok)';
-        if (lbl) lbl.textContent = `Online · ${h.model || 'Local LLM'}`;
-      } else {
-        if (dot) dot.style.backgroundColor = 'var(--accent-soft)';
-        if (lbl) lbl.textContent = 'Offline · Instant Search ready';
-      }
-    })
-    .catch(() => {});
+  // Live Local LLM badge on Home hero console (skipped on static GitHub Pages showcase)
+  if (document.documentElement.dataset.showcaseOnly !== '1') {
+    fetch('/api/health')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((h) => {
+        if (h && h.llm_enabled === false) {
+          document.documentElement.dataset.llmAgent = 'off';
+          return;
+        }
+        const dot = document.getElementById('hero-llm-dot');
+        const lbl = document.getElementById('hero-llm-label');
+        if (h?.llm_online) {
+          if (dot) dot.style.backgroundColor = 'var(--ok)';
+          if (lbl) lbl.textContent = `Online · ${h.model || 'Local LLM'}`;
+        } else {
+          if (dot) dot.style.backgroundColor = 'var(--accent-soft)';
+          if (lbl) lbl.textContent = 'Offline · Instant Search ready';
+        }
+      })
+      .catch(() => {});
+  }
 </script>

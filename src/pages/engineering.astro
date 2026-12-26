@@ -357,6 +357,7 @@ function fmtDate(d: Date) {
       <button
         type="button"
         data-open-palette="ask"
+        data-llm-only
         class="btn btn-primary w-full sm:w-auto justify-center min-h-[2.45rem] sm:min-h-[2.25rem] py-1 px-3.5 text-xs shrink-0"
       >
         ✦ Ask <span data-cat-name-only>Noir</span> About This System
@@ -547,7 +548,7 @@ function fmtDate(d: Date) {
         </div>
 
         <!-- Interactive 1-Click MCP Live Tester -->
-        <div class="pt-2 border-t border-[var(--line)] space-y-2">
+        <div data-llm-only class="pt-2 border-t border-[var(--line)] space-y-2">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <span class="text-xs font-semibold text-[var(--ink)]">Test Live MCP Endpoint</span>
             <button type="button" id="eng-mcp-test-btn" class="btn btn-secondary min-h-[2.2rem] sm:min-h-[2rem] py-1 px-3 text-[11px] shrink-0 whitespace-nowrap">
@@ -560,7 +561,7 @@ function fmtDate(d: Date) {
     </div>
 
     <!-- Live Agent RAG Eval Benchmark Card -->
-    <div id="live-evals" class="mt-6 card overflow-hidden">
+    <div id="live-evals" data-llm-only class="mt-6 card overflow-hidden">
       <div class="px-4 sm:px-5 py-3.5 border-b border-[var(--line)] bg-[var(--surface)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="min-w-0">
           <h3 class="text-sm sm:text-base font-semibold text-[var(--ink)]">Live Agent RAG Eval Benchmark</h3>
@@ -1032,7 +1033,9 @@ systemctl --user list-timers purrfolio-backup.timer`,
       renderEvalCards(d.cases || [], d.latest || null);
     } catch {}
   }
-  loadEvals();
+  if (document.documentElement.dataset.showcaseOnly !== '1' && document.documentElement.dataset.llmAgent !== 'off') {
+    loadEvals();
+  }
 
   evalRunBtn?.addEventListener('click', async () => {
     if (!evalRunBtn) return;

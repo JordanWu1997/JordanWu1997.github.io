@@ -2,6 +2,9 @@ import siteCopy from './site-copy.json';
 import heroSlides from './slideshow.json';
 
 const showcaseOnly = process.env.PUBLIC_SHOWCASE_ONLY === '1';
+const defaultLlmEnabled = process.env.LLM_AGENT_ENABLED
+  ? process.env.LLM_AGENT_ENABLED === '1'
+  : !showcaseOnly;
 const liveObservatoryUrl = (process.env.LIVE_OBSERVATORY_URL || '').trim().replace(/\/+$/, '');
 
 const fullNav = [
@@ -24,6 +27,7 @@ export const SITE = {
     'Applied AI & Data Science portfolio, blog, and personal collections of Kuan-Hsien Wu (Jordan Wu). From astrophysics research to production computer vision, local LLMs, and agentic AI.',
   url: process.env.SITE_URL || 'https://www.jordankhwu.dev',
   showcaseOnly,
+  defaultLlmEnabled,
   liveObservatoryUrl,
   location: 'New Taipei City, Taiwan',
   email: 'jordankhwu@gmail.com',

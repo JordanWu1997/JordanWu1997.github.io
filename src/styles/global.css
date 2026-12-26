@@ -2290,6 +2290,15 @@ html.dark .fa-paw-print {
 }
 
 @layer components {
+/* Global LLM Agent ON/OFF visibility contract (keeps GitHub Pages & disabled mode clean) */
+html[data-llm-agent='off'] [data-llm-only] {
+  display: none !important;
+}
+
+html:not([data-llm-agent='off']) [data-llm-off-only] {
+  display: none !important;
+}
+
 /* High-Contrast Studio Workspace Tabs */
 .studio-nav-item {
   border: 1px solid var(--line-strong);

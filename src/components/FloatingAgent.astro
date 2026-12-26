@@ -939,8 +939,8 @@ import { SITE } from '../data/site';
 
     <!-- ROW 3: Universal Tab Bar (Balanced 4-col grid on Phone · sleek inline strip on PC!) -->
     <div id="fa-mode-bar" class="px-2 sm:px-3 py-1.5 sm:py-1 border-b border-[var(--line)] bg-[var(--surface)]/75 flex items-center justify-between gap-1 text-xs shrink-0 overflow-x-auto no-scrollbar">
-      <div class="grid grid-cols-4 sm:flex items-center gap-1 w-full" role="tablist">
-        <button type="button" class="pill-filter is-active min-h-[2.65rem] sm:min-h-0 py-1 sm:py-0.5 px-2 sm:px-2.5 text-xs sm:text-[11px] justify-center shrink-0" data-fa-tab="chat" role="tab">✦ Chat</button>
+      <div id="fa-mode-grid" class="grid grid-cols-4 sm:flex items-center gap-1 w-full" role="tablist">
+        <button type="button" data-llm-only class="pill-filter is-active min-h-[2.65rem] sm:min-h-0 py-1 sm:py-0.5 px-2 sm:px-2.5 text-xs sm:text-[11px] justify-center shrink-0" data-fa-tab="chat" role="tab">✦ Chat</button>
         <button type="button" class="pill-filter min-h-[2.65rem] sm:min-h-0 py-1 sm:py-0.5 px-2 sm:px-2.5 text-xs sm:text-[11px] justify-center shrink-0" data-fa-tab="search" role="tab">⌕ Search</button>
         <button type="button" class="pill-filter min-h-[2.65rem] sm:min-h-0 py-1 sm:py-0.5 px-2 sm:px-2.5 text-xs sm:text-[11px] justify-center shrink-0" data-fa-tab="actions" role="tab">⌘ Links</button>
         <button type="button" class="pill-filter min-h-[2.65rem] sm:min-h-0 py-1 sm:py-0.5 px-2 sm:px-2.5 text-xs sm:text-[11px] justify-center sm:ml-auto shrink-0" data-fa-tab="settings" role="tab">⚙ Settings</button>
@@ -948,7 +948,7 @@ import { SITE } from '../data/site';
     </div>
 
     <!-- Progressive-Disclosure Owner Co-Work Drawer (Human-in-the-loop Crystallize, Sparks & Vault Tools!) -->
-    <div id="fa-cowork-bar" class="hidden px-3 py-1.5 border-b border-[var(--line)] bg-[var(--surface)]/75 flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
+    <div id="fa-cowork-bar" data-llm-only class="hidden px-3 py-1.5 border-b border-[var(--line)] bg-[var(--surface)]/75 flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
       <button type="button" id="fa-draft-note-btn" class="chip min-h-[2.45rem] sm:min-h-0 text-xs sm:text-[11px] border-[var(--accent-soft)] bg-[var(--accent-tint)]/75 text-[var(--ink)] font-semibold hover:border-[var(--accent)] cursor-pointer shrink-0" title="Organize, rephrase & review your current thoughts or chat conversation as a publishable Note/Diary">💎 Crystallize</button>
       <button type="button" id="fa-spark-quick-btn" class="chip min-h-[2.45rem] sm:min-h-0 text-xs sm:text-[11px] hover:border-[var(--accent)] cursor-pointer shrink-0">⚡ Spark</button>
       <button type="button" class="chip min-h-[2.45rem] sm:min-h-0 text-xs sm:text-[11px] hover:border-[var(--accent)] cursor-pointer shrink-0" data-fa-crud-prompt="Inspect all my ungrouped inbox sparks, cluster related ones by topic, create clean structured note(s) for them, and mark the processed sparks as grouped.">✨ Group Sparks</button>
@@ -956,7 +956,7 @@ import { SITE } from '../data/site';
     </div>
 
     <!-- Proactive Weekly Sparks Digest Whisper (Owner-only, shown when >= 3 ungrouped sparks exist!) -->
-    <div id="fa-digest-whisper" class="hidden px-3 py-1.5 border-b border-[var(--accent-soft)]/50 bg-[var(--accent-tint)]/55 text-[11px] text-[var(--ink)] items-center justify-between gap-2 shrink-0">
+    <div id="fa-digest-whisper" data-llm-only class="hidden px-3 py-1.5 border-b border-[var(--accent-soft)]/50 bg-[var(--accent-tint)]/55 text-[11px] text-[var(--ink)] items-center justify-between gap-2 shrink-0">
       <span id="fa-digest-whisper-text" class="truncate">✨ You have ungrouped sparks waiting.</span>
       <div class="flex items-center gap-1.5 shrink-0">
         <button type="button" id="fa-digest-run-btn" class="rounded-full bg-[var(--accent)] text-white dark:text-[#141413] px-2.5 py-0.5 text-[10.5px] font-semibold cursor-pointer hover:opacity-90">
@@ -967,7 +967,7 @@ import { SITE } from '../data/site';
     </div>
 
     <!-- PANEL A: Chat Stream + Clean Visual Onboarding Cards -->
-    <div id="fa-panel-chat" data-fa-panel="chat" class="flex flex-col flex-1 min-h-0">
+    <div id="fa-panel-chat" data-fa-panel="chat" data-llm-only class="flex flex-col flex-1 min-h-0">
       <div id="fa-messages" class="flex-1 min-h-0 overflow-y-auto overscroll-contain p-3.5 sm:p-4 space-y-3 text-sm">
         <div id="fa-messages-inner" class="space-y-3 mx-auto w-full">
           <!-- Calm, Self-Explanatory Empty State (Page-Aware 1-Tap Starters + Voice First for View & Edit!) -->
@@ -5110,7 +5110,26 @@ import { SITE } from '../data/site';
     }
   }
 
+  let llmAgentEnabled = document.documentElement.dataset.llmAgent !== 'off';
+  const modeGridEl = document.getElementById('fa-mode-grid');
+
+  function applyLlmAgentState(enabled: boolean) {
+    llmAgentEnabled = enabled;
+    document.documentElement.dataset.llmAgent = enabled ? 'on' : 'off';
+    if (modeGridEl) {
+      modeGridEl.classList.toggle('grid-cols-4', enabled);
+      modeGridEl.classList.toggle('grid-cols-3', !enabled);
+    }
+    if (!enabled) {
+      if (modelPill) modelPill.textContent = 'Search & Links';
+      if (statusDot) statusDot.style.backgroundColor = 'var(--accent-soft)';
+      if (headerDot) headerDot.style.backgroundColor = 'var(--accent-soft)';
+      if (activeTab === 'chat') setTab('search');
+    }
+  }
+
   function setTab(next: TabKey) {
+    if (!llmAgentEnabled && next === 'chat') next = 'search';
     activeTab = next;
     const allTabs = document.querySelectorAll<HTMLButtonElement>('[data-fa-tab]');
     (allTabs.length ? allTabs : tabBtns).forEach((b) => {
@@ -5905,6 +5924,18 @@ import { SITE } from '../data/site';
     }
     setOpen(true);
     const m = opts?.mode || 'ask';
+    if (!llmAgentEnabled) {
+      if (m === 'actions') setTab('actions');
+      else if (m === 'settings') setTab('settings');
+      else {
+        setTab('search');
+        if (opts?.prompt && searchInput) {
+          searchInput.value = opts.prompt;
+          searchInput.dispatchEvent(new Event('input'));
+        }
+      }
+      return;
+    }
     if (m === 'search') setTab('search');
     else if (m === 'actions') setTab('actions');
     else if (m === 'settings') setTab('settings');
@@ -6010,6 +6041,8 @@ import { SITE } from '../data/site';
 
   applyCareDockUI();
   syncCareUI(true);
+  applyLlmAgentState(llmAgentEnabled);
+  window.addEventListener('purrfolio:llm-state', (e: any) => applyLlmAgentState(Boolean(e?.detail?.enabled)));
 
   loadHistory();
   const urlOpenParam = new URLSearchParams(window.location.search).get('open');
@@ -6031,21 +6064,34 @@ import { SITE } from '../data/site';
       if (!localStorage.getItem(FIRST_HINT_KEY)) {
         localStorage.setItem(FIRST_HINT_KEY, '1');
         setTimeout(() => {
-          if (!isWindowOpen) showEmote('Tap me or highlight text to ask ✨', 4200);
+          if (!isWindowOpen) {
+            showEmote(llmAgentEnabled ? 'Tap me or highlight text to ask ✨' : 'Tap me to search or play 🐾', 4200);
+          }
         }, 1200);
       }
     } catch {}
   }
 
-  fetch('/api/health')
-    .then((r) => (r.ok ? r.json() : null))
-    .then((h) => {
-      const col = h?.llm_online ? 'var(--ok)' : 'var(--accent-soft)';
-      if (statusDot) statusDot.style.backgroundColor = col;
-      if (headerDot) headerDot.style.backgroundColor = col;
-      if (modelPill) modelPill.textContent = h?.llm_online ? (h.model || 'Local LLM') : 'Search ready';
-    })
-    .catch(() => {});
+  if (document.documentElement.dataset.showcaseOnly === '1') {
+    applyLlmAgentState(false);
+  } else {
+    fetch('/api/health')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((h) => {
+        if (h && h.llm_enabled === false) {
+          applyLlmAgentState(false);
+          return;
+        }
+        if (h && h.llm_enabled === true) {
+          applyLlmAgentState(true);
+        }
+        const col = h?.llm_online ? 'var(--ok)' : 'var(--accent-soft)';
+        if (statusDot) statusDot.style.backgroundColor = col;
+        if (headerDot) headerDot.style.backgroundColor = col;
+        if (modelPill) modelPill.textContent = h?.llm_online ? (h.model || 'Local LLM') : 'Search ready';
+      })
+      .catch(() => {});
+  }
 
   // Human-in-the-Loop Thought Crystallization (Talk/Type Rough Thoughts -> Organize/Rephrase/Refine -> Review -> Approve & Publish!)
   function startCrystallizeReview(rawText: string, noteType: 'auto' | 'diary' | 'engineering' | 'movie' | 'book' = 'auto') {

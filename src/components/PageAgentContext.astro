@@ -1,7 +1,7 @@
 <!-- Agent-Natural Page Interaction Layer:
      1) Highlight ANY text on ANY page -> sleek floating AI action pill (Explain, EN↔繁中, Ask, + Owner Spark / AI Edit)
      2) Click/Tap "🎯 Pick Page" -> hover/tap ANY card, diagram, image, heading, or paragraph to interact directly with Nyx -->
-<div id="page-agent-root" class="no-print">
+<div id="page-agent-root" data-llm-only class="no-print">
   <!-- Active Element-Picker Top Banner -->
   <div
     id="pa-pick-banner"
@@ -278,6 +278,7 @@
   }
 
   function setPickMode(on: boolean) {
+    if (on && document.documentElement.dataset.llmAgent === 'off') return;
     pickActive = on;
     hoveredEl = null;
     document.body.classList.toggle('pa-picking', on);
@@ -357,7 +358,7 @@
 
   // Natural Text-Selection Floating Pill (works on PC drag-select & Phone long-press selection!)
   function checkTextSelection() {
-    if (pickActive) return;
+    if (pickActive || document.documentElement.dataset.llmAgent === 'off') return;
     const sel = window.getSelection();
     if (!sel || sel.isCollapsed) {
       return;
