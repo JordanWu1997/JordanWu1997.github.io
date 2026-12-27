@@ -51,6 +51,19 @@ export function isSpeaking(): boolean {
   );
 }
 
+function setSpeakBtnState(btn: HTMLButtonElement | null | undefined, playing: boolean, defaultLabel: string): void {
+  if (!btn) return;
+  const iconEl = btn.querySelector<HTMLElement>('[data-speak-icon]');
+  const labelEl = btn.querySelector<HTMLElement>('[data-speak-label]');
+  if (iconEl || labelEl) {
+    if (iconEl) iconEl.textContent = playing ? '⏹' : '🔊';
+    if (labelEl) labelEl.textContent = playing ? 'Stop' : defaultLabel.replace(/^\S+\s*/, '') || 'Listen';
+  } else {
+    btn.textContent = playing ? '⏹ Stop' : defaultLabel;
+  }
+  btn.setAttribute('aria-pressed', String(playing));
+}
+
 export function stopSpeaking(): void {
   speechGen += 1;
   if (activeAbort) {
@@ -72,8 +85,7 @@ export function stopSpeaking(): void {
     try { window.speechSynthesis.cancel(); } catch {}
   }
   if (activeBtn) {
-    activeBtn.textContent = activeDefaultLabel;
-    activeBtn.setAttribute('aria-pressed', 'false');
+    setSpeakBtnState(activeBtn, false, activeDefaultLabel);
     activeBtn = null;
   }
 }
@@ -88,8 +100,7 @@ function speakWithBrowserFallback(
   if (myGen !== speechGen) return false;
   if (!hasBrowserSpeech()) {
     if (btn && activeBtn === btn) {
-      btn.textContent = defaultLabel;
-      btn.setAttribute('aria-pressed', 'false');
+      setSpeakBtnState(btn, false, defaultLabel);
       activeBtn = null;
     }
     if (myGen === speechGen) onEnd?.();
@@ -111,8 +122,7 @@ function speakWithBrowserFallback(
   const finish = () => {
     if (myGen !== speechGen) return;
     if (btn && activeBtn === btn) {
-      btn.textContent = defaultLabel;
-      btn.setAttribute('aria-pressed', 'false');
+      setSpeakBtnState(btn, false, defaultLabel);
       activeBtn = null;
     }
     onEnd?.();
@@ -145,8 +155,7 @@ function startSpeakingInternal(
     activeAudio = null;
     activeAbort = null;
     if (btn && activeBtn === btn) {
-      btn.textContent = defaultLabel;
-      btn.setAttribute('aria-pressed', 'false');
+      setSpeakBtnState(btn, false, defaultLabel);
       activeBtn = null;
     }
     onEnd?.();
@@ -215,8 +224,7 @@ export function toggleSpeakText(
   if (btn) {
     activeBtn = btn;
     activeDefaultLabel = defaultLabel;
-    btn.textContent = '⏹ Stop';
-    btn.setAttribute('aria-pressed', 'true');
+    setSpeakBtnState(btn, true, defaultLabel);
   }
 
   return startSpeakingInternal(clean, myGen, btn, defaultLabel, onEnd);

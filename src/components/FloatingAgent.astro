@@ -1167,46 +1167,84 @@ import { SITE } from '../data/site';
             class="block w-full min-h-[2.85rem] sm:min-h-[2.6rem] max-h-36 resize-none border-0 bg-transparent px-3.5 pt-2.5 pb-1.5 text-base sm:text-sm leading-snug text-[var(--ink)] placeholder:text-[var(--muted)] focus:outline-none"
           ></textarea>
 
-          <!-- Row 2: Clean, Spacious Modern Composer Toolbar (No duplicate Edit button; 44px thumb-friendly targets!) -->
-          <div class="px-2 pb-2 pt-1 flex items-center justify-between gap-2">
-            <!-- Left Tools: Icon-only on Phone (<sm) · Icon+Text on PC (sm:) -->
-            <div class="flex items-center gap-1.5 sm:gap-1 min-w-0 overflow-x-auto no-scrollbar">
+          <!-- Row 2: Uncluttered Phone Composer (4 clean buttons: ＋ · 📞 · 🎤 · ↑) with collapsible 2-col labeled tray! -->
+          <div class="px-2 pb-2 pt-1 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2">
+            <!-- Collapsible Secondary Tools Tray (Phone: 2-col labeled grid when ＋ tapped · PC: inline strip) -->
+            <div
+              id="fa-secondary-tools"
+              class="hidden order-1 w-full pb-2 mb-1 border-b border-[var(--line)] grid-cols-2 gap-1.5 sm:flex sm:w-auto sm:pb-0 sm:mb-0 sm:border-0 sm:items-center sm:gap-1 sm:min-w-0 sm:overflow-x-auto sm:no-scrollbar"
+            >
               <button
                 type="button"
                 id="fa-pick-el-btn"
-                class="h-11 w-11 sm:h-8 sm:w-auto sm:px-2.5 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:border-[var(--accent)] text-xs sm:text-[11px] font-medium text-[var(--ink)] inline-flex items-center justify-center gap-1 cursor-pointer shrink-0 transition-colors"
+                class="h-10 w-full sm:h-8 sm:w-auto px-3 sm:px-2.5 rounded-xl sm:rounded-full border border-[var(--line)] bg-[var(--surface)] hover:border-[var(--accent)] text-xs sm:text-[11px] font-medium text-[var(--ink)] inline-flex items-center justify-start sm:justify-center gap-1.5 sm:gap-1 cursor-pointer shrink-0 transition-colors"
                 title="Pick any card, image, diagram, or paragraph on the page to Explain, Translate, or Edit"
                 aria-label="Pick element on page"
               >
                 <span class="text-sm sm:text-xs" aria-hidden="true">🎯</span>
-                <span class="hidden sm:inline">Pick</span>
+                <span>Pick</span>
               </button>
               <button
                 type="button"
                 id="fa-img-btn"
-                class="h-11 w-11 sm:h-8 sm:w-auto sm:px-2.5 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:border-[var(--accent)] text-xs sm:text-[11px] font-medium text-[var(--ink)] inline-flex items-center justify-center gap-1 cursor-pointer shrink-0 transition-colors"
+                class="h-10 w-full sm:h-8 sm:w-auto px-3 sm:px-2.5 rounded-xl sm:rounded-full border border-[var(--line)] bg-[var(--surface)] hover:border-[var(--accent)] text-xs sm:text-[11px] font-medium text-[var(--ink)] inline-flex items-center justify-start sm:justify-center gap-1.5 sm:gap-1 cursor-pointer shrink-0 transition-colors"
                 title="Attach an image (routes through Native Vision or auxiliary VLM Caption Bridge)"
                 aria-label="Attach image"
               >
                 <span class="text-sm sm:text-xs" aria-hidden="true">🖼</span>
-                <span class="hidden sm:inline">Image</span>
+                <span>Image</span>
               </button>
               <input type="file" id="fa-img-input" accept="image/*" class="hidden" />
               <button
                 type="button"
                 id="fa-tts-btn"
-                class="h-11 w-11 sm:h-8 sm:w-auto sm:px-2.5 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:border-[var(--accent)] text-xs sm:text-[11px] font-medium text-[var(--ink)] inline-flex items-center justify-center gap-1 cursor-pointer shrink-0 transition-colors"
+                class="h-10 w-full sm:h-8 sm:w-auto px-3 sm:px-2.5 rounded-xl sm:rounded-full border border-[var(--line)] bg-[var(--surface)] hover:border-[var(--accent)] text-xs sm:text-[11px] font-medium text-[var(--ink)] inline-flex items-center justify-start sm:justify-center gap-1.5 sm:gap-1 cursor-pointer shrink-0 transition-colors"
                 aria-pressed="false"
                 aria-label="Toggle automatic Talk Back"
                 title="Talk Back: automatically speak LLM replies aloud"
               >
                 <span id="fa-tts-icon" class="text-sm sm:text-xs" aria-hidden="true">🔇</span>
-                <span class="hidden sm:inline">Talk</span>
+                <span>Talk</span>
+              </button>
+              <button
+                type="button"
+                id="fa-tools-toggle"
+                class="hidden h-10 w-full sm:h-8 sm:w-auto px-3 sm:px-2.5 rounded-xl sm:rounded-full border border-[var(--line)] bg-[var(--surface)] hover:border-[var(--accent)] text-xs sm:text-[11px] font-medium text-[var(--ink)] items-center justify-start sm:justify-center gap-1.5 sm:gap-1 cursor-pointer shrink-0 transition-colors"
+                aria-expanded="false"
+                aria-label="Co-Work tools"
+                title="Show or hide Co-Work tools (Crystallize, Spark, Group Sparks, Audit Site)"
+              >
+                <span class="text-sm sm:text-xs" aria-hidden="true">✦</span>
+                <span>Tools</span>
+              </button>
+              <button
+                type="button"
+                id="fa-voice-lang"
+                class="h-10 w-full sm:h-8 sm:w-auto px-3 sm:px-2 rounded-xl sm:rounded-full border border-[var(--line)] bg-[var(--surface)] sm:bg-transparent text-xs sm:text-[11px] font-mono text-[var(--ink)] sm:text-[var(--muted)] hover:text-[var(--ink)] hover:border-[var(--line-strong)] inline-flex items-center justify-start sm:justify-center gap-1 cursor-pointer shrink-0 transition-colors"
+                title="Voice language (EN / 繁中)"
+              >
+                🌐 EN
+              </button>
+            </div>
+
+            <!-- Primary Bottom Row Left: ＋ (phone tray toggle) · 📞 Call · JD pill -->
+            <div class="order-2 flex items-center gap-1.5 sm:gap-1 shrink-0">
+              <button
+                type="button"
+                id="fa-composer-more-btn"
+                class="sm:hidden relative h-10 w-10 rounded-full border border-[var(--line-strong)] bg-[var(--surface)] text-base font-semibold text-[var(--ink)] inline-flex items-center justify-center cursor-pointer shrink-0 transition-colors"
+                aria-expanded="false"
+                aria-controls="fa-secondary-tools"
+                aria-label="More composer tools"
+                title="Show or hide Pick, Image, Talk Back, Tools &amp; Language"
+              >
+                <span id="fa-composer-more-icon" aria-hidden="true">＋</span>
+                <span id="fa-composer-more-dot" class="hidden absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-[var(--accent)]" aria-hidden="true"></span>
               </button>
               <button
                 type="button"
                 id="fa-call-btn"
-                class="h-11 w-11 sm:h-8 sm:w-auto sm:px-2.5 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:border-[var(--accent)] text-xs sm:text-[11px] font-medium text-[var(--ink)] inline-flex items-center justify-center gap-1 cursor-pointer shrink-0 transition-colors"
+                class="h-10 w-10 sm:h-8 sm:w-auto sm:px-2.5 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:border-[var(--accent)] text-xs sm:text-[11px] font-medium text-[var(--ink)] inline-flex items-center justify-center gap-1 cursor-pointer shrink-0 transition-colors"
                 aria-pressed="false"
                 aria-label="Start hands-free voice call"
                 title="Call Mode: hands-free voice conversation with auto Talk Back &amp; interrupt"
@@ -1216,39 +1254,20 @@ import { SITE } from '../data/site';
               </button>
               <button
                 type="button"
-                id="fa-tools-toggle"
-                class="hidden h-11 w-11 sm:h-8 sm:w-auto sm:px-2.5 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:border-[var(--accent)] text-xs sm:text-[11px] font-medium text-[var(--ink)] items-center justify-center gap-1 cursor-pointer shrink-0 transition-colors"
-                aria-expanded="false"
-                aria-label="Co-Work tools"
-                title="Show or hide Co-Work tools (Crystallize, Spark, Group Sparks, Audit Site)"
-              >
-                <span class="text-sm sm:text-xs" aria-hidden="true">✦</span>
-                <span class="hidden sm:inline">Tools</span>
-              </button>
-              <button
-                type="button"
                 id="fa-jd-pill"
-                class="hidden h-11 sm:h-8 px-3 sm:px-2.5 rounded-full border border-[var(--accent)] bg-[var(--accent-tint)] text-xs sm:text-[11px] font-semibold text-[var(--accent)] cursor-pointer shrink-0"
+                class="hidden h-10 sm:h-8 px-3 sm:px-2.5 rounded-full border border-[var(--accent)] bg-[var(--accent-tint)] text-xs sm:text-[11px] font-semibold text-[var(--accent)] cursor-pointer shrink-0"
                 title="Click to exit JD Match mode"
               >
                 🎯 JD ×
               </button>
-              <button
-                type="button"
-                id="fa-voice-lang"
-                class="h-11 sm:h-8 px-3 sm:px-2 rounded-full border border-[var(--line)] bg-transparent text-xs sm:text-[11px] font-mono text-[var(--muted)] hover:text-[var(--ink)] hover:border-[var(--line-strong)] cursor-pointer shrink-0"
-                title="Voice language (EN / 繁中)"
-              >
-                EN
-              </button>
             </div>
 
-            <!-- Right Tools: 44px Mic (Tap quick / Hold 0.5s long rec) + 44px Circular Send / Stop -->
-            <div class="flex items-center gap-2 sm:gap-1.5 shrink-0">
+            <!-- Primary Bottom Row Right: 40/44px Mic + Circular Send / Stop -->
+            <div class="order-3 flex items-center gap-1.5 shrink-0 sm:ml-auto">
               <button
                 type="button"
                 id="fa-mic-btn"
-                class="h-11 w-11 sm:h-9 sm:w-9 rounded-full border border-[var(--line-strong)] bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--accent)] flex items-center justify-center cursor-pointer shrink-0 transition-colors"
+                class="h-10 w-10 sm:h-9 sm:w-9 rounded-full border border-[var(--line-strong)] bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--accent)] flex items-center justify-center cursor-pointer shrink-0 transition-colors"
                 aria-label="Voice input (tap quick, hold for long recording)"
                 title="Tap: quick voice · Hold 0.5s: long recording (tap again to stop)"
               >
@@ -1261,7 +1280,7 @@ import { SITE } from '../data/site';
               <button
                 type="button"
                 id="fa-stop"
-                class="hidden h-11 w-11 sm:h-9 sm:w-9 rounded-full bg-red-600 hover:bg-red-700 text-white flex items-center justify-center cursor-pointer shrink-0 transition-colors"
+                class="hidden h-10 w-10 sm:h-9 sm:w-9 rounded-full bg-red-600 hover:bg-red-700 text-white flex items-center justify-center cursor-pointer shrink-0 transition-colors"
                 aria-label="Stop generating"
                 title="Stop generating"
               >
@@ -1272,7 +1291,7 @@ import { SITE } from '../data/site';
               <button
                 type="submit"
                 id="fa-send"
-                class="h-11 w-11 sm:h-9 sm:w-9 rounded-full bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white dark:text-[#141413] flex items-center justify-center cursor-pointer shrink-0 transition-colors disabled:opacity-45"
+                class="h-10 w-10 sm:h-9 sm:w-9 rounded-full bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white dark:text-[#141413] flex items-center justify-center cursor-pointer shrink-0 transition-colors disabled:opacity-45"
                 aria-label="Send message"
                 title="Send (Enter on PC · Shift+Enter newline)"
               >
@@ -1617,6 +1636,24 @@ import { SITE } from '../data/site';
   let chatSubMode: ChatSubMode = 'ask';
   let isAuthed = false;
   let coworkToolsOpen = false;
+  let composerMoreOpen = false;
+  const faSecondaryTools = document.getElementById('fa-secondary-tools');
+  const faComposerMoreBtn = document.getElementById('fa-composer-more-btn') as HTMLButtonElement | null;
+  const faComposerMoreIcon = document.getElementById('fa-composer-more-icon');
+  const faComposerMoreDot = document.getElementById('fa-composer-more-dot');
+  function syncComposerMoreDot() {
+    faComposerMoreDot?.classList.toggle('hidden', !(autoSpeakEnabled || coworkToolsOpen));
+  }
+  function setComposerMoreOpen(open: boolean) {
+    composerMoreOpen = Boolean(open);
+    if (faSecondaryTools) {
+      faSecondaryTools.classList.toggle('hidden', !composerMoreOpen);
+      faSecondaryTools.classList.toggle('grid', composerMoreOpen);
+    }
+    if (faComposerMoreBtn) faComposerMoreBtn.setAttribute('aria-expanded', String(composerMoreOpen));
+    if (faComposerMoreIcon) faComposerMoreIcon.textContent = composerMoreOpen ? '✕' : '＋';
+  }
+  faComposerMoreBtn?.addEventListener('click', () => setComposerMoreOpen(!composerMoreOpen));
   const toolsToggleBtn = document.getElementById('fa-tools-toggle');
   toolsToggleBtn?.addEventListener('click', () => {
     coworkToolsOpen = !coworkToolsOpen;
@@ -1624,6 +1661,7 @@ import { SITE } from '../data/site';
     toolsToggleBtn.classList.toggle('border-[var(--accent)]', coworkToolsOpen);
     toolsToggleBtn.classList.toggle('bg-[var(--accent-tint)]', coworkToolsOpen);
     coworkBar?.classList.toggle('hidden', !(activeTab === 'chat' && coworkToolsOpen && isAuthed));
+    syncComposerMoreDot();
   });
   let attachedCtx: AttachedPageCtx | null = null;
   let pendingImage: { dataUrl: string; label: string } | null = null;
@@ -1680,7 +1718,10 @@ import { SITE } from '../data/site';
     });
   }
 
-  faImgBtn?.addEventListener('click', () => faImgInput?.click());
+  faImgBtn?.addEventListener('click', () => {
+    setComposerMoreOpen(false);
+    faImgInput?.click();
+  });
   faImgClear?.addEventListener('click', () => setPendingImage(null));
   faImgInput?.addEventListener('change', async () => {
     const f = faImgInput.files?.[0];
@@ -1706,6 +1747,7 @@ import { SITE } from '../data/site';
   }
   ctxClearBtn?.addEventListener('click', () => setAttachedContext(null));
   pickElBtn?.addEventListener('click', () => {
+    setComposerMoreOpen(false);
     // On Phone or Floating/Full window, tuck Nyx aside while picking so the whole page is clickable!
     if (isPhone() || winLayout === 'float' || winLayout === 'full') {
       setOpen(false);
@@ -6082,18 +6124,46 @@ import { SITE } from '../data/site';
 
       if (text && !text.startsWith('Connecting')) {
         const actions = document.createElement('div');
-        actions.className = 'flex flex-wrap items-center gap-1.5 pt-2 border-t border-[var(--line)] text-xs sm:text-[11px]';
+        actions.className = 'flex flex-nowrap items-center gap-1 overflow-x-auto no-scrollbar pt-2 border-t border-[var(--line)] text-xs sm:text-[11px]';
+
+        function createResultActionBtn(
+          icon: string,
+          label: string,
+          opts?: { title?: string; accent?: boolean; primary?: boolean; alwaysLabel?: boolean; speak?: boolean }
+        ): HTMLButtonElement {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.title = opts?.title || label;
+          btn.setAttribute('aria-label', opts?.title || label);
+          const colorCls = opts?.primary
+            ? 'border-[var(--accent)] bg-[var(--accent)] text-white dark:text-[#141413] font-semibold hover:opacity-90'
+            : opts?.accent
+              ? 'border-[var(--accent-soft)] bg-[var(--accent-tint)]/65 text-[var(--accent)] font-semibold hover:border-[var(--accent)]'
+              : 'border-[var(--line)] bg-[var(--surface)]/60 text-[var(--muted)] hover:border-[var(--accent)] hover:text-[var(--ink)]';
+          const sizeCls = opts?.alwaysLabel
+            ? 'h-9 px-3 sm:h-7 sm:px-2.5 rounded-full'
+            : 'h-9 w-9 sm:h-7 sm:w-auto sm:px-2 rounded-lg';
+          btn.className = `${sizeCls} border ${colorCls} inline-flex items-center justify-center gap-1 shrink-0 whitespace-nowrap cursor-pointer transition-colors`;
+          const ic = document.createElement('span');
+          ic.setAttribute('aria-hidden', 'true');
+          ic.textContent = icon;
+          if (opts?.speak) ic.setAttribute('data-speak-icon', '1');
+          const tx = document.createElement('span');
+          if (!opts?.alwaysLabel) tx.className = 'hidden sm:inline';
+          tx.textContent = label;
+          if (opts?.speak) tx.setAttribute('data-speak-label', '1');
+          btn.append(ic, tx);
+          return btn;
+        }
 
         // 1-Tap Retry (prominent on failed/offline trials) OR Regenerate (on normal replies!)
         if (retryReq) {
-          const retryBtn = document.createElement('button');
-          retryBtn.type = 'button';
-          retryBtn.textContent = isError ? '↻ Retry' : '↻ Regenerate';
+          const retryBtn = createResultActionBtn('↻', isError ? 'Retry' : 'Regen', {
+            title: isError ? 'Retry failed LLM request' : 'Regenerate response',
+            primary: isError,
+            alwaysLabel: isError,
+          });
           retryBtn.setAttribute('data-fa-retry', '1');
-          retryBtn.className = isError
-            ? 'min-h-[2.45rem] sm:min-h-0 px-3.5 sm:px-2.5 py-1 sm:py-0.5 rounded-full bg-[var(--accent)] text-white dark:text-[#141413] font-semibold hover:opacity-90 cursor-pointer'
-            : 'min-h-[2.45rem] sm:min-h-0 px-3 sm:px-2 py-1 sm:py-0.5 rounded-lg border border-[var(--line)] hover:border-[var(--accent)] cursor-pointer text-[var(--muted)] hover:text-[var(--ink)]';
-          retryBtn.title = isError ? 'Retry failed LLM request' : 'Regenerate response';
           retryBtn.addEventListener('click', () => {
             stopSpeaking();
             div.remove();
@@ -6106,22 +6176,28 @@ import { SITE } from '../data/site';
           actions.append(retryBtn);
         }
 
-        const copyBtn = document.createElement('button');
-        copyBtn.type = 'button';
-        copyBtn.textContent = 'Copy';
-        copyBtn.className = 'min-h-[2.45rem] sm:min-h-0 px-3 sm:px-2 py-1 sm:py-0.5 rounded-lg border border-[var(--line)] hover:border-[var(--accent)] cursor-pointer text-[var(--muted)] hover:text-[var(--ink)]';
+        const copyBtn = createResultActionBtn('📋', 'Copy', { title: 'Copy response' });
         copyBtn.addEventListener('click', async () => {
-          try { await navigator.clipboard.writeText(text); copyBtn.textContent = 'Copied ✓'; setTimeout(() => (copyBtn.textContent = 'Copy'), 1200); } catch {}
+          try {
+            await navigator.clipboard.writeText(text);
+            const ic = copyBtn.querySelector('span[aria-hidden]');
+            const tx = copyBtn.querySelector('span:last-child');
+            if (ic) ic.textContent = '✓';
+            if (tx) tx.textContent = 'Copied';
+            setTimeout(() => {
+              if (ic) ic.textContent = '📋';
+              if (tx) tx.textContent = 'Copy';
+            }, 1200);
+          } catch {}
         });
         actions.append(copyBtn);
 
         if (isSpeechSupported() && !isError) {
-          const listenBtn = document.createElement('button');
-          listenBtn.type = 'button';
-          listenBtn.textContent = '🔊 Listen';
+          const listenBtn = createResultActionBtn('🔊', 'Listen', {
+            title: 'Read aloud hands-free (auto EN / 繁中)',
+            speak: true,
+          });
           listenBtn.setAttribute('aria-pressed', 'false');
-          listenBtn.className = 'min-h-[2.45rem] sm:min-h-0 px-3 sm:px-2 py-1 sm:py-0.5 rounded-lg border border-[var(--line)] hover:border-[var(--accent)] cursor-pointer text-[var(--muted)] hover:text-[var(--ink)]';
-          listenBtn.title = 'Read aloud hands-free (auto EN / 繁中)';
           listenBtn.addEventListener('click', () => {
             const started = toggleSpeakText(text, listenBtn, '🔊 Listen');
             if (started) narrate('🐾 Reading aloud… tap ⏹ Stop anytime.', 'speaking');
@@ -6130,53 +6206,43 @@ import { SITE } from '../data/site';
         }
 
         if ((isJd || trace?.mode === 'jd-match') && !isError) {
-          const mdBtn = document.createElement('button');
-          mdBtn.type = 'button';
-          mdBtn.textContent = '📄 Export .md';
-          mdBtn.className = 'min-h-[2.45rem] sm:min-h-0 px-3 sm:px-2 py-1 sm:py-0.5 rounded-lg border border-[var(--accent-soft)] bg-[var(--accent-tint)]/60 text-[var(--accent)] font-medium hover:border-[var(--accent)] cursor-pointer';
+          const mdBtn = createResultActionBtn('📄', '.md', { title: 'Export Role Fit Brief (.md)', accent: true });
           mdBtn.addEventListener('click', () => exportRoleFitBrief(text, 'md'));
-          const pdfBtn = document.createElement('button');
-          pdfBtn.type = 'button';
-          pdfBtn.textContent = '🖨 Print PDF';
-          pdfBtn.className = 'min-h-[2.45rem] sm:min-h-0 px-3 sm:px-2 py-1 sm:py-0.5 rounded-lg border border-[var(--line)] hover:border-[var(--accent)] cursor-pointer text-[var(--muted)] hover:text-[var(--ink)]';
+          const pdfBtn = createResultActionBtn('🖨', 'PDF', { title: 'Print / Save PDF Brief' });
           pdfBtn.addEventListener('click', () => exportRoleFitBrief(text, 'pdf'));
           actions.append(mdBtn, pdfBtn);
         }
 
         if (isAuthed && !isError) {
-          const crysBtn = document.createElement('button');
-          crysBtn.type = 'button';
-          crysBtn.textContent = '💎 Crystallize';
-          crysBtn.title = 'Condense & organize this conversation into a reviewable Diary / Note before publishing';
-          crysBtn.className = 'min-h-[2.45rem] sm:min-h-0 px-3 sm:px-2 py-1 sm:py-0.5 rounded-lg border border-[var(--accent-soft)] bg-[var(--accent-tint)]/65 text-[var(--accent)] font-semibold hover:border-[var(--accent)] cursor-pointer';
+          const crysBtn = createResultActionBtn('💎', 'Crystallize', {
+            title: 'Condense & organize this conversation into a reviewable Diary / Note before publishing',
+            accent: true,
+          });
           crysBtn.addEventListener('click', () => triggerCrystallizeFromChat(text));
           actions.append(crysBtn);
 
-          const spkBtn = document.createElement('button');
-          spkBtn.type = 'button';
-          spkBtn.textContent = '⚡ Save Spark';
-          spkBtn.className = 'min-h-[2.45rem] sm:min-h-0 px-3 sm:px-2 py-1 sm:py-0.5 rounded-lg border border-[var(--line)] hover:border-[var(--accent)] cursor-pointer text-[var(--muted)] hover:text-[var(--ink)]';
+          const spkBtn = createResultActionBtn('⚡', 'Spark', { title: 'Save to Sparks Inbox' });
           spkBtn.addEventListener('click', async () => {
             const r = await fetch('/api/edit/sparks', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({ text: text.slice(0, 1500), tags: ['ai'], pagePath: window.location.pathname }),
             });
-            if (r.ok) { spkBtn.textContent = 'Saved ✓'; window.dispatchEvent(new CustomEvent('sparks:updated')); }
+            if (r.ok) {
+              const ic = spkBtn.querySelector('span[aria-hidden]');
+              const tx = spkBtn.querySelector('span:last-child');
+              if (ic) ic.textContent = '✓';
+              if (tx) tx.textContent = 'Saved';
+              window.dispatchEvent(new CustomEvent('sparks:updated'));
+            }
           });
           actions.append(spkBtn);
         }
 
         if (isCowork && !isError && window.location.pathname.startsWith('/studio')) {
-          const b1 = document.createElement('button');
-          b1.type = 'button';
-          b1.textContent = '+ Insert Cell';
-          b1.className = 'btn btn-primary min-h-[2.45rem] sm:min-h-[1.7rem] py-0.5 px-3 sm:px-2 text-xs sm:text-[11px]';
+          const b1 = createResultActionBtn('➕', 'Insert', { title: 'Insert as new Studio cell', primary: true });
           b1.addEventListener('click', () => window.dispatchEvent(new CustomEvent('studio:insert-cell', { detail: { text } })));
-          const b2 = document.createElement('button');
-          b2.type = 'button';
-          b2.textContent = 'Replace Cell';
-          b2.className = 'btn btn-secondary min-h-[2.45rem] sm:min-h-[1.7rem] py-0.5 px-3 sm:px-2 text-xs sm:text-[11px]';
+          const b2 = createResultActionBtn('🔁', 'Replace', { title: 'Replace active Studio cell' });
           b2.addEventListener('click', () => window.dispatchEvent(new CustomEvent('studio:replace-cell', { detail: { text } })));
           actions.append(b1, b2);
         }
@@ -6301,6 +6367,7 @@ import { SITE } from '../data/site';
       : (q || `Co-Work: ${quickAssistAction}`);
 
     if (!retryOpts?.isRetry) {
+      setComposerMoreOpen(false);
       renderBubble('user', displayLabel);
       history.push({ role: 'user', content: modelPrompt });
       saveHistory();
@@ -6661,6 +6728,7 @@ import { SITE } from '../data/site';
       faTtsBtn.classList.toggle('bg-[var(--accent-tint)]', autoSpeakEnabled);
       faTtsBtn.classList.toggle('text-[var(--accent)]', autoSpeakEnabled);
     }
+    syncComposerMoreDot();
   }
   try {
     const savedAuto = localStorage.getItem(TTS_AUTO_KEY);

@@ -1021,7 +1021,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
                 </div>
               </div>
 
-              <!-- Unified 1-Tap Live Toggles Strip (Agent · Vision · Audio · RAG · Search · Crawl) -->
+              <!-- Unified 1-Tap Live Toggles Strip (Agent · Vision · STT · TTS · Talk Back · RAG · Search · Crawl) -->
               <div class="flex flex-wrap items-center gap-2 text-xs">
                 <span class="text-[11px] font-mono uppercase tracking-wider text-[var(--muted)] mr-1">Quick Toggles:</span>
                 <button
@@ -1050,11 +1050,22 @@ import BaseLayout from '../layouts/BaseLayout.astro';
                   id="studio-whisper-quick-toggle"
                   class="inline-flex items-center gap-1.5 rounded-full border border-[var(--line-strong)] bg-[var(--card)] px-3 py-1 text-xs min-h-[2.2rem] sm:min-h-[1.95rem] text-[var(--muted)] hover:border-[var(--accent)] hover:text-[var(--ink)] cursor-pointer transition-colors"
                   aria-pressed="false"
-                  title="Quickly toggle server-side Whisper Audio STT fallback ON/OFF"
+                  title="Quickly toggle server-side Whisper STT fallback ON/OFF"
                 >
                   <span aria-hidden="true">🎙</span>
-                  <span>Audio</span>
+                  <span>STT</span>
                   <span id="studio-whisper-dot" class="h-2 w-2 rounded-full bg-[var(--muted)]/45" aria-hidden="true"></span>
+                </button>
+                <button
+                  type="button"
+                  id="studio-tts-quick-toggle"
+                  class="inline-flex items-center gap-1.5 rounded-full border border-[var(--line-strong)] bg-[var(--card)] px-3 py-1 text-xs min-h-[2.2rem] sm:min-h-[1.95rem] text-[var(--muted)] hover:border-[var(--accent)] hover:text-[var(--ink)] cursor-pointer transition-colors"
+                  aria-pressed="false"
+                  title="Quickly toggle Server TTS (/v1/audio/speech) ON/OFF"
+                >
+                  <span aria-hidden="true">🔊</span>
+                  <span>TTS</span>
+                  <span id="studio-tts-dot" class="h-2 w-2 rounded-full bg-[var(--muted)]/45" aria-hidden="true"></span>
                 </button>
                 <button
                   type="button"
@@ -1063,7 +1074,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
                   aria-pressed="false"
                   title="Default Talk Back: automatically speak LLM replies aloud after generation"
                 >
-                  <span aria-hidden="true">🔊</span>
+                  <span aria-hidden="true">🗣</span>
                   <span>Talk Back</span>
                   <span id="studio-tts-auto-dot" class="h-2 w-2 rounded-full bg-[var(--muted)]/45" aria-hidden="true"></span>
                 </button>
@@ -7632,6 +7643,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   const llmTtsTimeout = document.getElementById('llm-tts-timeout') as HTMLInputElement | null;
   const llmTtsProbeMeta = document.getElementById('llm-tts-probe-meta');
   const llmTtsPresetsRow = document.getElementById('llm-tts-presets-row');
+  const studioTtsQuickBtn = document.getElementById('studio-tts-quick-toggle') as HTMLButtonElement | null;
+  const studioTtsDot = document.getElementById('studio-tts-dot');
   const studioTtsAutoQuickBtn = document.getElementById('studio-tts-auto-quick-toggle') as HTMLButtonElement | null;
   const studioTtsAutoDot = document.getElementById('studio-tts-auto-dot');
   // Stage 04: Knowledge (RAG & Memory) controls
@@ -7969,6 +7982,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     }
     if (llmTtsConfigWrap) llmTtsConfigWrap.classList.toggle('opacity-70', !on);
     configureServerTts(on);
+    setQuickPillVisual(studioTtsQuickBtn, studioTtsDot, on);
     setQuickPillVisual(studioTtsAutoQuickBtn, studioTtsAutoDot, autoOn);
     window.dispatchEvent(new CustomEvent('purrfolio:tts-state', { detail: { enabled: on, autoSpeak: autoOn } }));
     syncPipelineMapBadges();
@@ -8693,6 +8707,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   }
   llmTtsEnabled?.addEventListener('change', () => toggleTtsState({ ttsEnabled: Boolean(llmTtsEnabled.checked) }));
   llmTtsAutoSpeak?.addEventListener('change', () => toggleTtsState({ ttsAutoSpeak: Boolean(llmTtsAutoSpeak.checked) }));
+  studioTtsQuickBtn?.addEventListener('click', () => toggleTtsState({ ttsEnabled: !Boolean(llmTtsEnabled?.checked) }));
   studioTtsAutoQuickBtn?.addEventListener('click', () => toggleTtsState({ ttsAutoSpeak: !Boolean(llmTtsAutoSpeak?.checked) }));
   document.getElementById('llm-tts-probe-btn')?.addEventListener('click', async () => {
     if (llmTtsProbeMeta) llmTtsProbeMeta.textContent = 'Probing TTS endpoint…';

@@ -57,10 +57,10 @@ function fmtDate(d: Date) {
           {SITE.heroIntro}
         </p>
 
-        <div class="mt-7 flex flex-wrap items-center gap-3">
-          <a href="/work/" class="btn btn-primary">Explore Work</a>
-          <a href="/resume/" class="btn btn-secondary">Interactive Resume</a>
-          <a href="/llms.txt" class="btn btn-ghost font-mono text-xs" target="_blank" rel="noopener">llms.txt ↗</a>
+        <div class="mt-6 flex flex-nowrap items-center gap-2 overflow-x-auto no-scrollbar">
+          <a href="/work/" class="btn btn-primary px-3.5 py-2 text-xs sm:text-sm whitespace-nowrap shrink-0">💼 Work</a>
+          <a href="/resume/" class="btn btn-secondary px-3.5 py-2 text-xs sm:text-sm whitespace-nowrap shrink-0">📄 Resume</a>
+          <a href="/llms.txt" class="btn btn-ghost border border-[var(--line)] px-3 py-2 font-mono text-xs whitespace-nowrap shrink-0" target="_blank" rel="noopener">🤖 llms.txt</a>
         </div>
       </div>
 
@@ -108,27 +108,27 @@ function fmtDate(d: Date) {
             />
             <button type="submit" class="btn btn-primary shrink-0 px-3.5 sm:px-5 min-h-[2.75rem] rounded-xl">Ask ✦</button>
           </form>
-          <div class="flex flex-wrap gap-1.5">
+          <div class="flex flex-nowrap items-center gap-1.5 overflow-x-auto no-scrollbar">
             <button
               type="button"
-              class="min-h-[2.3rem] sm:min-h-0 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs text-[var(--dark-panel-muted)] hover:border-[var(--dark-panel-accent)] hover:text-white cursor-pointer transition-colors"
+              class="min-h-[2.3rem] sm:min-h-0 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs text-[var(--dark-panel-muted)] hover:border-[var(--dark-panel-accent)] hover:text-white cursor-pointer transition-colors whitespace-nowrap shrink-0"
               data-hero-prompt="Summarize Kuan-Hsien's experience with Local LLMs, RAG, and agentic AI."
             >
               ✨ Tour Projects
             </button>
             <button
               type="button"
-              class="min-h-[2.3rem] sm:min-h-0 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs text-[var(--dark-panel-muted)] hover:border-[var(--dark-panel-accent)] hover:text-white cursor-pointer transition-colors"
+              class="min-h-[2.3rem] sm:min-h-0 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs text-[var(--dark-panel-muted)] hover:border-[var(--dark-panel-accent)] hover:text-white cursor-pointer transition-colors whitespace-nowrap shrink-0"
               data-open-nyx="jd-match"
             >
-              🎯 Match a Job Description
+              🎯 Match JD
             </button>
             <button
               type="button"
-              class="min-h-[2.3rem] sm:min-h-0 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs text-[var(--dark-panel-muted)] hover:border-[var(--dark-panel-accent)] hover:text-white cursor-pointer transition-colors"
+              class="min-h-[2.3rem] sm:min-h-0 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs text-[var(--dark-panel-muted)] hover:border-[var(--dark-panel-accent)] hover:text-white cursor-pointer transition-colors whitespace-nowrap shrink-0"
               data-hero-prompt="How does his astrophysics background help his AI engineering?"
             >
-              Physics → AI
+              🌌 Physics → AI
             </button>
           </div>
         </div>
