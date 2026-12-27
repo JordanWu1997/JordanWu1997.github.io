@@ -2337,6 +2337,14 @@ def default_llm_settings(fallback_base: str = 'http://100.78.147.70:18080/v1') -
         'whisperApiKey': get_env('WHISPER_API_KEY', ''),
         'whisperLanguage': 'auto',
         'whisperTimeoutSec': 35,
+        'ttsEnabled': False,
+        'ttsAutoSpeak': False,
+        'ttsBaseUrl': get_env('TTS_API_BASE', '').rstrip('/'),
+        'ttsModel': get_env('TTS_MODEL', 'tts-1'),
+        'ttsVoice': get_env('TTS_VOICE', 'alloy'),
+        'ttsSpeed': 1.0,
+        'ttsTimeoutSec': 35,
+        'ttsApiKey': get_env('TTS_API_KEY', ''),
         'ragEnabled': True,
         'ragIncludePrivateVault': True,
         'ragMaxChars': 4200,
@@ -2457,6 +2465,27 @@ def load_llm_settings(fallback_base: str = 'http://100.78.147.70:18080/v1') -> d
                         cfg['whisperLanguage'] = raw['whisperLanguage']
                     if 'whisperTimeoutSec' in raw:
                         cfg['whisperTimeoutSec'] = _clamp_int(raw.get('whisperTimeoutSec'), 10, 90, cfg['whisperTimeoutSec'])
+                    if 'ttsEnabled' in raw:
+                        cfg['ttsEnabled'] = bool(raw['ttsEnabled'])
+                    if 'ttsAutoSpeak' in raw:
+                        cfg['ttsAutoSpeak'] = bool(raw['ttsAutoSpeak'])
+                    if isinstance(raw.get('ttsBaseUrl'), str):
+                        tu = raw['ttsBaseUrl'].strip().rstrip('/')
+                        if not tu or tu.startswith(('http://', 'https://')):
+                            cfg['ttsBaseUrl'] = tu[:300]
+                    if isinstance(raw.get('ttsModel'), str) and raw['ttsModel'].strip():
+                        cfg['ttsModel'] = raw['ttsModel'].strip()[:100]
+                    if isinstance(raw.get('ttsVoice'), str) and raw['ttsVoice'].strip():
+                        cfg['ttsVoice'] = raw['ttsVoice'].strip()[:80]
+                    if 'ttsSpeed' in raw:
+                        try:
+                            cfg['ttsSpeed'] = round(max(0.5, min(2.0, float(raw['ttsSpeed']))), 2)
+                        except Exception:
+                            pass
+                    if 'ttsTimeoutSec' in raw:
+                        cfg['ttsTimeoutSec'] = _clamp_int(raw.get('ttsTimeoutSec'), 10, 90, cfg['ttsTimeoutSec'])
+                    if isinstance(raw.get('ttsApiKey'), str):
+                        cfg['ttsApiKey'] = raw['ttsApiKey'].strip()[:400]
                     if 'ragEnabled' in raw:
                         cfg['ragEnabled'] = bool(raw['ragEnabled'])
                     if 'ragIncludePrivateVault' in raw:
@@ -2605,6 +2634,30 @@ def save_llm_settings(updates: dict, fallback_base: str = 'http://100.78.147.70:
             cur['whisperLanguage'] = updates['whisperLanguage']
         if 'whisperTimeoutSec' in updates:
             cur['whisperTimeoutSec'] = _clamp_int(updates.get('whisperTimeoutSec'), 10, 90, cur['whisperTimeoutSec'])
+        if 'ttsEnabled' in updates:
+            cur['ttsEnabled'] = bool(updates['ttsEnabled'])
+        if 'ttsAutoSpeak' in updates:
+            cur['ttsAutoSpeak'] = bool(updates['ttsAutoSpeak'])
+        if isinstance(updates.get('ttsBaseUrl'), str):
+            tu = updates['ttsBaseUrl'].strip().rstrip('/')
+            if tu and not tu.startswith(('http://', 'https://')):
+                raise ValueError('TTS URL must start with http:// or https://')
+            cur['ttsBaseUrl'] = tu[:300]
+        if isinstance(updates.get('ttsModel'), str) and updates['ttsModel'].strip():
+            cur['ttsModel'] = updates['ttsModel'].strip()[:100]
+        if isinstance(updates.get('ttsVoice'), str) and updates['ttsVoice'].strip():
+            cur['ttsVoice'] = updates['ttsVoice'].strip()[:80]
+        if 'ttsSpeed' in updates:
+            try:
+                cur['ttsSpeed'] = round(max(0.5, min(2.0, float(updates['ttsSpeed']))), 2)
+            except Exception:
+                pass
+        if 'ttsTimeoutSec' in updates:
+            cur['ttsTimeoutSec'] = _clamp_int(updates.get('ttsTimeoutSec'), 10, 90, cur['ttsTimeoutSec'])
+        if updates.get('clearTtsApiKey'):
+            cur['ttsApiKey'] = ''
+        elif isinstance(updates.get('ttsApiKey'), str) and updates['ttsApiKey'].strip():
+            cur['ttsApiKey'] = updates['ttsApiKey'].strip()[:400]
         if 'ragEnabled' in updates:
             cur['ragEnabled'] = bool(updates['ragEnabled'])
         if 'ragIncludePrivateVault' in updates:
@@ -2685,7 +2738,70 @@ def mask_llm_settings(cfg: dict) -> dict:
     raw_ws = str(out.pop('webSearchApiKey', '') or '') or get_env('WEB_SEARCH_API_KEY', '')
     out['hasWebSearchKey'] = bool(raw_ws)
     out['webSearchKeyPreview'] = (f'{raw_ws[:4]}…{raw_ws[-4:]}' if len(raw_ws) > 10 else ('••••' if raw_ws else ''))
+    raw_tts = str(out.pop('ttsApiKey', '') or '') or get_env('TTS_API_KEY', '')
+    out['hasTtsKey'] = bool(raw_tts)
+    out['ttsKeyPreview'] = (f'{raw_tts[:4]}…{raw_tts[-4:]}' if len(raw_tts) > 10 else ('••••' if raw_tts else ''))
     return out
+
+
+# ---------------------------------------------------------------------------
+# OpenAI-Compatible TTS Speech Synthesis (/v1/audio/speech)
+# ---------------------------------------------------------------------------
+
+def _clean_text_for_tts(raw: str) -> str:
+    s = str(raw or '')
+    s = re.sub(r'```[\s\S]*?```', ' code snippet. ', s)
+    s = re.sub(r'`([^`]+)`', r'\1', s)
+    s = re.sub(r'!\[([^\]]*)\]\([^)]+\)', r'\1', s)
+    s = re.sub(r'\[([^\]]+)\]\([^)]+\)', r'\1', s)
+    s = re.sub(r'\[\[([^\]|]+)(?:\|([^\]]+))?\]\]', lambda m: m.group(2) or m.group(1), s)
+    s = re.sub(r'<[^>]+>', ' ', s)
+    s = re.sub(r'[#*_>~]+', ' ', s)
+    s = re.sub(r'https?://\S+', '', s)
+    s = re.sub(r'\s+', ' ', s).strip()
+    return s[:1800]
+
+
+def synthesize_tts_audio(cfg: dict, text: str) -> tuple[bytes, str, str, int]:
+    """Call OpenAI-compatible POST /audio/speech. Returns (audio_bytes, content_type, endpoint, latency_ms)."""
+    clean_text = _clean_text_for_tts(text)
+    if not clean_text:
+        raise ValueError('No speakable text provided.')
+    tts_base = (str(cfg.get('ttsBaseUrl') or '') or get_env('TTS_API_BASE', '') or str(cfg.get('baseUrl') or '')).strip().rstrip('/')
+    if not tts_base.startswith(('http://', 'https://')):
+        raise ValueError('TTS Base URL must start with http:// or https://')
+    tts_model = str(cfg.get('ttsModel') or get_env('TTS_MODEL', 'tts-1') or 'tts-1').strip()
+    tts_voice = str(cfg.get('ttsVoice') or get_env('TTS_VOICE', 'alloy') or 'alloy').strip()
+    try:
+        tts_speed = round(max(0.5, min(2.0, float(cfg.get('ttsSpeed') or 1.0))), 2)
+    except Exception:
+        tts_speed = 1.0
+    tts_key = str(cfg.get('ttsApiKey') or get_env('TTS_API_KEY', '') or '').strip()
+    if not tts_key and tts_base == str(cfg.get('baseUrl') or '').strip().rstrip('/'):
+        tts_key = str(cfg.get('apiKey') or LLM_API_KEY or '').strip()
+    timeout = float(_clamp_int(cfg.get('ttsTimeoutSec'), 10, 90, 35))
+    ep = f'{tts_base}/audio/speech'
+    payload = {
+        'model': tts_model,
+        'input': clean_text,
+        'voice': tts_voice,
+        'speed': tts_speed,
+        'response_format': 'mp3',
+    }
+    req = urllib.request.Request(
+        ep,
+        data=json.dumps(payload).encode('utf-8'),
+        headers=_build_headers({'Content-Type': 'application/json'}, api_key_override=tts_key),
+        method='POST',
+    )
+    t0 = time.monotonic()
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        audio_bytes = resp.read(12 * 1024 * 1024)
+        ctype = resp.headers.get('Content-Type') or 'audio/mpeg'
+    ms = int((time.monotonic() - t0) * 1000)
+    if not audio_bytes:
+        raise ValueError('TTS server returned empty audio.')
+    return audio_bytes, ctype.split(';')[0].strip() or 'audio/mpeg', ep, ms
 
 
 # ---------------------------------------------------------------------------
@@ -3844,6 +3960,8 @@ def probe_llm_endpoint(
     api_key: str | None = None,
     whisper_base: str = '',
     whisper_key: str = '',
+    tts_base: str = '',
+    tts_key: str = '',
     firecrawl_base: str = '',
     firecrawl_key: str = '',
     websearch_base: str = '',
@@ -3886,6 +4004,7 @@ def probe_llm_endpoint(
                 'reasoning': {'supported': False, 'detail': 'Endpoint unreachable'},
                 'embeddings': {'supported': False, 'detail': 'Endpoint unreachable'},
                 'whisper': {'supported': False, 'detail': 'Not probed'},
+                'tts': {'supported': False, 'detail': 'Not probed'},
                 'webSearch': {'supported': bool(ws_probe.get('supported')), 'detail': str(ws_probe.get('detail') or 'Not probed')},
                 'firecrawl': {'supported': bool(fc_probe.get('supported')), 'detail': str(fc_probe.get('detail') or 'Not probed')},
                 'vlmBridge': {'supported': bool(vlm_probe.get('supported')), 'detail': str(vlm_probe.get('detail') or 'Not probed')},
@@ -4007,7 +4126,18 @@ def probe_llm_endpoint(
     else:
         caps['whisper'] = {'supported': False, 'detail': 'Optional (browser Web Speech active)'}
 
-    # 6. Web Search & Local Firecrawl probes
+    # 6. Web Search, TTS & Local Firecrawl probes
+    tb = (tts_base or '').strip().rstrip('/')
+    if tb.startswith(('http://', 'https://')):
+        t_k = (tts_key or '').strip() or (api_key if tb == clean_base else None)
+        t_models, t_ms, t_err = list_endpoint_models(tb, api_key=t_k, timeout=2.5)
+        t_ok = bool(t_models) or str(t_err or '').startswith('HTTP ')
+        caps['tts'] = {
+            'supported': t_ok,
+            'detail': f'Reachable ({t_ms} ms)' if t_ok else f'Unreachable ({t_err})',
+        }
+    else:
+        caps['tts'] = {'supported': False, 'detail': 'Optional (browser Web Speech active)'}
     caps['webSearch'] = {
         'supported': bool(ws_probe.get('supported')),
         'detail': str(ws_probe.get('detail') or 'Optional'),
@@ -5562,6 +5692,8 @@ class PortfolioHandler(SimpleHTTPRequestHandler):
                 'llm_enabled': llm_enabled,
                 'vision_enabled': vision_enabled,
                 'vision_image_max_dim': int(cfg.get('vlmImageMaxDim', 1024)),
+                'tts_enabled': bool(cfg.get('ttsEnabled', False)),
+                'tts_auto_speak': bool(cfg.get('ttsAutoSpeak', False)),
                 'llm_online': bool(llm_enabled and model),
                 'model': model,
             })
@@ -6628,6 +6760,8 @@ class PortfolioHandler(SimpleHTTPRequestHandler):
                 probe_key = str(body.get('apiKey') or '').strip() or cur.get('apiKey') or None
                 probe_whisper = str(body.get('whisperBaseUrl') if 'whisperBaseUrl' in body else cur.get('whisperBaseUrl', '')).strip()
                 probe_whisper_key = str(body.get('whisperApiKey') or '').strip() or cur.get('whisperApiKey', '')
+                probe_tts = str(body.get('ttsBaseUrl') if 'ttsBaseUrl' in body else cur.get('ttsBaseUrl', '')).strip()
+                probe_tts_key = str(body.get('ttsApiKey') or '').strip() or cur.get('ttsApiKey', '')
                 probe_fc_url = str(body.get('firecrawlBaseUrl') if 'firecrawlBaseUrl' in body else cur.get('firecrawlBaseUrl', '')).strip()
                 probe_fc_key = str(body.get('firecrawlApiKey') or '').strip() or cur.get('firecrawlApiKey', '')
                 probe_ws_url = str(body.get('webSearchBaseUrl') if 'webSearchBaseUrl' in body else cur.get('webSearchBaseUrl', '')).strip()
@@ -6642,6 +6776,8 @@ class PortfolioHandler(SimpleHTTPRequestHandler):
                     api_key=probe_key,
                     whisper_base=probe_whisper,
                     whisper_key=probe_whisper_key,
+                    tts_base=probe_tts,
+                    tts_key=probe_tts_key,
                     firecrawl_base=probe_fc_url,
                     firecrawl_key=probe_fc_key,
                     websearch_base=probe_ws_url,
@@ -7066,6 +7202,101 @@ class PortfolioHandler(SimpleHTTPRequestHandler):
                 })
             except Exception as exc:
                 self._send_json(400, {'ok': False, 'error': str(exc)})
+            return
+
+        if path == '/api/edit/tts-probe':
+            if not self._require_auth():
+                return
+            try:
+                body = self._read_json(8192)
+                cur = load_llm_settings(self.llm_base)
+                t_url = (str(body.get('ttsBaseUrl') if 'ttsBaseUrl' in body else cur.get('ttsBaseUrl', '')).strip() or cur['baseUrl']).rstrip('/')
+                if not t_url.startswith(('http://', 'https://')):
+                    raise ValueError('TTS URL must start with http:// or https://')
+                t_key = str(body.get('ttsApiKey') or '').strip() or cur.get('ttsApiKey', '')
+                if not t_key and t_url == str(cur.get('baseUrl') or '').rstrip('/'):
+                    t_key = str(cur.get('apiKey') or LLM_API_KEY or '').strip()
+                models, ms, err = list_endpoint_models(t_url, api_key=t_key or None, timeout=3.5)
+                online = bool(models) or str(err or '').startswith('HTTP ')
+                active_model = models[0]['id'] if models else ''
+                detail = (
+                    f'Reachable · {len(models)} model(s) ({ms} ms)'
+                    if models else (f'Reachable ({err}, {ms} ms)' if online else f'Unreachable ({err or "no response"})')
+                )
+                self._send_json(200, {
+                    'ok': True, 'online': online, 'supported': online,
+                    'baseUrl': t_url, 'activeModel': active_model,
+                    'models': models, 'latencyMs': ms, 'detail': detail,
+                })
+            except Exception as exc:
+                self._send_json(400, {'ok': False, 'error': str(exc)})
+            return
+
+        if path == '/api/edit/tts-test':
+            if not self._require_auth():
+                return
+            try:
+                body = self._read_json(16 * 1024)
+                cur = dict(load_llm_settings(self.llm_base))
+                if 'ttsBaseUrl' in body and isinstance(body.get('ttsBaseUrl'), str):
+                    cur['ttsBaseUrl'] = body['ttsBaseUrl'].strip().rstrip('/')
+                if isinstance(body.get('ttsModel'), str) and body['ttsModel'].strip():
+                    cur['ttsModel'] = body['ttsModel'].strip()[:100]
+                if isinstance(body.get('ttsVoice'), str) and body['ttsVoice'].strip():
+                    cur['ttsVoice'] = body['ttsVoice'].strip()[:80]
+                if 'ttsSpeed' in body:
+                    try:
+                        cur['ttsSpeed'] = round(max(0.5, min(2.0, float(body['ttsSpeed']))), 2)
+                    except Exception:
+                        pass
+                if 'ttsTimeoutSec' in body:
+                    cur['ttsTimeoutSec'] = _clamp_int(body.get('ttsTimeoutSec'), 10, 90, int(cur.get('ttsTimeoutSec', 35)))
+                if isinstance(body.get('ttsApiKey'), str) and body['ttsApiKey'].strip():
+                    cur['ttsApiKey'] = body['ttsApiKey'].strip()[:400]
+                text = str(body.get('text') or "Purr~ Hello! Noir's voice synthesis is online and ready.").strip()[:1200]
+                try:
+                    audio_bytes, ctype, ep, ms = synthesize_tts_audio(cur, text)
+                    b64 = base64.b64encode(audio_bytes).decode('ascii')
+                    self._send_json(200, {
+                        'ok': True, 'endpoint': ep,
+                        'model': str(cur.get('ttsModel') or 'tts-1'),
+                        'voice': str(cur.get('ttsVoice') or 'alloy'),
+                        'latencyMs': ms, 'mimeType': ctype,
+                        'audioDataUrl': f'data:{ctype};base64,{b64}',
+                        'error': '',
+                    })
+                except urllib.error.HTTPError as exc:
+                    eb = ''
+                    try:
+                        eb = exc.read(2048).decode('utf-8', 'replace')[:300]
+                    except Exception:
+                        pass
+                    self._send_json(200, {'ok': False, 'endpoint': '', 'model': str(cur.get('ttsModel') or 'tts-1'), 'voice': str(cur.get('ttsVoice') or 'alloy'), 'latencyMs': 0, 'mimeType': '', 'audioDataUrl': '', 'error': f'TTS HTTP {exc.code}: {eb or exc.reason}'})
+                except Exception as exc:
+                    self._send_json(200, {'ok': False, 'endpoint': '', 'model': str(cur.get('ttsModel') or 'tts-1'), 'voice': str(cur.get('ttsVoice') or 'alloy'), 'latencyMs': 0, 'mimeType': '', 'audioDataUrl': '', 'error': f'TTS unreachable: {str(exc)[:220]}'})
+            except Exception as exc:
+                self._send_json(400, {'ok': False, 'error': str(exc)})
+            return
+
+        if path == '/api/tts/speak':
+            if not allow_request(self._client_ip(), route='/api/tts/speak', is_owner=self._session_valid()):
+                self._send_json(429, {'ok': False, 'error': 'Rate limit exceeded.'})
+                return
+            llm_cfg = load_llm_settings(self.llm_base)
+            if not llm_cfg.get('ttsEnabled', False):
+                self._send_json(503, {'ok': False, 'error': 'Server-side TTS disabled (using browser Web Speech).'})
+                return
+            try:
+                body = self._read_json(16 * 1024)
+                audio_bytes, ctype, _, _ = synthesize_tts_audio(llm_cfg, str(body.get('text') or ''))
+                self.send_response(200)
+                self.send_header('Content-Type', ctype)
+                self.send_header('Content-Length', str(len(audio_bytes)))
+                self.send_header('Cache-Control', 'no-store')
+                self.end_headers()
+                self.wfile.write(audio_bytes)
+            except Exception as exc:
+                self._send_json(503, {'ok': False, 'error': str(exc)[:200]})
             return
 
         if path == '/api/voice/transcribe':

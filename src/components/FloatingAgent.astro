@@ -740,8 +740,8 @@ import { SITE } from '../data/site';
     <div class="hidden sm:block fa-resize-handle bottom-0 left-0 w-3.5 h-3.5 cursor-nesw-resize" data-fa-resize="sw" title="Drag to resize" aria-hidden="true"></div>
     <div class="hidden sm:flex fa-resize-handle bottom-0 right-0 w-4 h-4 cursor-nwse-resize items-end justify-end p-0.5 text-[9px] text-[var(--muted)]/70 select-none" data-fa-resize="se" title="Drag corner to resize" aria-hidden="true">◢</div>
 
-    <!-- ROW 1: Minimalist Dark Header (Name + Live Dot + Desktop Layouts + Minimize) -->
-    <div id="fa-header" class="relative px-3.5 py-2 border-b border-[var(--line)] bg-[var(--dark-panel)] text-[var(--dark-panel-ink)] flex items-center justify-between gap-2 shrink-0 sm:cursor-move select-none">
+    <!-- ROW 1: Minimalist Dark Header (Click anywhere on header to minimize · Drag in Float mode) -->
+    <div id="fa-header" class="relative px-3.5 py-2 border-b border-[var(--line)] bg-[var(--dark-panel)] text-[var(--dark-panel-ink)] flex items-center justify-between gap-2 shrink-0 cursor-pointer sm:cursor-move select-none" title="Click title bar to minimize (or drag in Float mode)">
       <div class="flex items-center gap-2 min-w-0">
         <span class="h-2 w-2 rounded-full bg-[var(--muted)] shrink-0" id="fa-header-dot" aria-hidden="true"></span>
         <span id="fa-header-name" class="text-sm font-semibold tracking-tight truncate">Noir</span>
@@ -1127,35 +1127,50 @@ import { SITE } from '../data/site';
 
           <!-- Row 2: Clean, Spacious Modern Composer Toolbar (No duplicate Edit button; 44px thumb-friendly targets!) -->
           <div class="px-2 pb-2 pt-1 flex items-center justify-between gap-2">
-            <!-- Left Tools: Pick Page Element · Owner +Tools · JD Match · Voice Lang -->
+            <!-- Left Tools: Icon-only on Phone (<sm) · Icon+Text on PC (sm:) -->
             <div class="flex items-center gap-1.5 sm:gap-1 min-w-0 overflow-x-auto no-scrollbar">
               <button
                 type="button"
                 id="fa-pick-el-btn"
-                class="h-11 sm:h-8 px-3 sm:px-2.5 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:border-[var(--accent)] text-xs sm:text-[11px] font-medium text-[var(--ink)] inline-flex items-center gap-1.5 sm:gap-1 cursor-pointer shrink-0 transition-colors"
+                class="h-11 w-11 sm:h-8 sm:w-auto sm:px-2.5 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:border-[var(--accent)] text-xs sm:text-[11px] font-medium text-[var(--ink)] inline-flex items-center justify-center gap-1 cursor-pointer shrink-0 transition-colors"
                 title="Pick any card, image, diagram, or paragraph on the page to Explain, Translate, or Edit"
+                aria-label="Pick element on page"
               >
-                <span class="text-sm sm:text-xs">🎯</span>
-                <span>Pick</span>
+                <span class="text-sm sm:text-xs" aria-hidden="true">🎯</span>
+                <span class="hidden sm:inline">Pick</span>
               </button>
               <button
                 type="button"
                 id="fa-img-btn"
-                class="h-11 sm:h-8 px-2.5 sm:px-2 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:border-[var(--accent)] text-xs sm:text-[11px] font-medium text-[var(--ink)] inline-flex items-center gap-1 cursor-pointer shrink-0 transition-colors"
+                class="h-11 w-11 sm:h-8 sm:w-auto sm:px-2.5 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:border-[var(--accent)] text-xs sm:text-[11px] font-medium text-[var(--ink)] inline-flex items-center justify-center gap-1 cursor-pointer shrink-0 transition-colors"
                 title="Attach an image (routes through Native Vision or auxiliary VLM Caption Bridge)"
                 aria-label="Attach image"
               >
-                <span aria-hidden="true">🖼</span>
+                <span class="text-sm sm:text-xs" aria-hidden="true">🖼</span>
+                <span class="hidden sm:inline">Image</span>
               </button>
               <input type="file" id="fa-img-input" accept="image/*" class="hidden" />
               <button
                 type="button"
+                id="fa-tts-btn"
+                class="h-11 w-11 sm:h-8 sm:w-auto sm:px-2.5 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:border-[var(--accent)] text-xs sm:text-[11px] font-medium text-[var(--ink)] inline-flex items-center justify-center gap-1 cursor-pointer shrink-0 transition-colors"
+                aria-pressed="false"
+                aria-label="Toggle automatic Talk Back"
+                title="Talk Back: automatically speak LLM replies aloud"
+              >
+                <span id="fa-tts-icon" class="text-sm sm:text-xs" aria-hidden="true">🔇</span>
+                <span class="hidden sm:inline">Talk</span>
+              </button>
+              <button
+                type="button"
                 id="fa-tools-toggle"
-                class="hidden h-11 sm:h-8 px-3 sm:px-2.5 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:border-[var(--accent)] text-xs sm:text-[11px] font-medium text-[var(--ink)] cursor-pointer shrink-0 transition-colors"
+                class="hidden h-11 w-11 sm:h-8 sm:w-auto sm:px-2.5 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:border-[var(--accent)] text-xs sm:text-[11px] font-medium text-[var(--ink)] items-center justify-center gap-1 cursor-pointer shrink-0 transition-colors"
                 aria-expanded="false"
+                aria-label="Co-Work tools"
                 title="Show or hide Co-Work tools (Crystallize, Spark, Group Sparks, Audit Site)"
               >
-                + Tools
+                <span class="text-sm sm:text-xs" aria-hidden="true">✦</span>
+                <span class="hidden sm:inline">Tools</span>
               </button>
               <button
                 type="button"
@@ -1453,7 +1468,7 @@ import { SITE } from '../data/site';
 <script>
   import { attachVoiceController } from '../lib/voiceInput';
   import { runTextAssist, getPageAwareStarters, type TextAssistAction } from '../lib/textAssist';
-  import { isSpeechSupported, toggleSpeakText, stopSpeaking } from '../lib/speechOut';
+  import { isSpeechSupported, toggleSpeakText, stopSpeaking, configureServerTts } from '../lib/speechOut';
   import { ChangeHistory } from '../lib/changeTracker';
   import { mountCrystallizeCard } from '../lib/crystallizeCard';
   import { PhysicsEngine, PHYSICS } from '../lib/kitty/PhysicsEngine';
@@ -2227,8 +2242,10 @@ import { SITE } from '../data/site';
     });
   });
 
-  // Drag header to move in Floating layout
+  // Drag header to move in Floating layout; click anywhere on header to minimize
+  let headerDidDrag = false;
   headerEl?.addEventListener('pointerdown', (e) => {
+    headerDidDrag = false;
     if (isPhone() || !win || winLayout !== 'float') return;
     if ((e.target as HTMLElement)?.closest('button, a, #fa-settings-popover')) return;
     const rect = win.getBoundingClientRect();
@@ -2238,6 +2255,8 @@ import { SITE } from '../data/site';
     const initT = rect.top;
     headerEl.setPointerCapture(e.pointerId);
     const onMove = (ev: PointerEvent) => {
+      if (Math.hypot(ev.clientX - startX, ev.clientY - startY) > 5) headerDidDrag = true;
+      if (!headerDidDrag) return;
       customWinPos = {
         left: Math.max(12, Math.min(window.innerWidth - winSize.w - 12, initL + (ev.clientX - startX))),
         top: Math.max(64, Math.min(window.innerHeight - winSize.h - 12, initT + (ev.clientY - startY))),
@@ -2251,6 +2270,15 @@ import { SITE } from '../data/site';
     };
     headerEl.addEventListener('pointermove', onMove);
     headerEl.addEventListener('pointerup', onUp);
+  });
+  headerEl?.addEventListener('click', (e) => {
+    if ((e.target as HTMLElement)?.closest('button, a, #fa-settings-popover')) return;
+    if (headerDidDrag) {
+      headerDidDrag = false;
+      return;
+    }
+    stopSpeaking();
+    setOpen(false);
   });
 
   window.visualViewport?.addEventListener('resize', syncMobileViewport);
@@ -5590,11 +5618,12 @@ import { SITE } from '../data/site';
       div.textContent = text;
     } else {
       div.className =
-        'mr-auto max-w-[94%] rounded-2xl rounded-bl-sm border px-3.5 py-2.5 whitespace-pre-wrap leading-relaxed space-y-2 ' +
+        'mr-auto max-w-[94%] rounded-2xl rounded-bl-sm border px-3.5 py-2.5 leading-relaxed space-y-2 ' +
         (isError
           ? 'border-red-500/45 bg-red-500/5 text-[var(--ink)]'
           : 'border-[var(--line)] bg-[var(--surface)] text-[var(--ink)]');
       const body = document.createElement('div');
+      body.className = 'whitespace-pre-wrap break-words';
       body.innerHTML = formatAssistantMarkdown(text);
       div.append(body);
 
@@ -5619,7 +5648,7 @@ import { SITE } from '../data/site';
         const sec = trace.latencyMs ? `${(trace.latencyMs / 1000).toFixed(1)}s` : '';
         const tps = trace.tokPerSec ? `~${trace.tokPerSec} tok/s` : '';
         const det = document.createElement('details');
-        det.className = 'rounded-lg border border-[var(--line)] bg-[var(--card)]/75 text-[11px] font-mono';
+        det.className = 'whitespace-normal rounded-lg border border-[var(--line)] bg-[var(--card)]/75 text-[11px] font-mono';
         const srcHtml = (trace.sources || []).length
           ? `<div class="flex flex-wrap gap-1 mt-1">${(trace.sources || []).map((s) => `<a href="${escapeHtml(s.startsWith('/') ? s : '/studio/')}" class="px-1.5 py-0.5 rounded bg-[var(--surface)] border border-[var(--line)] text-[var(--accent)] hover:underline">${escapeHtml(s)}</a>`).join('')}</div>`
           : '<span class="text-[var(--muted)]">Portfolio corpus</span>';
@@ -5633,22 +5662,7 @@ import { SITE } from '../data/site';
               ${(vp.captions || []).map((c) => `<div class="rounded bg-[var(--surface)] border border-[var(--line)] px-2 py-1 text-[10px] text-[var(--text)]">${escapeHtml((c.caption || '').slice(0, 260))}${(c.caption || '').length > 260 ? '…' : ''}</div>`).join('')}
             </div>`
           : '';
-        det.innerHTML = `
-          <summary class="px-2.5 py-1.5 cursor-pointer text-[var(--muted)] hover:text-[var(--ink)] flex items-center justify-between gap-2 list-none">
-            <span class="truncate">▶ Trace · ${escapeHtml([sec, tps, vp?.route === 'vlm_bridge' ? 'VLM→LLM' : vp?.route === 'native' ? 'Vision' : '', trace.model || 'Local LLM'].filter(Boolean).join(' · '))}</span>
-            <span class="shrink-0">▾</span>
-          </summary>
-          <div class="px-2.5 pb-2 pt-1.5 border-t border-[var(--line)] space-y-1.5 text-[10.5px] text-[var(--text)]">
-            <div class="flex flex-wrap gap-x-3 gap-y-0.5 text-[var(--muted)]">
-              <span>Mode: <strong class="text-[var(--ink)]">${escapeHtml(trace.mode || 'ask')}</strong></span>
-              ${trace.ttftMs ? `<span>TTFT: <strong class="text-[var(--ink)]">${trace.ttftMs}ms</strong></span>` : ''}
-              ${trace.tokensEst ? `<span>Est Tokens: <strong class="text-[var(--ink)]">~${trace.tokensEst}</strong></span>` : ''}
-            </div>
-            ${visionHtml}
-            <div><span class="text-[var(--muted)]">Sources:</span>${srcHtml}</div>
-            ${toolsHtml ? `<div><span class="text-[var(--muted)]">Tool Calls:</span>${toolsHtml}</div>` : ''}
-          </div>
-        `;
+        det.innerHTML = `<summary class="px-2.5 py-1.5 cursor-pointer text-[var(--muted)] hover:text-[var(--ink)] flex items-center justify-between gap-2 list-none"><span class="truncate">▶ Trace · ${escapeHtml([sec, tps, vp?.route === 'vlm_bridge' ? 'VLM→LLM' : vp?.route === 'native' ? 'Vision' : '', trace.model || 'Local LLM'].filter(Boolean).join(' · '))}</span><span class="shrink-0">▾</span></summary><div class="px-2.5 py-1.5 border-t border-[var(--line)] space-y-1 text-[10.5px] leading-snug text-[var(--text)]"><div class="flex flex-wrap gap-x-2.5 gap-y-0.5 text-[var(--muted)]"><span>Mode: <strong class="text-[var(--ink)]">${escapeHtml(trace.mode || 'ask')}</strong></span>${trace.ttftMs ? `<span>TTFT: <strong class="text-[var(--ink)]">${trace.ttftMs}ms</strong></span>` : ''}${trace.tokensEst ? `<span>Est: <strong class="text-[var(--ink)]">~${trace.tokensEst}</strong></span>` : ''}</div>${visionHtml}<div><span class="text-[var(--muted)]">Sources:</span>${srcHtml}</div>${toolsHtml ? `<div><span class="text-[var(--muted)]">Tool Calls:</span>${toolsHtml}</div>` : ''}</div>`;
         div.append(det);
       }
 
@@ -5916,6 +5930,7 @@ import { SITE } from '../data/site';
             renderBubble('assistant', reply, true, trace, false, retrySnapshot, false);
             history.push({ role: 'assistant', content: reply, isCowork: true });
             saveHistory();
+            if (autoSpeakEnabled) toggleSpeakText(reply, null, '🔊 Listen');
             narrate('🐾 Purr~ Done!', 'happy');
           } else {
             renderBubble('assistant', 'No response received — tap **↻ Retry** to try again.', false, null, false, retrySnapshot, true);
@@ -5949,6 +5964,7 @@ import { SITE } from '../data/site';
             renderBubble('assistant', reply, false, trace, wasJd, retrySnapshot, false);
             history.push({ role: 'assistant', content: reply });
             saveHistory();
+            if (autoSpeakEnabled) toggleSpeakText(reply, null, '🔊 Listen');
             narrate('🐾 Purr~ All answered!', 'happy');
           }
         }
@@ -6170,6 +6186,38 @@ import { SITE } from '../data/site';
     faImgBtn?.classList.toggle('hidden', !enabled);
     if (!enabled && pendingImage) setPendingImage(null);
   }
+  const faTtsBtn = document.getElementById('fa-tts-btn') as HTMLButtonElement | null;
+  const faTtsIcon = document.getElementById('fa-tts-icon');
+  const TTS_AUTO_KEY = 'noir_tts_auto_v1';
+  let autoSpeakEnabled = false;
+  function applyAutoSpeakUI(on: boolean) {
+    autoSpeakEnabled = Boolean(on);
+    if (faTtsIcon) faTtsIcon.textContent = autoSpeakEnabled ? '🔊' : '🔇';
+    if (faTtsBtn) {
+      faTtsBtn.setAttribute('aria-pressed', String(autoSpeakEnabled));
+      faTtsBtn.classList.toggle('border-[var(--accent)]', autoSpeakEnabled);
+      faTtsBtn.classList.toggle('bg-[var(--accent-tint)]', autoSpeakEnabled);
+      faTtsBtn.classList.toggle('text-[var(--accent)]', autoSpeakEnabled);
+    }
+  }
+  try {
+    const savedAuto = localStorage.getItem(TTS_AUTO_KEY);
+    if (savedAuto === '1' || savedAuto === '0') applyAutoSpeakUI(savedAuto === '1');
+  } catch {}
+  faTtsBtn?.addEventListener('click', () => {
+    const next = !autoSpeakEnabled;
+    applyAutoSpeakUI(next);
+    try { localStorage.setItem(TTS_AUTO_KEY, next ? '1' : '0'); } catch {}
+    if (!next) stopSpeaking();
+    narrate(next ? '🐾 Talk Back ON — replies will read aloud.' : '🐾 Talk Back OFF.', 'idle');
+  });
+  window.addEventListener('purrfolio:tts-state', (e: any) => {
+    if (typeof e?.detail?.enabled === 'boolean') configureServerTts(e.detail.enabled);
+    if (typeof e?.detail?.autoSpeak === 'boolean') {
+      applyAutoSpeakUI(e.detail.autoSpeak);
+      try { localStorage.setItem(TTS_AUTO_KEY, e.detail.autoSpeak ? '1' : '0'); } catch {}
+    }
+  });
   window.addEventListener('purrfolio:llm-state', (e: any) => applyLlmAgentState(Boolean(e?.detail?.enabled)));
   window.addEventListener('purrfolio:vision-state', (e: any) => {
     applyVisionEnabledState(Boolean(e?.detail?.enabled));
@@ -6224,6 +6272,16 @@ import { SITE } from '../data/site';
         }
         if (h && typeof h.vision_image_max_dim === 'number' && Number.isFinite(h.vision_image_max_dim)) {
           visionImageMaxDim = Math.max(256, Math.min(2048, Math.round(h.vision_image_max_dim)));
+        }
+        if (h && typeof h.tts_enabled === 'boolean') {
+          configureServerTts(h.tts_enabled);
+        }
+        if (h && typeof h.tts_auto_speak === 'boolean') {
+          try {
+            if (localStorage.getItem(TTS_AUTO_KEY) === null) applyAutoSpeakUI(h.tts_auto_speak);
+          } catch {
+            applyAutoSpeakUI(h.tts_auto_speak);
+          }
         }
         const col = h?.llm_online ? 'var(--ok)' : 'var(--accent-soft)';
         if (statusDot) statusDot.style.backgroundColor = col;
@@ -6323,6 +6381,7 @@ import { SITE } from '../data/site';
       if (s?.authenticated) {
         isAuthed = true;
         toolsToggleBtn?.classList.remove('hidden');
+        toolsToggleBtn?.classList.add('inline-flex');
         draftAssistCrystallize?.classList.remove('hidden');
         cardsGuest?.classList.add('hidden');
         cardsOwner?.classList.remove('hidden');
