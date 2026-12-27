@@ -1088,6 +1088,10 @@ import { SITE } from '../data/site';
             <span class="flex items-center gap-2"><span>🌐</span><span class="font-medium">Switch Language</span></span>
             <span class="text-[10px] font-mono text-[var(--muted)]">EN/繁中</span>
           </button>
+          <button type="button" id="fa-menu-sparks-item" data-composer-menu-target="fa-sparks-tray-toggle" role="menuitem" class="w-full px-3 py-2 rounded-xl hover:bg-[var(--surface)] flex items-center justify-between gap-2 text-left text-[var(--ink)] cursor-pointer">
+            <span class="flex items-center gap-2"><span>🔖</span><span class="font-medium">Sparks Bookmarks</span></span>
+            <span class="text-[10px] font-mono text-[var(--muted)]">Saved</span>
+          </button>
           <button type="button" id="fa-menu-tools-item" data-composer-menu-target="fa-tools-toggle" role="menuitem" class="hidden w-full px-3 py-2 rounded-xl hover:bg-[var(--surface)] items-center justify-between gap-2 text-left text-[var(--ink)] cursor-pointer">
             <span class="flex items-center gap-2"><span>✦</span><span class="font-medium">Co-Work Tools</span></span>
             <span class="text-[10px] font-mono text-[var(--muted)]">Owner</span>
@@ -1160,7 +1164,7 @@ import { SITE } from '../data/site';
               class="hidden min-h-[2.6rem] sm:min-h-[1.75rem] px-3 sm:px-2.5 py-1 sm:py-0.5 rounded-full border border-[var(--accent)] bg-[var(--accent-tint)] text-[var(--accent)] hover:opacity-90 font-semibold cursor-pointer shrink-0 transition-colors"
               title="Organize, rephrase & review your rough thoughts into a publishable Diary/Note"
             >
-              💎 Crystallize
+              📝 Draft Note
             </button>
             <button
               type="button"
@@ -1696,73 +1700,103 @@ import { SITE } from '../data/site';
 
   function setSparksTrayOpen(open: boolean) {
     sparksTrayOpen = Boolean(open);
-    sparksTray?.classList.toggle('hidden', !(sparksTrayOpen && activeTab === 'chat' && coworkToolsOpen && isAuthed));
+    // Allow BOTH signed-in owners AND visitors (browser bookmarks) to open the Sparks tray on Chat!
+    sparksTray?.classList.toggle('hidden', !(sparksTrayOpen && activeTab === 'chat'));
     sparksTrayToggleBtn?.setAttribute('aria-expanded', String(sparksTrayOpen));
-    if (sparksTrayOpen && isAuthed) refreshSparksTray();
+    if (sparksTrayOpen) refreshSparksTray();
   }
   sparksTrayToggleBtn?.addEventListener('click', () => setSparksTrayOpen(!sparksTrayOpen));
   sparksTrayCloseBtn?.addEventListener('click', () => setSparksTrayOpen(false));
 
-  async function refreshSparksTray() {
-    if (!isAuthed) return;
+  function readLocalSparks(): any[] {
     try {
-      const r = await fetch('/api/edit/sparks');
-      if (!r.ok) return;
-      const d = await r.json();
-      const inbox: any[] = (d.sparks || []).filter((s: any) => s.status !== 'grouped');
-      if (sparksCountEl) sparksCountEl.textContent = String(inbox.length);
-      if (!sparksListEl) return;
-      if (!inbox.length) {
-        sparksListEl.innerHTML = '<p class="text-[var(--muted)]">No ungrouped sparks yet — tap 🔖 beneath any message or reply to bookmark it here.</p>';
+      const prev = JSON.parse(localStorage.getItem(LOCAL_SPARKS_KEY) || '[]');
+      return Array.isArray(prev) ? prev : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function writeLocalSparks(arr: any[]) {
+    try { localStorage.setItem(LOCAL_SPARKS_KEY, JSON.stringify(arr.slice(-80))); } catch {}
+  }
+
+  async function refreshSparksTray() {
+    let inbox: any[] = [];
+    if (isAuthed) {
+      try {
+        const r = await fetch('/api/edit/sparks');
+        if (!r.ok) return;
+        const d = await r.json();
+        inbox = (d.sparks || []).filter((s: any) => s.status !== 'grouped');
+      } catch {
         return;
       }
-      const todayStr = new Date().toISOString().slice(0, 10);
-      const byDay = new Map<string, any[]>();
-      inbox
-        .slice()
-        .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')))
-        .forEach((s) => {
-          const day = String(s.createdAt || todayStr).slice(0, 10) || todayStr;
-          if (!byDay.has(day)) byDay.set(day, []);
-          byDay.get(day)!.push(s);
-        });
-      sparksListEl.innerHTML = '';
-      for (const [day, items] of byDay.entries()) {
-        const grp = document.createElement('div');
-        grp.className = 'space-y-1';
-        const hdr = document.createElement('div');
-        hdr.className = 'text-[10px] font-mono uppercase tracking-wider text-[var(--muted)] pt-0.5';
-        hdr.textContent = day === todayStr ? `Today · ${day} (${items.length})` : `${day} (${items.length})`;
-        grp.append(hdr);
-        for (const s of items) {
-          const row = document.createElement('div');
-          row.className = 'flex items-start gap-2 rounded-lg border border-[var(--line)] bg-[var(--surface)]/75 px-2.5 py-1.5';
-          const tags: string[] = Array.isArray(s.tags) ? s.tags : [];
-          const srcKind = tags.includes('user') ? 'You' : tags.includes('agent') ? 'Noir' : 'Note';
-          const badge = document.createElement('span');
-          badge.className = srcKind === 'You'
-            ? 'rounded bg-[var(--ink)] text-[var(--bg)] px-1.5 py-0 text-[9.5px] font-mono shrink-0 mt-0.5'
-            : 'rounded bg-[var(--accent-tint)] text-[var(--accent)] border border-[var(--accent-soft)]/50 px-1.5 py-0 text-[9.5px] font-mono shrink-0 mt-0.5';
-          badge.textContent = srcKind;
-          const txt = document.createElement('span');
-          txt.className = 'flex-1 min-w-0 text-[var(--ink)] leading-snug line-clamp-2 break-words';
-          txt.textContent = String(s.text || '');
-          const del = document.createElement('button');
-          del.type = 'button';
-          del.textContent = '✕';
-          del.title = 'Remove bookmark';
-          del.setAttribute('aria-label', 'Remove spark bookmark');
-          del.className = 'text-[var(--muted)] hover:text-red-500 cursor-pointer shrink-0 px-0.5';
-          del.addEventListener('click', async () => {
+      sparkQuickBtn?.classList.remove('hidden');
+    } else {
+      inbox = readLocalSparks();
+      sparkQuickBtn?.classList.add('hidden');
+    }
+    if (sparksCountEl) sparksCountEl.textContent = String(inbox.length);
+    syncSparkButtonsFromList(inbox);
+    if (!sparksListEl) return;
+    if (!inbox.length) {
+      sparksListEl.innerHTML = isAuthed
+        ? '<p class="text-[var(--muted)]">No ungrouped sparks yet — tap 🔖 beneath any message or reply to bookmark it here.</p>'
+        : '<p class="text-[var(--muted)]">No browser bookmarks yet — tap 🔖 beneath any message or reply to save it locally.</p>';
+      return;
+    }
+    const todayStr = new Date().toISOString().slice(0, 10);
+    const byDay = new Map<string, any[]>();
+    inbox
+      .slice()
+      .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')))
+      .forEach((s) => {
+        const day = String(s.createdAt || todayStr).slice(0, 10) || todayStr;
+        if (!byDay.has(day)) byDay.set(day, []);
+        byDay.get(day)!.push(s);
+      });
+    sparksListEl.innerHTML = '';
+    for (const [day, items] of byDay.entries()) {
+      const grp = document.createElement('div');
+      grp.className = 'space-y-1';
+      const hdr = document.createElement('div');
+      hdr.className = 'text-[10px] font-mono uppercase tracking-wider text-[var(--muted)] pt-0.5';
+      hdr.textContent = day === todayStr ? `Today · ${day} (${items.length})` : `${day} (${items.length})`;
+      grp.append(hdr);
+      for (const s of items) {
+        const row = document.createElement('div');
+        row.className = 'flex items-start gap-2 rounded-lg border border-[var(--line)] bg-[var(--surface)]/75 px-2.5 py-1.5';
+        const tags: string[] = Array.isArray(s.tags) ? s.tags : [];
+        const srcKind = tags.includes('user') ? 'You' : tags.includes('agent') ? 'Noir' : 'Note';
+        const badge = document.createElement('span');
+        badge.className = srcKind === 'You'
+          ? 'rounded bg-[var(--ink)] text-[var(--bg)] px-1.5 py-0 text-[9.5px] font-mono shrink-0 mt-0.5'
+          : 'rounded bg-[var(--accent-tint)] text-[var(--accent)] border border-[var(--accent-soft)]/50 px-1.5 py-0 text-[9.5px] font-mono shrink-0 mt-0.5';
+        badge.textContent = srcKind;
+        const txt = document.createElement('span');
+        txt.className = 'flex-1 min-w-0 text-[var(--ink)] leading-snug line-clamp-2 break-words';
+        txt.textContent = String(s.text || '');
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.textContent = '✕';
+        del.title = 'Remove bookmark (unspark)';
+        del.setAttribute('aria-label', 'Remove spark bookmark');
+        del.className = 'text-[var(--muted)] hover:text-red-500 cursor-pointer shrink-0 px-0.5';
+        del.addEventListener('click', async () => {
+          if (isAuthed) {
             const dr = await fetch(`/api/edit/sparks?id=${encodeURIComponent(String(s.id || ''))}`, { method: 'DELETE' });
             if (dr.ok) window.dispatchEvent(new CustomEvent('sparks:updated'));
-          });
-          row.append(badge, txt, del);
-          grp.append(row);
-        }
-        sparksListEl.append(grp);
+          } else {
+            writeLocalSparks(readLocalSparks().filter((x) => String(x.id || '') !== String(s.id || '')));
+            refreshSparksTray();
+          }
+        });
+        row.append(badge, txt, del);
+        grp.append(row);
       }
-    } catch {}
+      sparksListEl.append(grp);
+    }
   }
 
   toolsToggleBtn?.addEventListener('click', () => {
@@ -5989,40 +6023,104 @@ import { SITE } from '../data/site';
   }
 
   const LOCAL_SPARKS_KEY = 'noir_local_sparks_v1';
-  async function bookmarkSpark(rawText: string, kind: 'user' | 'agent', btn: HTMLButtonElement) {
-    const clean = String(rawText || '').trim().slice(0, 1500);
-    if (!clean) return;
-    const ic = btn.querySelector('span[aria-hidden]');
-    const tx = btn.querySelector('span:last-child');
-    if (isAuthed) {
-      const r = await fetch('/api/edit/sparks', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text: clean, tags: ['chat', kind], pagePath: window.location.pathname }),
-      });
-      if (r.ok) {
-        if (ic) ic.textContent = '✓';
-        if (tx) tx.textContent = 'Saved';
-        narrate('🔖 Bookmarked to today’s Sparks!', 'happy');
-        window.dispatchEvent(new CustomEvent('sparks:updated'));
-      }
+  function setSparkBtnState(btn: HTMLButtonElement | null | undefined, sparkId: string | null) {
+    if (!btn) return;
+    const active = Boolean(sparkId);
+    const isMini = btn.dataset.sparkMini === '1';
+    if (sparkId) btn.dataset.sparkId = sparkId;
+    else delete btn.dataset.sparkId;
+    btn.setAttribute('aria-pressed', String(active));
+    btn.title = active ? 'Bookmarked — click to unspark' : 'Bookmark to daily Sparks';
+    btn.setAttribute('aria-label', btn.title);
+    if (isMini) {
+      btn.className = active
+        ? 'text-[11px] rounded px-1 bg-[var(--accent-tint)] text-[var(--accent)] font-semibold border border-[var(--accent)]/60 cursor-pointer'
+        : 'text-[11px] hover:opacity-80 cursor-pointer px-1 text-[var(--muted)]';
+      btn.textContent = active ? '🔖✓' : '🔖';
       return;
     }
+    btn.classList.toggle('border-[var(--accent)]', active);
+    btn.classList.toggle('bg-[var(--accent-tint)]', active);
+    btn.classList.toggle('text-[var(--accent)]', active);
+    btn.classList.toggle('font-semibold', active);
+    btn.classList.toggle('border-[var(--line)]', !active);
+    btn.classList.toggle('bg-[var(--surface)]/60', !active);
+    btn.classList.toggle('text-[var(--muted)]', !active);
+    const ic = btn.querySelector('span[aria-hidden]');
+    const tx = btn.querySelector('span:last-child');
+    if (ic) ic.textContent = '🔖';
+    if (tx) tx.textContent = active ? 'Saved' : 'Spark';
+  }
+
+  function syncSparkButtonsFromList(items: { id?: string; text?: string }[]) {
+    if (!messagesInner) return;
+    const map = new Map<string, string>();
+    for (const item of items) {
+      const k = String(item.text || '').trim().slice(0, 1500);
+      if (k && item.id) map.set(k, String(item.id));
+    }
+    messagesInner.querySelectorAll<HTMLButtonElement>('[data-fa-spark-btn="1"]').forEach((btn) => {
+      const key = String(btn.dataset.sparkText || '').trim().slice(0, 1500);
+      setSparkBtnState(btn, map.get(key) || null);
+    });
+  }
+
+  async function bookmarkSpark(rawText: string, kind: 'user' | 'agent', btn: HTMLButtonElement) {
+    const clean = String(rawText || '').trim().slice(0, 1500);
+    if (!clean || btn.disabled) return;
+    btn.dataset.sparkText = clean;
+    btn.setAttribute('data-fa-spark-btn', '1');
+    btn.disabled = true;
     try {
-      const prev = JSON.parse(localStorage.getItem(LOCAL_SPARKS_KEY) || '[]');
-      const arr = Array.isArray(prev) ? prev : [];
+      const existingId = btn.dataset.sparkId || '';
+      if (existingId) {
+        if (isAuthed) {
+          const r = await fetch(`/api/edit/sparks?id=${encodeURIComponent(existingId)}`, { method: 'DELETE' });
+          if (r.ok || r.status === 404) {
+            setSparkBtnState(btn, null);
+            narrate('🔖 Unsparked — tap again anytime to re-spark.', 'idle');
+            window.dispatchEvent(new CustomEvent('sparks:updated'));
+          }
+        } else {
+          writeLocalSparks(
+            readLocalSparks().filter((x) => String(x.id || '') !== existingId && String(x.text || '').trim().slice(0, 1500) !== clean)
+          );
+          setSparkBtnState(btn, null);
+          narrate('🔖 Removed from browser Spark bookmarks.', 'idle');
+          refreshSparksTray();
+        }
+        return;
+      }
+      if (isAuthed) {
+        const r = await fetch('/api/edit/sparks', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text: clean, tags: ['chat', kind], pagePath: window.location.pathname }),
+        });
+        if (r.ok) {
+          const d = await r.json().catch(() => ({}));
+          setSparkBtnState(btn, String(d?.spark?.id || 'saved'));
+          narrate('🔖 Bookmarked to today’s Sparks!', 'happy');
+          window.dispatchEvent(new CustomEvent('sparks:updated'));
+        }
+        return;
+      }
+      const id = `local-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+      const arr = readLocalSparks();
       arr.push({
-        id: `local-${Date.now()}`,
+        id,
         text: clean,
         tags: ['chat', kind],
         pagePath: window.location.pathname,
         createdAt: new Date().toISOString(),
       });
-      localStorage.setItem(LOCAL_SPARKS_KEY, JSON.stringify(arr.slice(-80)));
-      if (ic) ic.textContent = '✓';
-      if (tx) tx.textContent = 'Saved';
+      writeLocalSparks(arr);
+      setSparkBtnState(btn, id);
       narrate('🔖 Saved to your browser Spark bookmarks!', 'happy');
-    } catch {}
+      refreshSparksTray();
+    } finally {
+      btn.disabled = false;
+    }
   }
 
   function refreshLatestRegenButtons() {
@@ -6031,7 +6129,10 @@ import { SITE } from '../data/site';
     asstBubbles.forEach((b, idx) => {
       const isLast = idx === asstBubbles.length - 1;
       const regenBtn = b.querySelector<HTMLButtonElement>('[data-fa-regen-btn="1"]');
-      if (regenBtn) regenBtn.classList.toggle('hidden', !isLast);
+      if (regenBtn) {
+        regenBtn.classList.toggle('hidden', !isLast);
+        regenBtn.classList.toggle('inline-flex', isLast);
+      }
     });
   }
 
@@ -6129,7 +6230,7 @@ import { SITE } from '../data/site';
     panelSettings?.classList.toggle('hidden', next !== 'settings');
     panelSettings?.classList.toggle('flex', next === 'settings');
     coworkBar?.classList.toggle('hidden', !(next === 'chat' && coworkToolsOpen && isAuthed));
-    if (!(next === 'chat' && coworkToolsOpen && isAuthed)) sparksTray?.classList.add('hidden');
+    if (next !== 'chat') sparksTray?.classList.add('hidden');
 
     if (next === 'search') {
       ensurePagefind();
@@ -6505,7 +6606,36 @@ import { SITE } from '../data/site';
         const uActions = document.createElement('div');
         uActions.className = 'flex flex-nowrap items-center justify-end gap-1 text-xs sm:text-[11px]';
 
-        // 💎 Crystallize user input -> organize & rephrase clearly as an assistant response!
+        // Consistent order matching assistant row: 📋 Copy → 🔊 Listen → 💎 Crystallize → 🔖 Spark
+        const uCopyBtn = createChatActionBtn('📋', 'Copy', { title: 'Copy your message' });
+        uCopyBtn.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(text);
+            const ic = uCopyBtn.querySelector('span[aria-hidden]');
+            const tx = uCopyBtn.querySelector('span:last-child');
+            if (ic) ic.textContent = '✓';
+            if (tx) tx.textContent = 'Copied';
+            setTimeout(() => {
+              if (ic) ic.textContent = '📋';
+              if (tx) tx.textContent = 'Copy';
+            }, 1200);
+          } catch {}
+        });
+        uActions.append(uCopyBtn);
+
+        if (isSpeechSupported()) {
+          const uListenBtn = createChatActionBtn('🔊', 'Listen', {
+            title: 'Read your message aloud',
+            speak: true,
+          });
+          uListenBtn.setAttribute('aria-pressed', 'false');
+          uListenBtn.addEventListener('click', () => {
+            const started = speakBodyWithSyncedHighlight(bubbleEl, text, { btn: uListenBtn, defaultLabel: '🔊 Listen' });
+            if (started) narrate('🐾 Reading your message… tap ⏹ Stop anytime.', 'speaking');
+          });
+          uActions.append(uListenBtn);
+        }
+
         const uCrysBtn = createChatActionBtn('💎', 'Crystallize', {
           title: 'Organize & rephrase your input clearly as a response',
           accent: true,
@@ -6533,41 +6663,12 @@ import { SITE } from '../data/site';
         });
         uActions.append(uCrysBtn);
 
-        // 🔊 Listen to user message (same synced highlighting as agent replies!)
-        if (isSpeechSupported()) {
-          const uListenBtn = createChatActionBtn('🔊', 'Listen', {
-            title: 'Read your message aloud',
-            speak: true,
-          });
-          uListenBtn.setAttribute('aria-pressed', 'false');
-          uListenBtn.addEventListener('click', () => {
-            const started = speakBodyWithSyncedHighlight(bubbleEl, text, { btn: uListenBtn, defaultLabel: '🔊 Listen' });
-            if (started) narrate('🐾 Reading your message… tap ⏹ Stop anytime.', 'speaking');
-          });
-          uActions.append(uListenBtn);
-        }
-
-        // 🔖 Bookmark user input as a daily Spark (available on EVERY user message!)
         const uSpkBtn = createChatActionBtn('🔖', 'Spark', { title: 'Bookmark to daily Sparks' });
+        uSpkBtn.dataset.sparkText = text.trim().slice(0, 1500);
+        uSpkBtn.setAttribute('data-fa-spark-btn', '1');
+        uSpkBtn.setAttribute('aria-pressed', 'false');
         uSpkBtn.addEventListener('click', () => bookmarkSpark(text, 'user', uSpkBtn));
         uActions.append(uSpkBtn);
-
-        // 📋 Copy user message
-        const uCopyBtn = createChatActionBtn('📋', 'Copy', { title: 'Copy your message' });
-        uCopyBtn.addEventListener('click', async () => {
-          try {
-            await navigator.clipboard.writeText(text);
-            const ic = uCopyBtn.querySelector('span[aria-hidden]');
-            const tx = uCopyBtn.querySelector('span:last-child');
-            if (ic) ic.textContent = '✓';
-            if (tx) tx.textContent = 'Copied';
-            setTimeout(() => {
-              if (ic) ic.textContent = '📋';
-              if (tx) tx.textContent = 'Copy';
-            }, 1200);
-          } catch {}
-        });
-        uActions.append(uCopyBtn);
         div.append(uActions);
       }
     } else {
@@ -6735,6 +6836,14 @@ import { SITE } from '../data/site';
                 miniSpeak.addEventListener('click', () => toggleSpeakText(res.text, miniSpeak, '🔊'));
                 miniCtrls.append(miniSpeak);
               }
+              const miniSpark = document.createElement('button');
+              miniSpark.type = 'button';
+              miniSpark.dataset.sparkMini = '1';
+              miniSpark.dataset.sparkText = String(res.text || '').trim().slice(0, 1500);
+              miniSpark.setAttribute('data-fa-spark-btn', '1');
+              setSparkBtnState(miniSpark, null);
+              miniSpark.addEventListener('click', () => bookmarkSpark(res.text, 'agent', miniSpark));
+              miniCtrls.append(miniSpark);
               const miniClose = document.createElement('button');
               miniClose.type = 'button';
               miniClose.textContent = '✕';
@@ -6765,6 +6874,9 @@ import { SITE } from '../data/site';
 
         if (!isError) {
           const spkBtn = createChatActionBtn('🔖', 'Spark', { title: 'Bookmark to daily Sparks' });
+          spkBtn.dataset.sparkText = text.trim().slice(0, 1500);
+          spkBtn.setAttribute('data-fa-spark-btn', '1');
+          spkBtn.setAttribute('aria-pressed', 'false');
           spkBtn.addEventListener('click', () => bookmarkSpark(text, 'agent', spkBtn));
           actions.append(spkBtn);
         }
@@ -7425,6 +7537,7 @@ import { SITE } from '../data/site';
   applyLlmAgentState(llmAgentEnabled);
   function applyVisionEnabledState(enabled: boolean) {
     faImgBtn?.classList.toggle('hidden', !enabled);
+    faImgBtn?.classList.toggle('inline-flex', enabled);
     if (!enabled && pendingImage) setPendingImage(null);
   }
   const faTtsBtn = document.getElementById('fa-tts-btn') as HTMLButtonElement | null;
@@ -7469,6 +7582,7 @@ import { SITE } from '../data/site';
   });
 
   loadHistory();
+  refreshSparksTray();
   const urlOpenParam = new URLSearchParams(window.location.search).get('open');
   if (urlOpenParam === 'voice' || urlOpenParam === 'ask' || urlOpenParam === 'call') {
     setTimeout(() => {
