@@ -511,8 +511,8 @@ export class KittyBrain {
       },
       {
         intent: 'yarn_play',
-        score: ctx.hasYarnGraph && n.energy > 28 ? 1.05 + (n.playfulness / 100) * 0.45 : -1,
-        cooldownMs: 8000,
+        score: ctx.hasYarnGraph && n.energy > 18 ? 1.55 + (n.playfulness / 100) * 0.65 : -1,
+        cooldownMs: 3500,
       },
       {
         intent: 'idle',

@@ -73,111 +73,6 @@ import { SITE } from '../data/site';
     <span>Laser Toy ON · Move mouse to tease your kitty · Press <strong>L</strong> or click to stop</span>
   </button>
 
-  <!-- On-Page Cat Care Station (Optional toggle in ⚙: ON by default on PC, OFF by default on Phone!) -->
-  <div
-    id="fa-care-station"
-    class="hidden fixed left-2.5 sm:left-3 z-[9980] items-center gap-1 sm:gap-1.5 rounded-2xl border border-[var(--line-strong)] bg-[var(--card)]/90 backdrop-blur-md px-1.5 sm:px-2 py-1 sm:py-1.5 shadow-[var(--shadow-md)] select-none scale-90 sm:scale-100 origin-bottom-left"
-    style="bottom: max(10px, env(safe-area-inset-bottom));"
-    role="region"
-    aria-label="Cat Care Station"
-  >
-    <button
-      type="button"
-      id="fa-station-food"
-      class="group relative flex flex-col items-center gap-0.5 rounded-xl border border-[var(--line)] bg-[var(--surface)]/80 hover:border-[var(--accent)] px-2 py-1 cursor-pointer transition-all"
-      title="Cat Food Bowl — Click to refill kibble & fish!"
-    >
-      <svg viewBox="0 0 36 24" class="h-5 w-7" aria-hidden="true">
-        <!-- Bowl -->
-        <path d="M4 11 L32 11 L29 21 Q18 23 7 21 Z" fill="#c9673b" stroke="#843e2b" stroke-width="1.2" />
-        <ellipse cx="18" cy="11" rx="14" ry="3.2" fill="#5e3620" stroke="#843e2b" stroke-width="1" />
-        <!-- Kibble pile (scales dynamically with foodLevel!) -->
-        <g id="fa-food-pile">
-          <circle cx="12" cy="10.2" r="2.2" fill="#e6b877" />
-          <circle cx="16.5" cy="9.2" r="2.4" fill="#d9a15b" />
-          <circle cx="21" cy="9.6" r="2.3" fill="#e6b877" />
-          <circle cx="24.5" cy="10.6" r="2" fill="#d9a15b" />
-          <ellipse cx="18" cy="10.8" rx="4.5" ry="1.6" fill="#f3c485" />
-        </g>
-      </svg>
-      <div class="w-8 h-1 rounded-full bg-[var(--bg)] overflow-hidden">
-        <div id="fa-food-bar" class="h-full rounded-full bg-[#e5b84b] transition-all duration-300" style="width: 85%;"></div>
-      </div>
-      <span class="text-[9px] font-mono text-[var(--muted)] leading-none">Food</span>
-    </button>
-
-    <button
-      type="button"
-      id="fa-station-water"
-      class="group relative flex flex-col items-center gap-0.5 rounded-xl border border-[var(--line)] bg-[var(--surface)]/80 hover:border-[var(--accent)] px-2 py-1 cursor-pointer transition-all"
-      title="Cat Water Dish — Click to refill fresh water!"
-    >
-      <svg viewBox="0 0 36 24" class="h-5 w-7" aria-hidden="true">
-        <path d="M4 11 L32 11 L29 21 Q18 23 7 21 Z" fill="#5a82b8" stroke="#3c5b85" stroke-width="1.2" />
-        <ellipse cx="18" cy="11" rx="14" ry="3.2" fill="#2c4463" stroke="#3c5b85" stroke-width="1" />
-        <g id="fa-water-pool">
-          <ellipse cx="18" cy="11" rx="12.5" ry="2.6" fill="#bce0fb" />
-          <ellipse cx="16" cy="10.8" rx="6.5" ry="1.1" fill="#ffffff" opacity="0.85" />
-        </g>
-      </svg>
-      <div class="w-8 h-1 rounded-full bg-[var(--bg)] overflow-hidden">
-        <div id="fa-water-bar" class="h-full rounded-full bg-[#5aa9e6] transition-all duration-300" style="width: 85%;"></div>
-      </div>
-      <span class="text-[9px] font-mono text-[var(--muted)] leading-none">Water</span>
-    </button>
-
-    <button
-      type="button"
-      id="fa-station-litter"
-      class="group relative flex flex-col items-center gap-0.5 rounded-xl border border-[var(--line)] bg-[var(--surface)]/80 hover:border-[var(--accent)] px-2 py-1 cursor-pointer transition-all"
-      title="Cat Litter Box — Click to scoop & clean!"
-    >
-      <svg viewBox="0 0 36 24" class="h-5 w-7" aria-hidden="true">
-        <rect x="3" y="8" width="30" height="13" rx="3" fill="#8b857b" stroke="#5a554f" stroke-width="1.2" />
-        <rect x="5.5" y="10" width="25" height="6.5" rx="1.8" fill="#e5d7be" />
-        <!-- Dirty clumps (shown when cleanliness drops!) -->
-        <g id="fa-litter-mess" opacity="0">
-          <circle cx="12" cy="13.5" r="2.1" fill="#8a6b48" />
-          <circle cx="22.5" cy="12.8" r="2.4" fill="#7c5e3c" />
-          <path d="M16 7 Q17 4.5 16 3 M21 7 Q22 4.5 21 3" fill="none" stroke="#9a9488" stroke-width="1.1" stroke-linecap="round" />
-        </g>
-      </svg>
-      <div class="w-8 h-1 rounded-full bg-[var(--bg)] overflow-hidden">
-        <div id="fa-litter-bar" class="h-full rounded-full bg-[#67c296] transition-all duration-300" style="width: 90%;"></div>
-      </div>
-      <span class="text-[9px] font-mono text-[var(--muted)] leading-none">Litter</span>
-    </button>
-
-    <button
-      type="button"
-      id="fa-station-laser"
-      class="hidden sm:flex flex-col items-center justify-center gap-0.5 rounded-xl border border-[var(--line)] bg-[var(--surface)]/80 hover:border-red-500 px-2 py-1 cursor-pointer transition-all"
-      title="Toggle Red Laser Pointer Toy (shortcut: L)"
-    >
-      <span class="text-sm leading-5">🔴</span>
-      <span class="text-[9px] font-mono text-[var(--muted)] leading-none">Laser</span>
-    </button>
-
-    <button
-      type="button"
-      id="fa-station-yarn"
-      class="hidden sm:flex flex-col items-center justify-center gap-0.5 rounded-xl border border-[var(--line)] bg-[var(--surface)]/80 hover:border-[var(--accent)] px-2 py-1 cursor-pointer transition-all"
-      title="Drop &amp; toss a real-physics Yarn Ball Toy"
-    >
-      <span class="text-sm leading-5">🧶</span>
-      <span class="text-[9px] font-mono text-[var(--muted)] leading-none">Yarn</span>
-    </button>
-
-    <button
-      type="button"
-      id="fa-station-box"
-      class="hidden sm:flex flex-col items-center justify-center gap-0.5 rounded-xl border border-[var(--line)] bg-[var(--surface)]/80 hover:border-[var(--accent)] px-2 py-1 cursor-pointer transition-all"
-      title="Drop a Cardboard Box Trap (if I fits, I sits!)"
-    >
-      <span class="text-sm leading-5">📦</span>
-      <span class="text-[9px] font-mono text-[var(--muted)] leading-none">Box</span>
-    </button>
-  </div>
   <!-- Always-On-Top Autonomous Roaming, Stair-Stepping, Lucky Cat & Yarn-Playing Kitty (hidden while docked in chat!) -->
   <button
     type="button"
@@ -916,14 +811,84 @@ import { SITE } from '../data/site';
             </button>
           </div>
         </div>
-        <!-- 1-Tap Play Bar right below the constrained arena -->
-        <div class="px-2.5 py-1 border-t border-[var(--line)]/70 bg-[var(--surface)]/60 flex items-center gap-1 overflow-x-auto no-scrollbar text-[10.5px]">
-          <button type="button" data-arena-act="thinking" class="px-2 py-0.5 rounded-full border border-[var(--line)] bg-[var(--card)] hover:border-[var(--accent)] text-[var(--text)] hover:text-[var(--ink)] cursor-pointer shrink-0">💭 Think</button>
-          <button type="button" data-arena-act="blep" class="px-2 py-0.5 rounded-full border border-[var(--line)] bg-[var(--card)] hover:border-[var(--accent)] text-[var(--text)] hover:text-[var(--ink)] cursor-pointer shrink-0">😛 Blep</button>
-          <button type="button" data-arena-act="show_beans" class="px-2 py-0.5 rounded-full border border-[var(--line)] bg-[var(--card)] hover:border-[var(--accent)] text-[var(--text)] hover:text-[var(--ink)] cursor-pointer shrink-0">🐾 Beans</button>
-          <button type="button" data-arena-act="tail_chase" class="px-2 py-0.5 rounded-full border border-[var(--line)] bg-[var(--card)] hover:border-[var(--accent)] text-[var(--text)] hover:text-[var(--ink)] cursor-pointer shrink-0">🌀 Tail</button>
-          <button type="button" data-arena-act="yawn" class="px-2 py-0.5 rounded-full border border-[var(--line)] bg-[var(--card)] hover:border-[var(--accent)] text-[var(--text)] hover:text-[var(--ink)] cursor-pointer shrink-0">🥱 Yawn</button>
-          <button type="button" id="fa-arena-random" class="px-2 py-0.5 rounded-full border border-[var(--accent-soft)] bg-[var(--accent-tint)] text-[var(--accent)] font-medium cursor-pointer shrink-0 ml-auto">🎲 Play</button>
+        <!-- 1-Tap Play & Care Bar inside Original Playground ONLY (hidden in Compact mode!) -->
+        <div class="px-2 py-1 border-t border-[var(--line)]/70 bg-[var(--surface)]/65 flex items-center gap-1 overflow-x-auto no-scrollbar text-[10.5px]">
+          <div
+            id="fa-care-station"
+            class="flex items-center gap-1 shrink-0 pr-1.5 mr-0.5 border-r border-[var(--line)]"
+            role="region"
+            aria-label="Cat Care Tools"
+          >
+            <button
+              type="button"
+              id="fa-station-food"
+              class="h-7 px-1.5 rounded-lg border border-[var(--line)] bg-[var(--card)]/90 hover:border-[var(--accent)] inline-flex flex-col items-center justify-center gap-0.5 cursor-pointer shrink-0 transition-colors"
+              title="Feed Noir — Click to refill kibble &amp; fish!"
+              aria-label="Feed Noir"
+            >
+              <svg viewBox="0 0 36 24" class="h-3.5 w-4" aria-hidden="true">
+                <path d="M4 11 L32 11 L29 21 Q18 23 7 21 Z" fill="#c9673b" stroke="#843e2b" stroke-width="1.3" />
+                <ellipse cx="18" cy="11" rx="14" ry="3.2" fill="#5e3620" />
+                <g id="fa-food-pile"><circle cx="13" cy="10.2" r="2.3" fill="#e6b877" /><circle cx="18.5" cy="9.4" r="2.4" fill="#d9a15b" /><circle cx="23.5" cy="10.4" r="2.1" fill="#e6b877" /></g>
+              </svg>
+              <span class="w-4 h-0.5 rounded-full bg-[var(--line)] overflow-hidden"><span id="fa-food-bar" class="block h-full bg-[#e5b84b] transition-all duration-300" style="width: 85%;"></span></span>
+            </button>
+            <button
+              type="button"
+              id="fa-station-water"
+              class="h-7 px-1.5 rounded-lg border border-[var(--line)] bg-[var(--card)]/90 hover:border-[var(--accent)] inline-flex flex-col items-center justify-center gap-0.5 cursor-pointer shrink-0 transition-colors"
+              title="Refill Water Dish"
+              aria-label="Refill Water Dish"
+            >
+              <svg viewBox="0 0 36 24" class="h-3.5 w-4" aria-hidden="true">
+                <path d="M4 11 L32 11 L29 21 Q18 23 7 21 Z" fill="#5a82b8" stroke="#3c5b85" stroke-width="1.3" />
+                <ellipse cx="18" cy="11" rx="14" ry="3.2" fill="#2c4463" />
+                <g id="fa-water-pool"><ellipse cx="18" cy="11" rx="12.5" ry="2.6" fill="#bce0fb" /></g>
+              </svg>
+              <span class="w-4 h-0.5 rounded-full bg-[var(--line)] overflow-hidden"><span id="fa-water-bar" class="block h-full bg-[#5aa9e6] transition-all duration-300" style="width: 85%;"></span></span>
+            </button>
+            <button
+              type="button"
+              id="fa-station-litter"
+              class="h-7 px-1.5 rounded-lg border border-[var(--line)] bg-[var(--card)]/90 hover:border-[var(--accent)] inline-flex flex-col items-center justify-center gap-0.5 cursor-pointer shrink-0 transition-colors"
+              title="Scoop &amp; Clean Litter Box"
+              aria-label="Scoop Litter Box"
+            >
+              <svg viewBox="0 0 36 24" class="h-3.5 w-4" aria-hidden="true">
+                <rect x="3" y="8" width="30" height="13" rx="3" fill="#8b857b" stroke="#5a554f" stroke-width="1.3" />
+                <rect x="5.5" y="10" width="25" height="6.5" rx="1.8" fill="#e5d7be" />
+                <g id="fa-litter-mess" opacity="0"><circle cx="12" cy="13.5" r="2.2" fill="#8a6b48" /><circle cx="22.5" cy="12.8" r="2.4" fill="#7c5e3c" /></g>
+              </svg>
+              <span class="w-4 h-0.5 rounded-full bg-[var(--line)] overflow-hidden"><span id="fa-litter-bar" class="block h-full bg-[#67c296] transition-all duration-300" style="width: 90%;"></span></span>
+            </button>
+            <button
+              type="button"
+              id="fa-station-laser"
+              class="h-7 w-7 rounded-lg border border-[var(--line)] bg-[var(--card)]/90 hover:border-red-500 inline-flex items-center justify-center cursor-pointer shrink-0 text-xs transition-colors"
+              title="Toggle Red Laser Pointer Toy (shortcut: L)"
+              aria-label="Toggle laser toy"
+            >🔴</button>
+            <button
+              type="button"
+              id="fa-station-yarn"
+              class="h-7 w-7 rounded-lg border border-[var(--line)] bg-[var(--card)]/90 hover:border-[var(--accent)] inline-flex items-center justify-center cursor-pointer shrink-0 text-xs transition-colors"
+              title="Drop &amp; toss a real-physics Yarn Ball Toy"
+              aria-label="Drop yarn ball"
+            >🧶</button>
+            <button
+              type="button"
+              id="fa-station-box"
+              class="h-7 w-7 rounded-lg border border-[var(--line)] bg-[var(--card)]/90 hover:border-[var(--accent)] inline-flex items-center justify-center cursor-pointer shrink-0 text-xs transition-colors"
+              title="Drop a Cardboard Box Trap (if I fits, I sits!)"
+              aria-label="Drop cardboard box"
+            >📦</button>
+          </div>
+          <button type="button" data-arena-act="thinking" class="h-7 px-2 rounded-lg border border-[var(--line)] bg-[var(--card)] hover:border-[var(--accent)] text-[var(--text)] hover:text-[var(--ink)] cursor-pointer shrink-0" title="Thinking pose">💭 <span class="hidden sm:inline">Think</span></button>
+          <button type="button" data-arena-act="blep" class="h-7 px-2 rounded-lg border border-[var(--line)] bg-[var(--card)] hover:border-[var(--accent)] text-[var(--text)] hover:text-[var(--ink)] cursor-pointer shrink-0" title="Blep tongue">😛 <span class="hidden sm:inline">Blep</span></button>
+          <button type="button" data-arena-act="show_beans" class="h-7 px-2 rounded-lg border border-[var(--line)] bg-[var(--card)] hover:border-[var(--accent)] text-[var(--text)] hover:text-[var(--ink)] cursor-pointer shrink-0" title="Show toe beans">🐾 <span class="hidden sm:inline">Beans</span></button>
+          <button type="button" data-arena-act="tail_chase" class="h-7 px-2 rounded-lg border border-[var(--line)] bg-[var(--card)] hover:border-[var(--accent)] text-[var(--text)] hover:text-[var(--ink)] cursor-pointer shrink-0" title="Chase tail">🌀 <span class="hidden sm:inline">Tail</span></button>
+          <button type="button" data-arena-act="yawn" class="h-7 px-2 rounded-lg border border-[var(--line)] bg-[var(--card)] hover:border-[var(--accent)] text-[var(--text)] hover:text-[var(--ink)] cursor-pointer shrink-0" title="Big yawn">🥱 <span class="hidden sm:inline">Yawn</span></button>
+          <button type="button" id="fa-arena-random" class="h-7 px-2 rounded-lg border border-[var(--accent-soft)] bg-[var(--accent-tint)] text-[var(--accent)] font-medium cursor-pointer shrink-0 ml-auto" title="Random kitty trick">🎲 <span class="hidden sm:inline">Play</span></button>
         </div>
       </div>
 
@@ -1069,9 +1034,42 @@ import { SITE } from '../data/site';
       <!-- Modern 2-Tier AI Chat Composer Card (Claude / ChatGPT / Gemini Style!) -->
       <form
         id="fa-form"
-        class="px-2.5 py-2 sm:p-3 border-t border-[var(--line)] bg-[var(--surface)]/85 shrink-0"
+        class="relative px-2.5 py-2 sm:p-3 border-t border-[var(--line)] bg-[var(--surface)]/85 shrink-0"
         style="padding-bottom: max(0.5rem, env(safe-area-inset-bottom));"
       >
+        <!-- Full Extensible Composer Action Popup Menu (toggled by ＋ button on Phone & PC!) -->
+        <div
+          id="fa-composer-menu"
+          class="hidden absolute left-2.5 right-2.5 sm:right-auto sm:w-64 bottom-full mb-2 z-30 rounded-2xl border border-[var(--line-strong)] bg-[var(--card)] shadow-[var(--shadow-lg)] p-1.5 text-xs space-y-0.5"
+          role="menu"
+          aria-label="Composer actions"
+        >
+          <button type="button" data-composer-menu-target="fa-pick-el-btn" role="menuitem" class="w-full px-3 py-2 rounded-xl hover:bg-[var(--surface)] flex items-center justify-between gap-2 text-left text-[var(--ink)] cursor-pointer">
+            <span class="flex items-center gap-2"><span>🎯</span><span class="font-medium">Pick Page Element</span></span>
+            <span class="text-[10px] font-mono text-[var(--muted)]">Explain</span>
+          </button>
+          <button type="button" data-composer-menu-target="fa-img-btn" role="menuitem" class="w-full px-3 py-2 rounded-xl hover:bg-[var(--surface)] flex items-center justify-between gap-2 text-left text-[var(--ink)] cursor-pointer">
+            <span class="flex items-center gap-2"><span>🖼</span><span class="font-medium">Attach Image</span></span>
+            <span class="text-[10px] font-mono text-[var(--muted)]">Vision</span>
+          </button>
+          <button type="button" data-composer-menu-target="fa-tts-btn" role="menuitem" class="w-full px-3 py-2 rounded-xl hover:bg-[var(--surface)] flex items-center justify-between gap-2 text-left text-[var(--ink)] cursor-pointer">
+            <span class="flex items-center gap-2"><span>🔊</span><span class="font-medium">Toggle Talk Back</span></span>
+            <span class="text-[10px] font-mono text-[var(--muted)]">TTS</span>
+          </button>
+          <button type="button" data-composer-menu-target="fa-call-btn" role="menuitem" class="w-full px-3 py-2 rounded-xl hover:bg-[var(--surface)] flex items-center justify-between gap-2 text-left text-[var(--ink)] cursor-pointer">
+            <span class="flex items-center gap-2"><span>📞</span><span class="font-medium">Voice Call Mode</span></span>
+            <span class="text-[10px] font-mono text-[var(--muted)]">Live</span>
+          </button>
+          <button type="button" data-composer-menu-target="fa-voice-lang" role="menuitem" class="w-full px-3 py-2 rounded-xl hover:bg-[var(--surface)] flex items-center justify-between gap-2 text-left text-[var(--ink)] cursor-pointer">
+            <span class="flex items-center gap-2"><span>🌐</span><span class="font-medium">Switch Language</span></span>
+            <span class="text-[10px] font-mono text-[var(--muted)]">EN/繁中</span>
+          </button>
+          <button type="button" id="fa-menu-tools-item" data-composer-menu-target="fa-tools-toggle" role="menuitem" class="hidden w-full px-3 py-2 rounded-xl hover:bg-[var(--surface)] items-center justify-between gap-2 text-left text-[var(--ink)] cursor-pointer">
+            <span class="flex items-center gap-2"><span>✦</span><span class="font-medium">Co-Work Tools</span></span>
+            <span class="text-[10px] font-mono text-[var(--muted)]">Owner</span>
+          </button>
+        </div>
+
         <div
           id="fa-form-inner"
           class="mx-auto w-full rounded-2xl border border-[var(--line-strong)] bg-[var(--card)] focus-within:border-[var(--accent)] transition-colors shadow-xs overflow-hidden"
@@ -1167,62 +1165,37 @@ import { SITE } from '../data/site';
             class="block w-full min-h-[2.85rem] sm:min-h-[2.6rem] max-h-36 resize-none border-0 bg-transparent px-3.5 pt-2.5 pb-1.5 text-base sm:text-sm leading-snug text-[var(--ink)] placeholder:text-[var(--muted)] focus:outline-none"
           ></textarea>
 
-          <!-- Row 2: Balanced ChatGPT/Gemini-Style Composer Dock (Phone: [＋][🖼][🔇] · [📞 Call][🎤][↑] · PC: inline strip) -->
-          <div class="px-2 pb-2 pt-1 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2">
-            <!-- Collapsible Secondary Pill Strip (Phone: 1-row pill strip when ＋ tapped · PC: inline strip) -->
-            <div
-              id="fa-secondary-tools"
-              class="hidden order-1 w-full pb-2 mb-1 border-b border-[var(--line)] items-center gap-1.5 overflow-x-auto no-scrollbar sm:order-2 sm:flex sm:w-auto sm:pb-0 sm:mb-0 sm:border-0 sm:gap-1 sm:min-w-0"
-            >
+          <!-- Row 2: Unified Input Row (Left: ＋ Menu · Pick · Image · Talk · Lang · Tools | Right: matching Call · Mic · Send circles!) -->
+          <div class="px-2 pb-2 pt-1 flex items-center justify-between gap-1.5">
+            <!-- Left Inline Tools: Pick & Language directly on line on Phone & PC + ＋ Full Popup Menu -->
+            <div class="flex items-center gap-1 min-w-0 overflow-x-auto no-scrollbar">
+              <button
+                type="button"
+                id="fa-composer-more-btn"
+                class="relative h-9 w-9 sm:h-8 sm:w-8 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:border-[var(--accent)] text-sm font-semibold text-[var(--ink)] inline-flex items-center justify-center cursor-pointer shrink-0 transition-colors"
+                aria-expanded="false"
+                aria-haspopup="menu"
+                aria-controls="fa-composer-menu"
+                aria-label="Open full composer action menu"
+                title="All composer actions (extensible menu)"
+              >
+                <span id="fa-composer-more-icon" aria-hidden="true">＋</span>
+                <span id="fa-composer-more-dot" class="hidden absolute top-1 right-1 h-2 w-2 rounded-full bg-[var(--accent)]" aria-hidden="true"></span>
+              </button>
               <button
                 type="button"
                 id="fa-pick-el-btn"
-                class="h-9 sm:h-8 px-3 sm:px-2.5 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:border-[var(--accent)] text-xs sm:text-[11px] font-medium text-[var(--ink)] inline-flex items-center justify-center gap-1 cursor-pointer shrink-0 whitespace-nowrap transition-colors"
+                class="h-9 w-9 sm:h-8 sm:w-auto sm:px-2.5 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:border-[var(--accent)] text-xs sm:text-[11px] font-medium text-[var(--ink)] inline-flex items-center justify-center gap-1 cursor-pointer shrink-0 transition-colors"
                 title="Pick any card, image, diagram, or paragraph on the page to Explain, Translate, or Edit"
                 aria-label="Pick element on page"
               >
                 <span class="text-sm sm:text-xs" aria-hidden="true">🎯</span>
-                <span>Pick</span>
-              </button>
-              <button
-                type="button"
-                id="fa-tools-toggle"
-                class="hidden h-9 sm:h-8 px-3 sm:px-2.5 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:border-[var(--accent)] text-xs sm:text-[11px] font-medium text-[var(--ink)] items-center justify-center gap-1 cursor-pointer shrink-0 whitespace-nowrap transition-colors"
-                aria-expanded="false"
-                aria-label="Co-Work tools"
-                title="Show or hide Co-Work tools (Crystallize, Spark, Group Sparks, Audit Site)"
-              >
-                <span class="text-sm sm:text-xs" aria-hidden="true">✦</span>
-                <span>Tools</span>
-              </button>
-              <button
-                type="button"
-                id="fa-voice-lang"
-                class="h-9 sm:h-8 px-3 sm:px-2 rounded-full border border-[var(--line)] bg-[var(--surface)] sm:bg-transparent text-xs sm:text-[11px] font-mono text-[var(--ink)] sm:text-[var(--muted)] hover:text-[var(--ink)] hover:border-[var(--line-strong)] inline-flex items-center justify-center gap-1 cursor-pointer shrink-0 whitespace-nowrap transition-colors"
-                title="Voice language (EN / 繁中)"
-              >
-                🌐 EN
-              </button>
-            </div>
-
-            <!-- Primary Bottom Row Left: ＋ (phone pill strip toggle) · 🖼 Image · 🔇/🔊 Talk · JD pill -->
-            <div class="order-2 sm:order-1 flex items-center gap-1.5 sm:gap-1 shrink-0">
-              <button
-                type="button"
-                id="fa-composer-more-btn"
-                class="sm:hidden relative h-10 w-10 rounded-full border border-[var(--line-strong)] bg-[var(--surface)] text-base font-semibold text-[var(--ink)] inline-flex items-center justify-center cursor-pointer shrink-0 transition-colors"
-                aria-expanded="false"
-                aria-controls="fa-secondary-tools"
-                aria-label="More composer tools"
-                title="Show or hide Pick, Tools &amp; Language"
-              >
-                <span id="fa-composer-more-icon" aria-hidden="true">＋</span>
-                <span id="fa-composer-more-dot" class="hidden absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-[var(--accent)]" aria-hidden="true"></span>
+                <span class="hidden sm:inline">Pick</span>
               </button>
               <button
                 type="button"
                 id="fa-img-btn"
-                class="h-10 w-10 sm:h-8 sm:w-auto sm:px-2.5 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:border-[var(--accent)] text-xs sm:text-[11px] font-medium text-[var(--ink)] inline-flex items-center justify-center gap-1 cursor-pointer shrink-0 transition-colors"
+                class="h-9 w-9 sm:h-8 sm:w-auto sm:px-2.5 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:border-[var(--accent)] text-xs sm:text-[11px] font-medium text-[var(--ink)] inline-flex items-center justify-center gap-1 cursor-pointer shrink-0 transition-colors"
                 title="Attach an image (routes through Native Vision or auxiliary VLM Caption Bridge)"
                 aria-label="Attach image"
               >
@@ -1233,7 +1206,7 @@ import { SITE } from '../data/site';
               <button
                 type="button"
                 id="fa-tts-btn"
-                class="h-10 w-10 sm:h-8 sm:w-auto sm:px-2.5 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:border-[var(--accent)] text-xs sm:text-[11px] font-medium text-[var(--ink)] inline-flex items-center justify-center gap-1 cursor-pointer shrink-0 transition-colors"
+                class="h-9 w-9 sm:h-8 sm:w-auto sm:px-2.5 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:border-[var(--accent)] text-xs sm:text-[11px] font-medium text-[var(--ink)] inline-flex items-center justify-center gap-1 cursor-pointer shrink-0 transition-colors"
                 aria-pressed="false"
                 aria-label="Toggle automatic Talk Back"
                 title="Talk Back: automatically speak LLM replies aloud"
@@ -1243,35 +1216,55 @@ import { SITE } from '../data/site';
               </button>
               <button
                 type="button"
+                id="fa-voice-lang"
+                class="h-9 px-2 sm:h-8 sm:px-2 rounded-full border border-[var(--line)] bg-transparent text-[11px] font-mono text-[var(--muted)] hover:text-[var(--ink)] hover:border-[var(--line-strong)] inline-flex items-center justify-center cursor-pointer shrink-0 whitespace-nowrap transition-colors"
+                title="Voice language (EN / 繁中)"
+              >
+                EN
+              </button>
+              <button
+                type="button"
+                id="fa-tools-toggle"
+                class="hidden sm:px-2.5 h-8 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:border-[var(--accent)] text-[11px] font-medium text-[var(--ink)] items-center justify-center gap-1 cursor-pointer shrink-0 whitespace-nowrap transition-colors"
+                aria-expanded="false"
+                aria-label="Co-Work tools"
+                title="Show or hide Co-Work tools (Crystallize, Spark, Group Sparks, Audit Site)"
+              >
+                <span class="text-xs" aria-hidden="true">✦</span>
+                <span>Tools</span>
+              </button>
+              <button
+                type="button"
                 id="fa-jd-pill"
-                class="hidden h-10 sm:h-8 px-3 sm:px-2.5 rounded-full border border-[var(--accent)] bg-[var(--accent-tint)] text-xs sm:text-[11px] font-semibold text-[var(--accent)] cursor-pointer shrink-0 whitespace-nowrap"
+                class="hidden h-9 sm:h-8 px-2.5 rounded-full border border-[var(--accent)] bg-[var(--accent-tint)] text-[11px] font-semibold text-[var(--accent)] cursor-pointer shrink-0 whitespace-nowrap"
                 title="Click to exit JD Match mode"
               >
                 🎯 JD ×
               </button>
             </div>
 
-            <!-- Primary Bottom Row Right: 📞 Call pill · 🎤 Mic · ■ Stop · ↑ Send -->
-            <div class="order-3 flex items-center gap-1.5 shrink-0 sm:ml-auto">
+            <!-- Right Input Action Group: 3 Visually Unified Circular Stroke-SVG Controls (Call · Mic · Send/Stop) -->
+            <div class="flex items-center gap-1.5 shrink-0">
               <button
                 type="button"
                 id="fa-call-btn"
-                class="h-10 px-3 sm:h-8 sm:px-2.5 rounded-full border border-[var(--accent-soft)] bg-[var(--accent-tint)]/70 hover:border-[var(--accent)] text-xs sm:text-[11px] font-semibold text-[var(--ink)] inline-flex items-center justify-center gap-1 cursor-pointer shrink-0 whitespace-nowrap transition-colors"
+                class="h-9 w-9 rounded-full border border-[var(--line-strong)] bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--accent)] hover:text-[var(--accent)] inline-flex items-center justify-center cursor-pointer shrink-0 transition-colors"
                 aria-pressed="false"
                 aria-label="Start hands-free voice call"
                 title="Call Mode: hands-free voice conversation with auto Talk Back &amp; interrupt"
               >
-                <span class="text-sm sm:text-xs" aria-hidden="true">📞</span>
-                <span>Call</span>
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z" />
+                </svg>
               </button>
               <button
                 type="button"
                 id="fa-mic-btn"
-                class="h-10 w-10 sm:h-9 sm:w-9 rounded-full border border-[var(--line-strong)] bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--accent)] flex items-center justify-center cursor-pointer shrink-0 transition-colors"
+                class="h-9 w-9 rounded-full border border-[var(--line-strong)] bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--accent)] hover:text-[var(--accent)] inline-flex items-center justify-center cursor-pointer shrink-0 transition-colors"
                 aria-label="Voice input (tap quick, hold for long recording)"
                 title="Tap: quick voice · Hold 0.5s: long recording (tap again to stop)"
               >
-                <svg class="h-5 w-5 sm:h-4 sm:w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
                   <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
                   <line x1="12" x2="12" y1="19" y2="22" />
@@ -1280,22 +1273,22 @@ import { SITE } from '../data/site';
               <button
                 type="button"
                 id="fa-stop"
-                class="hidden h-10 w-10 sm:h-9 sm:w-9 rounded-full bg-red-600 hover:bg-red-700 text-white flex items-center justify-center cursor-pointer shrink-0 transition-colors"
+                class="hidden h-9 w-9 rounded-full bg-red-600 hover:bg-red-700 text-white inline-flex items-center justify-center cursor-pointer shrink-0 transition-colors"
                 aria-label="Stop generating"
                 title="Stop generating"
               >
-                <svg class="h-4 w-4 sm:h-3.5 sm:w-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                   <rect x="6" y="6" width="12" height="12" rx="2.5" />
                 </svg>
               </button>
               <button
                 type="submit"
                 id="fa-send"
-                class="h-10 w-10 sm:h-9 sm:w-9 rounded-full bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white dark:text-[#141413] flex items-center justify-center cursor-pointer shrink-0 transition-colors disabled:opacity-45"
+                class="h-9 w-9 rounded-full bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white dark:text-[#141413] inline-flex items-center justify-center cursor-pointer shrink-0 transition-colors disabled:opacity-45"
                 aria-label="Send message"
                 title="Send (Enter on PC · Shift+Enter newline)"
               >
-                <svg class="h-5 w-5 sm:h-4 sm:w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M12 19V5" />
                   <path d="m5 12 7-7 7 7" />
                 </svg>
@@ -1540,7 +1533,7 @@ import { SITE } from '../data/site';
 <script>
   import { attachVoiceController } from '../lib/voiceInput';
   import { runTextAssist, getPageAwareStarters, type TextAssistAction } from '../lib/textAssist';
-  import { isSpeechSupported, toggleSpeakText, speakForCall, isSpeaking, stopSpeaking, configureServerTts } from '../lib/speechOut';
+  import { isSpeechSupported, toggleSpeakText, speakForCall, isSpeaking, stopSpeaking, configureServerTts, type SpeechProgress } from '../lib/speechOut';
   import { ChangeHistory } from '../lib/changeTracker';
   import { mountCrystallizeCard } from '../lib/crystallizeCard';
   import { PhysicsEngine, PHYSICS } from '../lib/kitty/PhysicsEngine';
@@ -1637,7 +1630,8 @@ import { SITE } from '../data/site';
   let isAuthed = false;
   let coworkToolsOpen = false;
   let composerMoreOpen = false;
-  const faSecondaryTools = document.getElementById('fa-secondary-tools');
+  const faComposerMenu = document.getElementById('fa-composer-menu');
+  const faMenuToolsItem = document.getElementById('fa-menu-tools-item');
   const faComposerMoreBtn = document.getElementById('fa-composer-more-btn') as HTMLButtonElement | null;
   const faComposerMoreIcon = document.getElementById('fa-composer-more-icon');
   const faComposerMoreDot = document.getElementById('fa-composer-more-dot');
@@ -1646,14 +1640,28 @@ import { SITE } from '../data/site';
   }
   function setComposerMoreOpen(open: boolean) {
     composerMoreOpen = Boolean(open);
-    if (faSecondaryTools) {
-      faSecondaryTools.classList.toggle('hidden', !composerMoreOpen);
-      faSecondaryTools.classList.toggle('flex', composerMoreOpen);
-    }
+    faComposerMenu?.classList.toggle('hidden', !composerMoreOpen);
     if (faComposerMoreBtn) faComposerMoreBtn.setAttribute('aria-expanded', String(composerMoreOpen));
     if (faComposerMoreIcon) faComposerMoreIcon.textContent = composerMoreOpen ? '✕' : '＋';
   }
-  faComposerMoreBtn?.addEventListener('click', () => setComposerMoreOpen(!composerMoreOpen));
+  faComposerMoreBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    setComposerMoreOpen(!composerMoreOpen);
+  });
+  faComposerMenu?.addEventListener('click', (e) => {
+    const item = (e.target as HTMLElement | null)?.closest<HTMLButtonElement>('[data-composer-menu-target]');
+    if (!item) return;
+    const tid = item.dataset.composerMenuTarget;
+    setComposerMoreOpen(false);
+    if (tid) document.getElementById(tid)?.click();
+  });
+  document.addEventListener('click', (e) => {
+    if (!composerMoreOpen) return;
+    const t = e.target as Node | null;
+    if (t && !faComposerMenu?.contains(t) && !faComposerMoreBtn?.contains(t)) {
+      setComposerMoreOpen(false);
+    }
+  });
   const toolsToggleBtn = document.getElementById('fa-tools-toggle');
   toolsToggleBtn?.addEventListener('click', () => {
     coworkToolsOpen = !coworkToolsOpen;
@@ -2594,9 +2602,9 @@ import { SITE } from '../data/site';
   let careDockOn = storedCareDock !== null ? storedCareDock === '1' : !isPhone();
 
   function applyCareDockUI() {
-    const showDock = careDockOn && !(isWindowOpen && (isPhone() || winLayout === 'full'));
-    careStationEl?.classList.toggle('hidden', !showDock);
-    careStationEl?.classList.toggle('flex', showDock);
+    // Nested inside #fa-stage-original so it shows ONLY in Original Playground mode (never Compact or page overlay)!
+    careStationEl?.classList.toggle('hidden', !careDockOn);
+    careStationEl?.classList.toggle('flex', careDockOn);
     if (careDockToggleBtn) {
       careDockToggleBtn.textContent = careDockOn ? 'ON' : 'OFF';
       careDockToggleBtn.setAttribute('aria-pressed', String(careDockOn));
@@ -3255,13 +3263,19 @@ import { SITE } from '../data/site';
     applyCatClasses();
   }
 
+  let yarnBrushTimer = 0;
+
   function pickNextYarnTarget(): boolean {
     const kg = (window as any).__kgYarn;
     if (!kg?.isEnabled?.()) return false;
-    const vis = kg.getVisibleNodes?.() || [];
+    const reachable = kg.getReachableTargets?.(floorY() + catH, 290) || [];
+    const vis = reachable.length ? reachable : (kg.getVisibleNodes?.() || []);
     if (!vis.length) return false;
     const pool = vis.filter((n: any) => n.id !== yarnTargetId);
-    const pick = (pool.length ? pool : vis)[Math.floor(Math.random() * (pool.length ? pool.length : vis.length))];
+    const pickPool = pool.length ? pool : vis;
+    // Prefer closest reachable yarn nodes/lines so Noir stays super active!
+    const topSlice = pickPool.slice(0, Math.min(8, pickPool.length));
+    const pick = topSlice[Math.floor(Math.random() * topSlice.length)];
     yarnTargetId = pick.id;
     yarnTargetX = pick.vpX - catW / 2;
     yarnTargetY = pick.vpY - catH * 0.6;
@@ -3441,10 +3455,11 @@ import { SITE } from '../data/site';
       // Never teleport off an elevated card when starting yarn play
       climbTarget = null;
       stairQueue = [];
-      moveSpeed = 260 + Math.random() * 80;
-      yarnSwatsLeft = 3 + Math.floor(Math.random() * 4);
+      moveSpeed = 285 + Math.random() * 85;
+      yarnSwatsLeft = 6 + Math.floor(Math.random() * 6);
       yarnSwatCooldown = 0;
-      stateTimer = 7.5;
+      yarnBrushTimer = 0;
+      stateTimer = 11;
       showEmote(Math.random() < 0.5 ? '🧶 *yarn ball!*' : '🧶 *swat mode!*', 1400);
     } else if (next === 'stair_step') {
       syncBodyFromLegacy();
@@ -4531,29 +4546,36 @@ import { SITE } from '../data/site';
           const dy = yarnTargetY - catY;
           const absDx = Math.abs(dx);
           yarnSwatCooldown = Math.max(0, yarnSwatCooldown - dt);
+          yarnBrushTimer = Math.max(0, yarnBrushTimer - dt);
+
+          // Continuously twang any graph line Noir brushes past!
+          if (yarnBrushTimer <= 0) {
+            yarnBrushTimer = 0.14;
+            kg.pluckAt?.(catX + catW / 2, catY + catH * 0.55, vx * 0.08 + (Math.random() - 0.5) * 6, vy * 0.08 - 4);
+          }
 
           // Physically leap up to swat high graph nodes instead of floating in mid-air!
-          if (absDx < 48 && dy < -48 && dy > -260 && onGround && yarnSwatCooldown <= 0) {
+          if (absDx < 85 && dy < -40 && dy > -320 && onGround && yarnSwatCooldown <= 0) {
             onGround = false;
             body.onGround = false;
             fallStartY = catY;
             flipTriggered = false;
-            vx = Math.max(-180, Math.min(180, dx * 2));
-            vy = -Math.sqrt(2 * GRAVITY * Math.min(255, Math.abs(dy) + 28));
-            yarnSwatCooldown = 0.55;
-            showEmote('🧶 *leap swat!*', 1000);
-          } else if (Math.hypot(dx, dy) < 62 && yarnSwatCooldown <= 0) {
+            vx = Math.max(-210, Math.min(210, dx * 2.2));
+            vy = -Math.sqrt(2 * GRAVITY * Math.min(315, Math.abs(dy) + 32));
+            yarnSwatCooldown = 0.36;
+            showEmote('🧶 *leap swat!*', 950);
+          } else if (Math.hypot(dx, dy) < 76 && yarnSwatCooldown <= 0) {
             const angle = Math.random() * Math.PI * 2;
             const sx = Math.cos(angle);
             const sy = Math.sin(angle);
-            if (yarnTargetId) kg.swatNode?.(yarnTargetId, sx, sy, 15 + Math.random() * 8);
-            kg.pluckAt?.(catX + catW / 2, catY + catH * 0.6, sx * 12, sy * 12);
+            if (yarnTargetId) kg.swatNode?.(yarnTargetId, sx, sy, 18 + Math.random() * 10);
+            kg.pluckAt?.(catX + catW / 2, catY + catH * 0.6, sx * 14, sy * 14);
             yarnSwatsLeft--;
-            yarnSwatCooldown = 0.45;
+            yarnSwatCooldown = 0.28;
             kittyBrain.recordPlay();
             triggerLandSquash();
             const emotes = ['🧶 *swat!*', '*bats yarn!*', '*tangles line!*', 'whee~ 🧶', '*bap bap!*'];
-            showEmote(emotes[Math.floor(Math.random() * emotes.length)], 1050);
+            showEmote(emotes[Math.floor(Math.random() * emotes.length)], 950);
             pickNextYarnTarget();
           }
         }
@@ -5224,8 +5246,8 @@ import { SITE } from '../data/site';
       faCallBtn.classList.toggle('bg-[var(--accent)]', callModeActive);
       faCallBtn.classList.toggle('text-white', callModeActive);
       faCallBtn.classList.toggle('dark:text-[#141413]', callModeActive);
-      faCallBtn.classList.toggle('border-[var(--accent-soft)]', !callModeActive);
-      faCallBtn.classList.toggle('bg-[var(--accent-tint)]/70', !callModeActive);
+      faCallBtn.classList.toggle('border-[var(--line-strong)]', !callModeActive);
+      faCallBtn.classList.toggle('bg-[var(--surface)]', !callModeActive);
       faCallBtn.classList.toggle('text-[var(--ink)]', !callModeActive);
     }
     if (faCallDot) {
@@ -5415,7 +5437,13 @@ import { SITE } from '../data/site';
         callInterimText = interimSeg.trim();
         const combined = `${callFinalText} ${callInterimText}`.replace(/\s+/g, ' ').trim();
         if (combined) {
-          updateCallUI('listening', `“${combined}”`);
+          if (faCallTranscriptEl) {
+            const safeFinal = escapeHtml(callFinalText);
+            const safeInterim = escapeHtml(callInterimText);
+            faCallTranscriptEl.innerHTML = safeInterim
+              ? `“${safeFinal}${safeFinal ? ' ' : ''}<span class="fa-voice-interim">${safeInterim}</span>”`
+              : `“${safeFinal}”`;
+          }
           if (callSilenceTimer) clearTimeout(callSilenceTimer);
           callSilenceTimer = window.setTimeout(() => {
             if (callModeActive && callState === 'listening') submitCallUtterance();
@@ -5467,6 +5495,7 @@ import { SITE } from '../data/site';
     clearCallTimers();
     stopBargeInMonitor();
     stopSpeaking();
+    clearActiveSpeechHighlight();
     activeAbort?.abort();
     narrate('📞 Interrupted — listening!', 'alert');
     window.setTimeout(() => { callInterrupting = false; }, 120);
@@ -5500,6 +5529,7 @@ import { SITE } from '../data/site';
     stopBargeInMonitor();
     if (wasActive) {
       stopSpeaking();
+      clearActiveSpeechHighlight();
       activeAbort?.abort();
       if (voiceCtrl.isListening()) voiceCtrl.stop();
     }
@@ -5508,6 +5538,7 @@ import { SITE } from '../data/site';
   }
 
   faCallBtn?.addEventListener('click', () => {
+    setComposerMoreOpen(false);
     if (callModeActive) stopCallMode();
     else startCallMode();
   });
@@ -5842,6 +5873,7 @@ import { SITE } from '../data/site';
         setTimeout(() => (activeTab === 'search' ? searchInput?.focus() : input?.focus()), 40);
       }
     } else {
+      setComposerMoreOpen(false);
       if (callModeActive) stopCallMode();
       if (winLayout === 'tile') window.dispatchEvent(new Event('resize'));
       syncArenaConfinement();
@@ -6086,6 +6118,7 @@ import { SITE } from '../data/site';
       body.className = 'whitespace-pre-wrap break-words';
       body.innerHTML = formatAssistantMarkdown(text);
       div.append(body);
+      lastBubbleBodyEl = body;
 
       // Clickable Jump-to-Studio-Cell Citations for Authenticated Owners (works on PC & Phone!)
       if (isAuthed && trace?.citations?.length) {
@@ -6203,7 +6236,13 @@ import { SITE } from '../data/site';
           });
           listenBtn.setAttribute('aria-pressed', 'false');
           listenBtn.addEventListener('click', () => {
-            const started = toggleSpeakText(text, listenBtn, '🔊 Listen');
+            const started = toggleSpeakText(
+              text,
+              listenBtn,
+              '🔊 Listen',
+              clearActiveSpeechHighlight,
+              (p) => highlightSpeechProgress(body, p)
+            );
             if (started) narrate('🐾 Reading aloud… tap ⏹ Stop anytime.', 'speaking');
           });
           actions.append(listenBtn);
@@ -6258,6 +6297,123 @@ import { SITE } from '../data/site';
     return div;
   }
 
+  // -------------------------------------------------------------------------
+  // Live Karaoke Speech Highlighter (Sentence + Word Tracking for Listen, Talk Back & Call Mode)
+  // -------------------------------------------------------------------------
+  let activeSpeechBodyEl: HTMLElement | null = null;
+  let lastBubbleBodyEl: HTMLElement | null = null;
+
+  function clearActiveSpeechHighlight() {
+    if (activeSpeechBodyEl) {
+      activeSpeechBodyEl.querySelectorAll('.is-reading').forEach((el) => el.classList.remove('is-reading'));
+      activeSpeechBodyEl = null;
+    }
+  }
+
+  function prepareBubbleForSpeechHighlight(bodyEl: HTMLElement | null): number {
+    if (!bodyEl || typeof document.createTreeWalker !== 'function') return 0;
+    const cached = Number(bodyEl.dataset?.speechTotal || 0);
+    if (cached > 0) return cached;
+    let cursor = 0;
+    const textNodes: Text[] = [];
+    const walker = document.createTreeWalker(bodyEl, 4 /* NodeFilter.SHOW_TEXT */);
+    let node: Node | null;
+    while ((node = walker.nextNode())) {
+      const parent = node.parentElement;
+      if (!parent || parent.closest('pre, code, .fa-speak-seg')) continue;
+      if ((node.nodeValue || '').trim()) textNodes.push(node as Text);
+    }
+    for (const tn of textNodes) {
+      const raw = tn.nodeValue || '';
+      const segs = raw.match(/[^.!?。！？\n]+[.!?。！？\n]*/g) || [raw];
+      const frag = document.createDocumentFragment();
+      for (const seg of segs) {
+        if (!seg) continue;
+        const segEl = document.createElement('span');
+        segEl.className = 'fa-speak-seg';
+        const sStart = cursor;
+        const tokens = seg.match(/(\S+|\s+)/g) || [seg];
+        for (const tok of tokens) {
+          if (/^\s+$/.test(tok)) {
+            segEl.appendChild(document.createTextNode(tok));
+            cursor += 1;
+          } else {
+            const wEl = document.createElement('span');
+            wEl.className = 'fa-speak-word';
+            wEl.dataset.wStart = String(cursor);
+            wEl.dataset.wEnd = String(cursor + tok.length);
+            wEl.textContent = tok;
+            segEl.appendChild(wEl);
+            cursor += tok.length;
+          }
+        }
+        segEl.dataset.sStart = String(sStart);
+        segEl.dataset.sEnd = String(cursor);
+        frag.appendChild(segEl);
+      }
+      tn.parentNode?.replaceChild(frag, tn);
+    }
+    if (bodyEl.dataset) bodyEl.dataset.speechTotal = String(cursor);
+    return cursor;
+  }
+
+  function highlightSpeechProgress(bodyEl: HTMLElement | null, p: SpeechProgress) {
+    if (!bodyEl) return;
+    if (activeSpeechBodyEl && activeSpeechBodyEl !== bodyEl) clearActiveSpeechHighlight();
+    const total = prepareBubbleForSpeechHighlight(bodyEl);
+    if (!total) return;
+    activeSpeechBodyEl = bodyEl;
+    const pos = Math.min(total - 1, Math.max(0, Math.floor(p.ratio * total)));
+    bodyEl.querySelectorAll('.is-reading').forEach((el) => el.classList.remove('is-reading'));
+    let activeSeg: HTMLElement | null = null;
+    bodyEl.querySelectorAll<HTMLElement>('.fa-speak-seg').forEach((seg) => {
+      const s0 = Number(seg.dataset.sStart || 0);
+      const s1 = Number(seg.dataset.sEnd || 0);
+      if (pos >= s0 && pos < s1) {
+        seg.classList.add('is-reading');
+        activeSeg = seg;
+      }
+    });
+    if (activeSeg) {
+      const segWords = (activeSeg as HTMLElement).querySelectorAll<HTMLElement>('.fa-speak-word');
+      segWords.forEach((w) => {
+        const w0 = Number(w.dataset.wStart || 0);
+        const w1 = Number(w.dataset.wEnd || 0);
+        if (pos >= w0 && pos <= w1) w.classList.add('is-reading');
+      });
+      try { (activeSeg as HTMLElement).scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch {}
+    }
+  }
+
+  function highlightFreshStreamToken(bodyDiv: HTMLElement | null, chunk: string) {
+    if (!bodyDiv || !chunk || typeof document.createTreeWalker !== 'function') return;
+    const caret = document.createElement('span');
+    caret.className = 'fa-stream-caret';
+    caret.textContent = '▍';
+    const walker = document.createTreeWalker(bodyDiv, 4 /* NodeFilter.SHOW_TEXT */);
+    let lastText: Text | null = null;
+    let n: Node | null;
+    while ((n = walker.nextNode())) {
+      if ((n.nodeValue || '').trim().length > 0 && !n.parentElement?.closest('pre, code')) {
+        lastText = n as Text;
+      }
+    }
+    if (lastText && lastText.nodeValue) {
+      const val = lastText.nodeValue;
+      const tailLen = Math.min(val.length, Math.max(1, Math.min(chunk.length, 28)));
+      const before = val.slice(0, val.length - tailLen);
+      const fresh = val.slice(val.length - tailLen);
+      const frag = document.createDocumentFragment();
+      if (before) frag.appendChild(document.createTextNode(before));
+      const sp = document.createElement('span');
+      sp.className = 'fa-gen-fresh';
+      sp.textContent = fresh;
+      frag.appendChild(sp);
+      lastText.parentNode?.replaceChild(frag, lastText);
+    }
+    bodyDiv.appendChild(caret);
+  }
+
   async function consumeSse(res: Response, bubble: HTMLElement | null): Promise<{ text: string; trace: TraceMeta | null }> {
     const bodyDiv = bubble?.firstElementChild as HTMLElement | null;
     if (!res.body) return { text: '', trace: null };
@@ -6306,7 +6462,10 @@ import { SITE } from '../data/site';
           } else if (ev.type === 'token' && ev.text) {
             if (!acc) narrate('🐾 Meow~ telling you now…', 'speaking');
             acc += ev.text;
-            if (bodyDiv) bodyDiv.innerHTML = formatAssistantMarkdown(acc);
+            if (bodyDiv) {
+              bodyDiv.innerHTML = formatAssistantMarkdown(acc);
+              highlightFreshStreamToken(bodyDiv, String(ev.text));
+            }
             if (messagesEl) messagesEl.scrollTop = messagesEl.scrollHeight;
           } else if (ev.type === 'error' && bodyDiv && !acc) {
             bodyDiv.textContent = ev.error || 'Error running agent.';
@@ -6415,21 +6574,27 @@ import { SITE } from '../data/site';
           thinking?.remove();
           if (reply) {
             renderBubble('assistant', reply, true, trace, false, retrySnapshot, false);
+            const spokeBody = lastBubbleBodyEl;
             history.push({ role: 'assistant', content: reply, isCowork: true });
             saveHistory();
             if (callModeActive) {
               updateCallUI('speaking', reply.slice(0, 96));
               startBargeInMonitor();
-              const spoke = speakForCall(reply, () => {
-                stopBargeInMonitor();
-                if (callModeActive && callState === 'speaking') startCallListening();
-              });
+              const spoke = speakForCall(
+                reply,
+                () => {
+                  clearActiveSpeechHighlight();
+                  stopBargeInMonitor();
+                  if (callModeActive && callState === 'speaking') startCallListening();
+                },
+                (p) => highlightSpeechProgress(spokeBody, p)
+              );
               if (!spoke) {
                 stopBargeInMonitor();
                 callRetryTimer = window.setTimeout(() => { if (callModeActive) startCallListening(); }, 600);
               }
             } else if (autoSpeakEnabled) {
-              toggleSpeakText(reply, null, '🔊 Listen');
+              toggleSpeakText(reply, null, '🔊 Listen', clearActiveSpeechHighlight, (p) => highlightSpeechProgress(spokeBody, p));
             }
             narrate('🐾 Purr~ Done!', 'happy');
           } else {
@@ -6468,21 +6633,27 @@ import { SITE } from '../data/site';
             }
           } else {
             renderBubble('assistant', reply, false, trace, wasJd, retrySnapshot, false);
+            const spokeBody = lastBubbleBodyEl;
             history.push({ role: 'assistant', content: reply });
             saveHistory();
             if (callModeActive) {
               updateCallUI('speaking', reply.slice(0, 96));
               startBargeInMonitor();
-              const spoke = speakForCall(reply, () => {
-                stopBargeInMonitor();
-                if (callModeActive && callState === 'speaking') startCallListening();
-              });
+              const spoke = speakForCall(
+                reply,
+                () => {
+                  clearActiveSpeechHighlight();
+                  stopBargeInMonitor();
+                  if (callModeActive && callState === 'speaking') startCallListening();
+                },
+                (p) => highlightSpeechProgress(spokeBody, p)
+              );
               if (!spoke) {
                 stopBargeInMonitor();
                 callRetryTimer = window.setTimeout(() => { if (callModeActive) startCallListening(); }, 600);
               }
             } else if (autoSpeakEnabled) {
-              toggleSpeakText(reply, null, '🔊 Listen');
+              toggleSpeakText(reply, null, '🔊 Listen', clearActiveSpeechHighlight, (p) => highlightSpeechProgress(spokeBody, p));
             }
             narrate('🐾 Purr~ All answered!', 'happy');
           }
@@ -6698,7 +6869,8 @@ import { SITE } from '../data/site';
       if (isWindowOpen) setOpen(false);
       else openNyxHub({ mode: isAuthed ? 'cowork' : 'ask' });
     } else if (e.key === 'Escape') {
-      if (callModeActive) stopCallMode();
+      if (composerMoreOpen) setComposerMoreOpen(false);
+    else if (callModeActive) stopCallMode();
       else if (voiceCtrl.isListening()) voiceCtrl.stop();
       else if (laserActive) setLaserActive(false);
       else if (isWindowOpen) setOpen(false);
@@ -6786,6 +6958,15 @@ import { SITE } from '../data/site';
         }, 1200);
       }
     } catch {}
+  }
+
+  // Eagerly jump into Knowledge Graph yarn play when landing on /graph/!
+  if (window.location.pathname.startsWith('/graph')) {
+    window.setTimeout(() => {
+      if (!isWindowOpen && roamEnabled && (window as any).__kgYarn?.isEnabled?.()) {
+        startBehavior('yarn_play');
+      }
+    }, 1800);
   }
 
   if (document.documentElement.dataset.showcaseOnly === '1') {
@@ -6915,7 +7096,9 @@ import { SITE } from '../data/site';
       if (s?.authenticated) {
         isAuthed = true;
         toolsToggleBtn?.classList.remove('hidden');
-        toolsToggleBtn?.classList.add('inline-flex');
+        toolsToggleBtn?.classList.add('sm:inline-flex');
+        faMenuToolsItem?.classList.remove('hidden');
+        faMenuToolsItem?.classList.add('flex');
         draftAssistCrystallize?.classList.remove('hidden');
         cardsGuest?.classList.add('hidden');
         cardsOwner?.classList.remove('hidden');

@@ -100,7 +100,7 @@ export function attachVoiceController(opts: VoiceControllerOptions): VoiceContro
   const defaultIconHtml = micBtn?.innerHTML || MIC_ICON_SVG;
 
   function syncLangUI() {
-    if (langBtn) langBtn.textContent = lang === 'zh-TW' ? '🌐 繁中' : '🌐 EN';
+    if (langBtn) langBtn.textContent = lang === 'zh-TW' ? '繁中' : 'EN';
   }
   syncLangUI();
 

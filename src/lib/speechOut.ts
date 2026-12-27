@@ -1,8 +1,15 @@
 /**
  * Hybrid OpenAI-Compatible Server TTS + Zero-Dependency Browser Web Speech Helper (EN + 繁體中文 Auto-Detect)
  * Works for BOTH View (Visitors) & Edit (Owner) across Desktop & Mobile browsers!
- * Supports Call Mode via monotonic speechGen so cancelled speech never fires stale onEnd callbacks.
+ * Supports Call Mode via monotonic speechGen + live word/sentence progress callbacks for karaoke highlighting.
  */
+
+export interface SpeechProgress {
+  charIndex: number;
+  charLength: number;
+  ratio: number;
+  cleanText: string;
+}
 
 let activeBtn: HTMLButtonElement | null = null;
 let activeDefaultLabel = '🔊 Listen';
@@ -10,6 +17,7 @@ let serverTtsEnabled = false;
 let activeAudio: HTMLAudioElement | null = null;
 let activeAudioUrl: string | null = null;
 let activeAbort: AbortController | null = null;
+let progressTimer: number | undefined;
 let speechGen = 0;
 
 export function configureServerTts(enabled: boolean): void {
@@ -51,6 +59,13 @@ export function isSpeaking(): boolean {
   );
 }
 
+function clearProgressTimer(): void {
+  if (progressTimer !== undefined) {
+    try { clearInterval(progressTimer); } catch {}
+    progressTimer = undefined;
+  }
+}
+
 function setSpeakBtnState(btn: HTMLButtonElement | null | undefined, playing: boolean, defaultLabel: string): void {
   if (!btn) return;
   const iconEl = btn.querySelector<HTMLElement>('[data-speak-icon]');
@@ -66,12 +81,14 @@ function setSpeakBtnState(btn: HTMLButtonElement | null | undefined, playing: bo
 
 export function stopSpeaking(): void {
   speechGen += 1;
+  clearProgressTimer();
   if (activeAbort) {
     try { activeAbort.abort(); } catch {}
     activeAbort = null;
   }
   if (activeAudio) {
     try {
+      activeAudio.ontimeupdate = null;
       activeAudio.pause();
       activeAudio.src = '';
     } catch {}
@@ -95,7 +112,8 @@ function speakWithBrowserFallback(
   myGen: number,
   btn?: HTMLButtonElement | null,
   defaultLabel = '🔊 Listen',
-  onEnd?: () => void
+  onEnd?: () => void,
+  onProgress?: (p: SpeechProgress) => void
 ): boolean {
   if (myGen !== speechGen) return false;
   if (!hasBrowserSpeech()) {
@@ -119,13 +137,42 @@ function speakWithBrowserFallback(
     if (preferred) utter.voice = preferred;
   } catch {}
 
+  let sawBoundary = false;
+  const estCharsPerSec = lang === 'zh-TW' ? 4.8 : 14.0;
+  let startedAt = Date.now();
+  const totalLen = Math.max(1, clean.length);
+
   const finish = () => {
     if (myGen !== speechGen) return;
+    clearProgressTimer();
     if (btn && activeBtn === btn) {
       setSpeakBtnState(btn, false, defaultLabel);
       activeBtn = null;
     }
     onEnd?.();
+  };
+
+  utter.onstart = () => {
+    if (myGen !== speechGen) return;
+    startedAt = Date.now();
+    onProgress?.({ charIndex: 0, charLength: 0, ratio: 0, cleanText: clean });
+    clearProgressTimer();
+    if (onProgress && typeof window !== 'undefined') {
+      progressTimer = window.setInterval(() => {
+        if (myGen !== speechGen) { clearProgressTimer(); return; }
+        if (sawBoundary) return;
+        const elapsedSec = Math.max(0, (Date.now() - startedAt) / 1000);
+        const estIdx = Math.min(totalLen - 1, Math.floor(elapsedSec * estCharsPerSec));
+        onProgress({ charIndex: estIdx, charLength: 0, ratio: Math.min(1, estIdx / totalLen), cleanText: clean });
+      }, 220);
+    }
+  };
+  utter.onboundary = (ev: any) => {
+    if (myGen !== speechGen || !onProgress) return;
+    sawBoundary = true;
+    const idx = Math.max(0, Number(ev?.charIndex || 0));
+    const len = Math.max(0, Number(ev?.charLength || 0));
+    onProgress({ charIndex: idx, charLength: len, ratio: Math.min(1, idx / totalLen), cleanText: clean });
   };
   utter.onend = finish;
   utter.onerror = finish;
@@ -144,10 +191,12 @@ function startSpeakingInternal(
   myGen: number,
   btn?: HTMLButtonElement | null,
   defaultLabel = '🔊 Listen',
-  onEnd?: () => void
+  onEnd?: () => void,
+  onProgress?: (p: SpeechProgress) => void
 ): boolean {
   const finish = () => {
     if (myGen !== speechGen) return;
+    clearProgressTimer();
     if (activeAudioUrl) {
       try { URL.revokeObjectURL(activeAudioUrl); } catch {}
       activeAudioUrl = null;
@@ -179,6 +228,13 @@ function startSpeakingInternal(
         activeAbort = null;
         const audio = new Audio(url);
         activeAudio = audio;
+        audio.ontimeupdate = () => {
+          if (myGen !== speechGen || !onProgress) return;
+          if (audio.duration > 0 && isFinite(audio.duration)) {
+            const ratio = Math.min(1, Math.max(0, audio.currentTime / audio.duration));
+            onProgress({ charIndex: Math.floor(ratio * clean.length), charLength: 0, ratio, cleanText: clean });
+          }
+        };
         audio.onended = finish;
         audio.onerror = () => {
           if (myGen !== speechGen) return;
@@ -187,26 +243,27 @@ function startSpeakingInternal(
             activeAudioUrl = null;
           }
           activeAudio = null;
-          speakWithBrowserFallback(clean, myGen, btn, defaultLabel, onEnd);
+          speakWithBrowserFallback(clean, myGen, btn, defaultLabel, onEnd, onProgress);
         };
         await audio.play();
       })
       .catch((err) => {
         if (err?.name === 'AbortError' || ctrl.signal.aborted || myGen !== speechGen) return;
         activeAbort = null;
-        speakWithBrowserFallback(clean, myGen, btn, defaultLabel, onEnd);
+        speakWithBrowserFallback(clean, myGen, btn, defaultLabel, onEnd, onProgress);
       });
     return true;
   }
 
-  return speakWithBrowserFallback(clean, myGen, btn, defaultLabel, onEnd);
+  return speakWithBrowserFallback(clean, myGen, btn, defaultLabel, onEnd, onProgress);
 }
 
 export function toggleSpeakText(
   rawText: string,
   btn?: HTMLButtonElement | null,
   defaultLabel = '🔊 Listen',
-  onEnd?: () => void
+  onEnd?: () => void,
+  onProgress?: (p: SpeechProgress) => void
 ): boolean {
   if (!isSpeechSupported()) return false;
 
@@ -227,7 +284,7 @@ export function toggleSpeakText(
     setSpeakBtnState(btn, true, defaultLabel);
   }
 
-  return startSpeakingInternal(clean, myGen, btn, defaultLabel, onEnd);
+  return startSpeakingInternal(clean, myGen, btn, defaultLabel, onEnd, onProgress);
 }
 
 /**
@@ -235,11 +292,15 @@ export function toggleSpeakText(
  * - Always replaces prior speech (never toggles off).
  * - Guarantees onEnd is NOT called if interrupted via stopSpeaking() or superseded by newer speech.
  */
-export function speakForCall(rawText: string, onEnd?: () => void): boolean {
+export function speakForCall(
+  rawText: string,
+  onEnd?: () => void,
+  onProgress?: (p: SpeechProgress) => void
+): boolean {
   if (!isSpeechSupported()) return false;
   stopSpeaking();
   const myGen = speechGen;
   const clean = stripMarkdownForSpeech(rawText);
   if (!clean) return false;
-  return startSpeakingInternal(clean, myGen, null, '🔊 Listen', onEnd);
+  return startSpeakingInternal(clean, myGen, null, '🔊 Listen', onEnd, onProgress);
 }
