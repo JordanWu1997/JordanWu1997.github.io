@@ -1167,17 +1167,17 @@ import { SITE } from '../data/site';
             class="block w-full min-h-[2.85rem] sm:min-h-[2.6rem] max-h-36 resize-none border-0 bg-transparent px-3.5 pt-2.5 pb-1.5 text-base sm:text-sm leading-snug text-[var(--ink)] placeholder:text-[var(--muted)] focus:outline-none"
           ></textarea>
 
-          <!-- Row 2: Uncluttered Phone Composer (4 clean buttons: ＋ · 📞 · 🎤 · ↑) with collapsible 2-col labeled tray! -->
+          <!-- Row 2: Balanced ChatGPT/Gemini-Style Composer Dock (Phone: [＋][🖼][🔇] · [📞 Call][🎤][↑] · PC: inline strip) -->
           <div class="px-2 pb-2 pt-1 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2">
-            <!-- Collapsible Secondary Tools Tray (Phone: 2-col labeled grid when ＋ tapped · PC: inline strip) -->
+            <!-- Collapsible Secondary Pill Strip (Phone: 1-row pill strip when ＋ tapped · PC: inline strip) -->
             <div
               id="fa-secondary-tools"
-              class="hidden order-1 w-full pb-2 mb-1 border-b border-[var(--line)] grid-cols-2 gap-1.5 sm:flex sm:w-auto sm:pb-0 sm:mb-0 sm:border-0 sm:items-center sm:gap-1 sm:min-w-0 sm:overflow-x-auto sm:no-scrollbar"
+              class="hidden order-1 w-full pb-2 mb-1 border-b border-[var(--line)] items-center gap-1.5 overflow-x-auto no-scrollbar sm:order-2 sm:flex sm:w-auto sm:pb-0 sm:mb-0 sm:border-0 sm:gap-1 sm:min-w-0"
             >
               <button
                 type="button"
                 id="fa-pick-el-btn"
-                class="h-10 w-full sm:h-8 sm:w-auto px-3 sm:px-2.5 rounded-xl sm:rounded-full border border-[var(--line)] bg-[var(--surface)] hover:border-[var(--accent)] text-xs sm:text-[11px] font-medium text-[var(--ink)] inline-flex items-center justify-start sm:justify-center gap-1.5 sm:gap-1 cursor-pointer shrink-0 transition-colors"
+                class="h-9 sm:h-8 px-3 sm:px-2.5 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:border-[var(--accent)] text-xs sm:text-[11px] font-medium text-[var(--ink)] inline-flex items-center justify-center gap-1 cursor-pointer shrink-0 whitespace-nowrap transition-colors"
                 title="Pick any card, image, diagram, or paragraph on the page to Explain, Translate, or Edit"
                 aria-label="Pick element on page"
               >
@@ -1186,30 +1186,8 @@ import { SITE } from '../data/site';
               </button>
               <button
                 type="button"
-                id="fa-img-btn"
-                class="h-10 w-full sm:h-8 sm:w-auto px-3 sm:px-2.5 rounded-xl sm:rounded-full border border-[var(--line)] bg-[var(--surface)] hover:border-[var(--accent)] text-xs sm:text-[11px] font-medium text-[var(--ink)] inline-flex items-center justify-start sm:justify-center gap-1.5 sm:gap-1 cursor-pointer shrink-0 transition-colors"
-                title="Attach an image (routes through Native Vision or auxiliary VLM Caption Bridge)"
-                aria-label="Attach image"
-              >
-                <span class="text-sm sm:text-xs" aria-hidden="true">🖼</span>
-                <span>Image</span>
-              </button>
-              <input type="file" id="fa-img-input" accept="image/*" class="hidden" />
-              <button
-                type="button"
-                id="fa-tts-btn"
-                class="h-10 w-full sm:h-8 sm:w-auto px-3 sm:px-2.5 rounded-xl sm:rounded-full border border-[var(--line)] bg-[var(--surface)] hover:border-[var(--accent)] text-xs sm:text-[11px] font-medium text-[var(--ink)] inline-flex items-center justify-start sm:justify-center gap-1.5 sm:gap-1 cursor-pointer shrink-0 transition-colors"
-                aria-pressed="false"
-                aria-label="Toggle automatic Talk Back"
-                title="Talk Back: automatically speak LLM replies aloud"
-              >
-                <span id="fa-tts-icon" class="text-sm sm:text-xs" aria-hidden="true">🔇</span>
-                <span>Talk</span>
-              </button>
-              <button
-                type="button"
                 id="fa-tools-toggle"
-                class="hidden h-10 w-full sm:h-8 sm:w-auto px-3 sm:px-2.5 rounded-xl sm:rounded-full border border-[var(--line)] bg-[var(--surface)] hover:border-[var(--accent)] text-xs sm:text-[11px] font-medium text-[var(--ink)] items-center justify-start sm:justify-center gap-1.5 sm:gap-1 cursor-pointer shrink-0 transition-colors"
+                class="hidden h-9 sm:h-8 px-3 sm:px-2.5 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:border-[var(--accent)] text-xs sm:text-[11px] font-medium text-[var(--ink)] items-center justify-center gap-1 cursor-pointer shrink-0 whitespace-nowrap transition-colors"
                 aria-expanded="false"
                 aria-label="Co-Work tools"
                 title="Show or hide Co-Work tools (Crystallize, Spark, Group Sparks, Audit Site)"
@@ -1220,15 +1198,15 @@ import { SITE } from '../data/site';
               <button
                 type="button"
                 id="fa-voice-lang"
-                class="h-10 w-full sm:h-8 sm:w-auto px-3 sm:px-2 rounded-xl sm:rounded-full border border-[var(--line)] bg-[var(--surface)] sm:bg-transparent text-xs sm:text-[11px] font-mono text-[var(--ink)] sm:text-[var(--muted)] hover:text-[var(--ink)] hover:border-[var(--line-strong)] inline-flex items-center justify-start sm:justify-center gap-1 cursor-pointer shrink-0 transition-colors"
+                class="h-9 sm:h-8 px-3 sm:px-2 rounded-full border border-[var(--line)] bg-[var(--surface)] sm:bg-transparent text-xs sm:text-[11px] font-mono text-[var(--ink)] sm:text-[var(--muted)] hover:text-[var(--ink)] hover:border-[var(--line-strong)] inline-flex items-center justify-center gap-1 cursor-pointer shrink-0 whitespace-nowrap transition-colors"
                 title="Voice language (EN / 繁中)"
               >
                 🌐 EN
               </button>
             </div>
 
-            <!-- Primary Bottom Row Left: ＋ (phone tray toggle) · 📞 Call · JD pill -->
-            <div class="order-2 flex items-center gap-1.5 sm:gap-1 shrink-0">
+            <!-- Primary Bottom Row Left: ＋ (phone pill strip toggle) · 🖼 Image · 🔇/🔊 Talk · JD pill -->
+            <div class="order-2 sm:order-1 flex items-center gap-1.5 sm:gap-1 shrink-0">
               <button
                 type="button"
                 id="fa-composer-more-btn"
@@ -1236,34 +1214,56 @@ import { SITE } from '../data/site';
                 aria-expanded="false"
                 aria-controls="fa-secondary-tools"
                 aria-label="More composer tools"
-                title="Show or hide Pick, Image, Talk Back, Tools &amp; Language"
+                title="Show or hide Pick, Tools &amp; Language"
               >
                 <span id="fa-composer-more-icon" aria-hidden="true">＋</span>
                 <span id="fa-composer-more-dot" class="hidden absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-[var(--accent)]" aria-hidden="true"></span>
               </button>
               <button
                 type="button"
-                id="fa-call-btn"
+                id="fa-img-btn"
+                class="h-10 w-10 sm:h-8 sm:w-auto sm:px-2.5 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:border-[var(--accent)] text-xs sm:text-[11px] font-medium text-[var(--ink)] inline-flex items-center justify-center gap-1 cursor-pointer shrink-0 transition-colors"
+                title="Attach an image (routes through Native Vision or auxiliary VLM Caption Bridge)"
+                aria-label="Attach image"
+              >
+                <span class="text-sm sm:text-xs" aria-hidden="true">🖼</span>
+                <span class="hidden sm:inline">Image</span>
+              </button>
+              <input type="file" id="fa-img-input" accept="image/*" class="hidden" />
+              <button
+                type="button"
+                id="fa-tts-btn"
                 class="h-10 w-10 sm:h-8 sm:w-auto sm:px-2.5 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:border-[var(--accent)] text-xs sm:text-[11px] font-medium text-[var(--ink)] inline-flex items-center justify-center gap-1 cursor-pointer shrink-0 transition-colors"
                 aria-pressed="false"
-                aria-label="Start hands-free voice call"
-                title="Call Mode: hands-free voice conversation with auto Talk Back &amp; interrupt"
+                aria-label="Toggle automatic Talk Back"
+                title="Talk Back: automatically speak LLM replies aloud"
               >
-                <span class="text-sm sm:text-xs" aria-hidden="true">📞</span>
-                <span class="hidden sm:inline">Call</span>
+                <span id="fa-tts-icon" class="text-sm sm:text-xs" aria-hidden="true">🔇</span>
+                <span class="hidden sm:inline">Talk</span>
               </button>
               <button
                 type="button"
                 id="fa-jd-pill"
-                class="hidden h-10 sm:h-8 px-3 sm:px-2.5 rounded-full border border-[var(--accent)] bg-[var(--accent-tint)] text-xs sm:text-[11px] font-semibold text-[var(--accent)] cursor-pointer shrink-0"
+                class="hidden h-10 sm:h-8 px-3 sm:px-2.5 rounded-full border border-[var(--accent)] bg-[var(--accent-tint)] text-xs sm:text-[11px] font-semibold text-[var(--accent)] cursor-pointer shrink-0 whitespace-nowrap"
                 title="Click to exit JD Match mode"
               >
                 🎯 JD ×
               </button>
             </div>
 
-            <!-- Primary Bottom Row Right: 40/44px Mic + Circular Send / Stop -->
+            <!-- Primary Bottom Row Right: 📞 Call pill · 🎤 Mic · ■ Stop · ↑ Send -->
             <div class="order-3 flex items-center gap-1.5 shrink-0 sm:ml-auto">
+              <button
+                type="button"
+                id="fa-call-btn"
+                class="h-10 px-3 sm:h-8 sm:px-2.5 rounded-full border border-[var(--accent-soft)] bg-[var(--accent-tint)]/70 hover:border-[var(--accent)] text-xs sm:text-[11px] font-semibold text-[var(--ink)] inline-flex items-center justify-center gap-1 cursor-pointer shrink-0 whitespace-nowrap transition-colors"
+                aria-pressed="false"
+                aria-label="Start hands-free voice call"
+                title="Call Mode: hands-free voice conversation with auto Talk Back &amp; interrupt"
+              >
+                <span class="text-sm sm:text-xs" aria-hidden="true">📞</span>
+                <span>Call</span>
+              </button>
               <button
                 type="button"
                 id="fa-mic-btn"
@@ -1642,13 +1642,13 @@ import { SITE } from '../data/site';
   const faComposerMoreIcon = document.getElementById('fa-composer-more-icon');
   const faComposerMoreDot = document.getElementById('fa-composer-more-dot');
   function syncComposerMoreDot() {
-    faComposerMoreDot?.classList.toggle('hidden', !(autoSpeakEnabled || coworkToolsOpen));
+    faComposerMoreDot?.classList.toggle('hidden', !coworkToolsOpen);
   }
   function setComposerMoreOpen(open: boolean) {
     composerMoreOpen = Boolean(open);
     if (faSecondaryTools) {
       faSecondaryTools.classList.toggle('hidden', !composerMoreOpen);
-      faSecondaryTools.classList.toggle('grid', composerMoreOpen);
+      faSecondaryTools.classList.toggle('flex', composerMoreOpen);
     }
     if (faComposerMoreBtn) faComposerMoreBtn.setAttribute('aria-expanded', String(composerMoreOpen));
     if (faComposerMoreIcon) faComposerMoreIcon.textContent = composerMoreOpen ? '✕' : '＋';
@@ -5221,8 +5221,12 @@ import { SITE } from '../data/site';
     if (faCallBtn) {
       faCallBtn.setAttribute('aria-pressed', String(callModeActive));
       faCallBtn.classList.toggle('border-[var(--accent)]', callModeActive);
-      faCallBtn.classList.toggle('bg-[var(--accent-tint)]', callModeActive);
-      faCallBtn.classList.toggle('text-[var(--accent)]', callModeActive);
+      faCallBtn.classList.toggle('bg-[var(--accent)]', callModeActive);
+      faCallBtn.classList.toggle('text-white', callModeActive);
+      faCallBtn.classList.toggle('dark:text-[#141413]', callModeActive);
+      faCallBtn.classList.toggle('border-[var(--accent-soft)]', !callModeActive);
+      faCallBtn.classList.toggle('bg-[var(--accent-tint)]/70', !callModeActive);
+      faCallBtn.classList.toggle('text-[var(--ink)]', !callModeActive);
     }
     if (faCallDot) {
       faCallDot.className =
