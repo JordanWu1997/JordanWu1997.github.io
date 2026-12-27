@@ -1,6 +1,7 @@
 /**
  * Hybrid OpenAI-Compatible Server TTS + Zero-Dependency Browser Web Speech Helper (EN + 繁體中文 Auto-Detect)
  * Works for BOTH View (Visitors) & Edit (Owner) across Desktop & Mobile browsers!
+ * Supports Call Mode via monotonic speechGen so cancelled speech never fires stale onEnd callbacks.
  */
 
 let activeBtn: HTMLButtonElement | null = null;
@@ -9,6 +10,7 @@ let serverTtsEnabled = false;
 let activeAudio: HTMLAudioElement | null = null;
 let activeAudioUrl: string | null = null;
 let activeAbort: AbortController | null = null;
+let speechGen = 0;
 
 export function configureServerTts(enabled: boolean): void {
   serverTtsEnabled = Boolean(enabled);
@@ -43,7 +45,14 @@ export function isSpeechSupported(): boolean {
   return serverTtsEnabled || hasBrowserSpeech();
 }
 
+export function isSpeaking(): boolean {
+  return Boolean(
+    activeAudio || activeAbort || (hasBrowserSpeech() && window.speechSynthesis.speaking)
+  );
+}
+
 export function stopSpeaking(): void {
+  speechGen += 1;
   if (activeAbort) {
     try { activeAbort.abort(); } catch {}
     activeAbort = null;
@@ -71,17 +80,19 @@ export function stopSpeaking(): void {
 
 function speakWithBrowserFallback(
   clean: string,
+  myGen: number,
   btn?: HTMLButtonElement | null,
   defaultLabel = '🔊 Listen',
   onEnd?: () => void
 ): boolean {
+  if (myGen !== speechGen) return false;
   if (!hasBrowserSpeech()) {
     if (btn && activeBtn === btn) {
       btn.textContent = defaultLabel;
       btn.setAttribute('aria-pressed', 'false');
       activeBtn = null;
     }
-    onEnd?.();
+    if (myGen === speechGen) onEnd?.();
     return false;
   }
   const lang = detectSpeechLang(clean);
@@ -98,6 +109,7 @@ function speakWithBrowserFallback(
   } catch {}
 
   const finish = () => {
+    if (myGen !== speechGen) return;
     if (btn && activeBtn === btn) {
       btn.textContent = defaultLabel;
       btn.setAttribute('aria-pressed', 'false');
@@ -117,35 +129,15 @@ function speakWithBrowserFallback(
   }
 }
 
-export function toggleSpeakText(
-  rawText: string,
+function startSpeakingInternal(
+  clean: string,
+  myGen: number,
   btn?: HTMLButtonElement | null,
   defaultLabel = '🔊 Listen',
   onEnd?: () => void
 ): boolean {
-  if (!isSpeechSupported()) return false;
-
-  const isSpeakingNow = Boolean(
-    activeAudio || activeAbort || (hasBrowserSpeech() && window.speechSynthesis.speaking)
-  );
-  if (btn && activeBtn === btn && isSpeakingNow) {
-    stopSpeaking();
-    onEnd?.();
-    return false;
-  }
-
-  stopSpeaking();
-  const clean = stripMarkdownForSpeech(rawText);
-  if (!clean) return false;
-
-  if (btn) {
-    activeBtn = btn;
-    activeDefaultLabel = defaultLabel;
-    btn.textContent = '⏹ Stop';
-    btn.setAttribute('aria-pressed', 'true');
-  }
-
   const finish = () => {
+    if (myGen !== speechGen) return;
     if (activeAudioUrl) {
       try { URL.revokeObjectURL(activeAudioUrl); } catch {}
       activeAudioUrl = null;
@@ -172,7 +164,7 @@ export function toggleSpeakText(
       .then(async (res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const blob = await res.blob();
-        if (ctrl.signal.aborted) return;
+        if (ctrl.signal.aborted || myGen !== speechGen) return;
         const url = URL.createObjectURL(blob);
         activeAudioUrl = url;
         activeAbort = null;
@@ -180,22 +172,66 @@ export function toggleSpeakText(
         activeAudio = audio;
         audio.onended = finish;
         audio.onerror = () => {
+          if (myGen !== speechGen) return;
           if (activeAudioUrl) {
             try { URL.revokeObjectURL(activeAudioUrl); } catch {}
             activeAudioUrl = null;
           }
           activeAudio = null;
-          speakWithBrowserFallback(clean, btn, defaultLabel, onEnd);
+          speakWithBrowserFallback(clean, myGen, btn, defaultLabel, onEnd);
         };
         await audio.play();
       })
       .catch((err) => {
-        if (err?.name === 'AbortError' || ctrl.signal.aborted) return;
+        if (err?.name === 'AbortError' || ctrl.signal.aborted || myGen !== speechGen) return;
         activeAbort = null;
-        speakWithBrowserFallback(clean, btn, defaultLabel, onEnd);
+        speakWithBrowserFallback(clean, myGen, btn, defaultLabel, onEnd);
       });
     return true;
   }
 
-  return speakWithBrowserFallback(clean, btn, defaultLabel, onEnd);
+  return speakWithBrowserFallback(clean, myGen, btn, defaultLabel, onEnd);
+}
+
+export function toggleSpeakText(
+  rawText: string,
+  btn?: HTMLButtonElement | null,
+  defaultLabel = '🔊 Listen',
+  onEnd?: () => void
+): boolean {
+  if (!isSpeechSupported()) return false;
+
+  if (btn && activeBtn === btn && isSpeaking()) {
+    stopSpeaking();
+    onEnd?.();
+    return false;
+  }
+
+  stopSpeaking();
+  const myGen = speechGen;
+  const clean = stripMarkdownForSpeech(rawText);
+  if (!clean) return false;
+
+  if (btn) {
+    activeBtn = btn;
+    activeDefaultLabel = defaultLabel;
+    btn.textContent = '⏹ Stop';
+    btn.setAttribute('aria-pressed', 'true');
+  }
+
+  return startSpeakingInternal(clean, myGen, btn, defaultLabel, onEnd);
+}
+
+/**
+ * Dedicated helper for hands-free Call Mode:
+ * - Always replaces prior speech (never toggles off).
+ * - Guarantees onEnd is NOT called if interrupted via stopSpeaking() or superseded by newer speech.
+ */
+export function speakForCall(rawText: string, onEnd?: () => void): boolean {
+  if (!isSpeechSupported()) return false;
+  stopSpeaking();
+  const myGen = speechGen;
+  const clean = stripMarkdownForSpeech(rawText);
+  if (!clean) return false;
+  return startSpeakingInternal(clean, myGen, null, '🔊 Listen', onEnd);
 }

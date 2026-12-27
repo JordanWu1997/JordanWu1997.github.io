@@ -7254,6 +7254,8 @@ class PortfolioHandler(SimpleHTTPRequestHandler):
                 if isinstance(body.get('ttsApiKey'), str) and body['ttsApiKey'].strip():
                     cur['ttsApiKey'] = body['ttsApiKey'].strip()[:400]
                 text = str(body.get('text') or "Purr~ Hello! Noir's voice synthesis is online and ready.").strip()[:1200]
+                effective_base = (cur.get('ttsBaseUrl') or cur.get('baseUrl') or '').rstrip('/')
+                effective_ep = f'{effective_base}/audio/speech' if effective_base else ''
                 try:
                     audio_bytes, ctype, ep, ms = synthesize_tts_audio(cur, text)
                     b64 = base64.b64encode(audio_bytes).decode('ascii')
@@ -7271,9 +7273,12 @@ class PortfolioHandler(SimpleHTTPRequestHandler):
                         eb = exc.read(2048).decode('utf-8', 'replace')[:300]
                     except Exception:
                         pass
-                    self._send_json(200, {'ok': False, 'endpoint': '', 'model': str(cur.get('ttsModel') or 'tts-1'), 'voice': str(cur.get('ttsVoice') or 'alloy'), 'latencyMs': 0, 'mimeType': '', 'audioDataUrl': '', 'error': f'TTS HTTP {exc.code}: {eb or exc.reason}'})
+                    hint = ''
+                    if exc.code == 404 and not cur.get('ttsBaseUrl'):
+                        hint = ' — Primary LLM endpoint does not expose /v1/audio/speech. Set a dedicated TTS Base URL (e.g. Kokoro-FastAPI / OpenedAI Speech) or turn Server TTS OFF to use Browser Built-in Voice (which Chat Talk Back uses automatically).'
+                    self._send_json(200, {'ok': False, 'endpoint': effective_ep, 'model': str(cur.get('ttsModel') or 'tts-1'), 'voice': str(cur.get('ttsVoice') or 'alloy'), 'latencyMs': 0, 'mimeType': '', 'audioDataUrl': '', 'error': f'TTS HTTP {exc.code}: {eb or exc.reason}{hint}'})
                 except Exception as exc:
-                    self._send_json(200, {'ok': False, 'endpoint': '', 'model': str(cur.get('ttsModel') or 'tts-1'), 'voice': str(cur.get('ttsVoice') or 'alloy'), 'latencyMs': 0, 'mimeType': '', 'audioDataUrl': '', 'error': f'TTS unreachable: {str(exc)[:220]}'})
+                    self._send_json(200, {'ok': False, 'endpoint': effective_ep, 'model': str(cur.get('ttsModel') or 'tts-1'), 'voice': str(cur.get('ttsVoice') or 'alloy'), 'latencyMs': 0, 'mimeType': '', 'audioDataUrl': '', 'error': f'TTS unreachable: {str(exc)[:220]}'})
             except Exception as exc:
                 self._send_json(400, {'ok': False, 'error': str(exc)})
             return

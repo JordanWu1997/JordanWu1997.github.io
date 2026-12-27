@@ -1024,6 +1024,48 @@ import { SITE } from '../data/site';
         <button type="button" id="fa-voice-status-close" class="text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer shrink-0">✕</button>
       </div>
 
+      <!-- Hands-Free Live Voice Call Bar (Active during Call Mode — chat scrolls live above!) -->
+      <div
+        id="fa-call-bar"
+        class="hidden px-3 py-2.5 border-t border-[var(--accent-soft)] bg-[var(--accent-tint)]/80 shrink-0 items-center justify-between gap-2.5"
+        role="status"
+        aria-live="polite"
+      >
+        <div class="flex items-center gap-2.5 min-w-0 flex-1">
+          <span
+            id="fa-call-dot"
+            class="h-3 w-3 rounded-full bg-[var(--ok)] animate-pulse shrink-0"
+            aria-hidden="true"
+          ></span>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1.5">
+              <span id="fa-call-state" class="text-xs font-semibold text-[var(--ink)] truncate">🎙 Listening…</span>
+              <span id="fa-call-hint" class="hidden sm:inline text-[10px] font-mono text-[var(--muted)] truncate">Pause to send · speak to interrupt</span>
+            </div>
+            <p id="fa-call-transcript" class="text-[11px] text-[var(--text)]/85 truncate min-h-[1rem]">Speak naturally — Noir will reply aloud.</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            id="fa-call-action"
+            class="min-h-[2.75rem] sm:min-h-[2rem] px-3 rounded-full border border-[var(--accent)] bg-[var(--card)] text-xs font-semibold text-[var(--ink)] hover:bg-[var(--accent-tint)] cursor-pointer transition-colors whitespace-nowrap"
+            title="Send now or interrupt Noir and speak"
+          >
+            🎙 Interrupt
+          </button>
+          <button
+            type="button"
+            id="fa-call-end"
+            class="min-h-[2.75rem] sm:min-h-[2rem] px-3 rounded-full border border-red-500/50 bg-red-500/90 hover:bg-red-600 text-xs font-semibold text-white cursor-pointer transition-colors whitespace-nowrap"
+            aria-label="End voice call"
+            title="End Voice Call"
+          >
+            📵 End
+          </button>
+        </div>
+      </div>
+
       <!-- Modern 2-Tier AI Chat Composer Card (Claude / ChatGPT / Gemini Style!) -->
       <form
         id="fa-form"
@@ -1160,6 +1202,17 @@ import { SITE } from '../data/site';
               >
                 <span id="fa-tts-icon" class="text-sm sm:text-xs" aria-hidden="true">🔇</span>
                 <span class="hidden sm:inline">Talk</span>
+              </button>
+              <button
+                type="button"
+                id="fa-call-btn"
+                class="h-11 w-11 sm:h-8 sm:w-auto sm:px-2.5 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:border-[var(--accent)] text-xs sm:text-[11px] font-medium text-[var(--ink)] inline-flex items-center justify-center gap-1 cursor-pointer shrink-0 transition-colors"
+                aria-pressed="false"
+                aria-label="Start hands-free voice call"
+                title="Call Mode: hands-free voice conversation with auto Talk Back &amp; interrupt"
+              >
+                <span class="text-sm sm:text-xs" aria-hidden="true">📞</span>
+                <span class="hidden sm:inline">Call</span>
               </button>
               <button
                 type="button"
@@ -1468,7 +1521,7 @@ import { SITE } from '../data/site';
 <script>
   import { attachVoiceController } from '../lib/voiceInput';
   import { runTextAssist, getPageAwareStarters, type TextAssistAction } from '../lib/textAssist';
-  import { isSpeechSupported, toggleSpeakText, stopSpeaking, configureServerTts } from '../lib/speechOut';
+  import { isSpeechSupported, toggleSpeakText, speakForCall, isSpeaking, stopSpeaking, configureServerTts } from '../lib/speechOut';
   import { ChangeHistory } from '../lib/changeTracker';
   import { mountCrystallizeCard } from '../lib/crystallizeCard';
   import { PhysicsEngine, PHYSICS } from '../lib/kitty/PhysicsEngine';
@@ -5062,9 +5115,368 @@ import { SITE } from '../data/site';
       } else {
         syncDraftAssistBar('Tap ✓ Fix Typos or ✨ Summarize');
         narrate('🐾 Got it! Tap ✓ Fix Typos, ✨ Summarize, or Send.', 'happy');
+        if (callModeActive && callAwaitingWhisper) {
+          callAwaitingWhisper = false;
+          window.setTimeout(() => {
+            if (!callModeActive) return;
+            const text = (input?.value || '').trim();
+            if (text) sendMessage(text);
+            else if (callState === 'listening') startCallListening();
+          }, 120);
+        }
       }
     },
     onTranscriptUpdate: () => autoResizeInput(),
+  });
+
+  // -------------------------------------------------------------------------
+  // Hands-Free Interactive Voice Call Mode (Auto-Send · Talk Back · Barge-In)
+  // -------------------------------------------------------------------------
+  type CallState = 'off' | 'listening' | 'thinking' | 'speaking';
+  const CALL_SILENCE_MS = 1450;
+  const CALL_BARGE_GRACE_MS = 650;
+  const CALL_BARGE_RMS_THRESHOLD = 0.065;
+  const CALL_BARGE_HOLD_MS = 260;
+
+  const faCallBtn = document.getElementById('fa-call-btn') as HTMLButtonElement | null;
+  const faCallBar = document.getElementById('fa-call-bar');
+  const faCallDot = document.getElementById('fa-call-dot');
+  const faCallStateEl = document.getElementById('fa-call-state');
+  const faCallTranscriptEl = document.getElementById('fa-call-transcript');
+  const faCallActionBtn = document.getElementById('fa-call-action') as HTMLButtonElement | null;
+  const faCallEndBtn = document.getElementById('fa-call-end') as HTMLButtonElement | null;
+
+  let callModeActive = false;
+  let callState: CallState = 'off';
+  let callSilenceTimer: number | undefined;
+  let callRestartTimer: number | undefined;
+  let callRetryTimer: number | undefined;
+  let callFinalText = '';
+  let callInterimText = '';
+  let callRec: any = null;
+  let callInterrupting = false;
+  let callAwaitingWhisper = false;
+  let callUseWhisperFallback = false;
+  let callConsecErrors = 0;
+
+  // Lightweight Web Audio mic monitor for voice-activated barge-in during speaking
+  let callMonitorStream: MediaStream | null = null;
+  let callAudioCtx: AudioContext | null = null;
+  let callMonitorRaf = 0;
+
+  function getSpeechRecCtor(): any {
+    if (typeof window === 'undefined') return null;
+    return (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition || null;
+  }
+
+  function updateCallUI(state: CallState, transcript?: string) {
+    callState = state;
+    if (faCallBar) {
+      const show = callModeActive && state !== 'off';
+      faCallBar.classList.toggle('hidden', !show);
+      faCallBar.classList.toggle('flex', show);
+    }
+    if (faCallBtn) {
+      faCallBtn.setAttribute('aria-pressed', String(callModeActive));
+      faCallBtn.classList.toggle('border-[var(--accent)]', callModeActive);
+      faCallBtn.classList.toggle('bg-[var(--accent-tint)]', callModeActive);
+      faCallBtn.classList.toggle('text-[var(--accent)]', callModeActive);
+    }
+    if (faCallDot) {
+      faCallDot.className =
+        state === 'listening'
+          ? 'h-3 w-3 rounded-full bg-[var(--ok)] animate-pulse shrink-0'
+          : state === 'thinking'
+            ? 'h-3 w-3 rounded-full bg-amber-500 animate-ping shrink-0'
+            : state === 'speaking'
+              ? 'h-3 w-3 rounded-full bg-[var(--accent)] animate-pulse shrink-0'
+              : 'h-3 w-3 rounded-full bg-[var(--muted)] shrink-0';
+    }
+    if (faCallStateEl) {
+      faCallStateEl.textContent =
+        state === 'listening'
+          ? (callUseWhisperFallback ? '🎙 Recording (Whisper)…' : '🎙 Listening…')
+          : state === 'thinking'
+            ? '🧠 Thinking…'
+            : state === 'speaking'
+              ? '🔊 Speaking…'
+              : '📞 Call Off';
+    }
+    if (transcript !== undefined && faCallTranscriptEl) {
+      faCallTranscriptEl.textContent =
+        transcript ||
+        (state === 'listening'
+          ? (callUseWhisperFallback ? 'Speak, then tap ➤ Send.' : 'Speak naturally — pause ~1.5s to send.')
+          : state === 'thinking'
+            ? 'Generating reply — tap Interrupt to cancel.'
+            : state === 'speaking'
+              ? 'Speaking aloud — talk or tap Interrupt to barge in.'
+              : '');
+    }
+    if (faCallActionBtn) {
+      if (state === 'listening') {
+        faCallActionBtn.textContent = '➤ Send';
+        faCallActionBtn.title = 'Send current speech immediately';
+      } else {
+        faCallActionBtn.textContent = '🎙 Interrupt';
+        faCallActionBtn.title = 'Stop Noir immediately and listen';
+      }
+    }
+    dockedCatEl?.classList.toggle('is-alert', callModeActive && state === 'listening');
+  }
+
+  function clearCallTimers() {
+    if (callSilenceTimer) { clearTimeout(callSilenceTimer); callSilenceTimer = undefined; }
+    if (callRestartTimer) { clearTimeout(callRestartTimer); callRestartTimer = undefined; }
+    if (callRetryTimer) { clearTimeout(callRetryTimer); callRetryTimer = undefined; }
+  }
+
+  function stopCallRec() {
+    if (callSilenceTimer) { clearTimeout(callSilenceTimer); callSilenceTimer = undefined; }
+    if (callRec) {
+      const r = callRec;
+      callRec = null;
+      try {
+        r.onresult = null;
+        r.onerror = null;
+        r.onend = null;
+        r.abort();
+      } catch {}
+    }
+  }
+
+  function stopBargeInMonitor() {
+    if (callMonitorRaf) {
+      try { cancelAnimationFrame(callMonitorRaf); } catch {}
+      callMonitorRaf = 0;
+    }
+    if (callMonitorStream) {
+      try { callMonitorStream.getTracks().forEach((t) => t.stop()); } catch {}
+      callMonitorStream = null;
+    }
+    if (callAudioCtx) {
+      try { callAudioCtx.close(); } catch {}
+      callAudioCtx = null;
+    }
+  }
+
+  function startBargeInMonitor() {
+    stopBargeInMonitor();
+    if (!callModeActive || typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) return;
+    const AudioCtxCtor = (window as any).AudioContext || (window as any).webkitAudioContext;
+    if (!AudioCtxCtor) return;
+    const startedAt = Date.now();
+    navigator.mediaDevices
+      .getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } })
+      .then((stream) => {
+        if (!callModeActive || callState !== 'speaking') {
+          try { stream.getTracks().forEach((t) => t.stop()); } catch {}
+          return;
+        }
+        callMonitorStream = stream;
+        const ctx = new AudioCtxCtor();
+        callAudioCtx = ctx;
+        const src = ctx.createMediaStreamSource(stream);
+        const analyser = ctx.createAnalyser();
+        analyser.fftSize = 512;
+        src.connect(analyser);
+        const data = new Uint8Array(analyser.fftSize);
+        let loudSince = 0;
+        const tick = () => {
+          if (!callModeActive || callState !== 'speaking' || !callMonitorStream) return;
+          analyser.getByteTimeDomainData(data);
+          let sumSq = 0;
+          for (let i = 0; i < data.length; i++) {
+            const v = (data[i] - 128) / 128;
+            sumSq += v * v;
+          }
+          const rms = Math.sqrt(sumSq / data.length);
+          const now = Date.now();
+          if (now - startedAt > CALL_BARGE_GRACE_MS && rms > CALL_BARGE_RMS_THRESHOLD) {
+            if (!loudSince) loudSince = now;
+            if (now - loudSince >= CALL_BARGE_HOLD_MS) {
+              interruptAndListen();
+              return;
+            }
+          } else {
+            loudSince = 0;
+          }
+          callMonitorRaf = requestAnimationFrame(tick);
+        };
+        callMonitorRaf = requestAnimationFrame(tick);
+      })
+      .catch(() => {
+        // Silent fallback: 1-tap #fa-call-action Interrupt button always works!
+      });
+  }
+
+  function submitCallUtterance() {
+    if (!callModeActive) return;
+    const phrase = `${callFinalText} ${callInterimText}`.replace(/\s+/g, ' ').trim();
+    stopCallRec();
+    callFinalText = '';
+    callInterimText = '';
+    if (phrase) {
+      updateCallUI('thinking', `“${phrase}”`);
+      sendMessage(phrase);
+    } else if (callUseWhisperFallback && voiceCtrl.isListening()) {
+      callAwaitingWhisper = true;
+      voiceCtrl.stop();
+    } else if (callModeActive && callState === 'listening') {
+      startCallListening();
+    }
+  }
+
+  function startCallListening() {
+    if (!callModeActive) return;
+    clearCallTimers();
+    stopBargeInMonitor();
+    stopCallRec();
+    stopSpeaking();
+    callFinalText = '';
+    callInterimText = '';
+
+    const Ctor = getSpeechRecCtor();
+    if (!Ctor) {
+      callUseWhisperFallback = true;
+      callAwaitingWhisper = true;
+      updateCallUI('listening');
+      if (!voiceCtrl.isListening()) voiceCtrl.start(true);
+      return;
+    }
+
+    callUseWhisperFallback = false;
+    updateCallUI('listening');
+    narrate('📞 Listening… pause briefly to send.', 'alert');
+    try {
+      const rec = new Ctor();
+      rec.continuous = true;
+      rec.interimResults = true;
+      rec.lang = voiceCtrl.getLang();
+      callRec = rec;
+
+      rec.onresult = (ev: any) => {
+        if (!callModeActive || callRec !== rec) return;
+        callConsecErrors = 0;
+        let finalSeg = '';
+        let interimSeg = '';
+        for (let i = 0; i < ev.results.length; i++) {
+          const t = String(ev.results[i]?.[0]?.transcript || '');
+          if (ev.results[i]?.isFinal) finalSeg += `${t} `;
+          else interimSeg += t;
+        }
+        callFinalText = finalSeg.trim();
+        callInterimText = interimSeg.trim();
+        const combined = `${callFinalText} ${callInterimText}`.replace(/\s+/g, ' ').trim();
+        if (combined) {
+          updateCallUI('listening', `“${combined}”`);
+          if (callSilenceTimer) clearTimeout(callSilenceTimer);
+          callSilenceTimer = window.setTimeout(() => {
+            if (callModeActive && callState === 'listening') submitCallUtterance();
+          }, CALL_SILENCE_MS);
+        }
+      };
+
+      rec.onerror = (ev: any) => {
+        if (!callModeActive || callRec !== rec) return;
+        const code = String(ev?.error || '');
+        if (code === 'not-allowed' || code === 'service-not-allowed') {
+          renderNotice('📞 Microphone permission blocked — allow mic access to use Call Mode.');
+          stopCallMode();
+          return;
+        }
+        if (code === 'no-speech' || code === 'aborted') return;
+        callConsecErrors += 1;
+        if (callConsecErrors >= 4) {
+          renderNotice('📞 Voice recognition stopped — tap 📞 Call to reconnect.');
+          stopCallMode();
+        }
+      };
+
+      rec.onend = () => {
+        if (!callModeActive || callRec !== rec) return;
+        callRec = null;
+        const pending = `${callFinalText} ${callInterimText}`.replace(/\s+/g, ' ').trim();
+        if (pending && callState === 'listening') {
+          submitCallUtterance();
+        } else if (callState === 'listening') {
+          callRestartTimer = window.setTimeout(() => {
+            if (callModeActive && callState === 'listening') startCallListening();
+          }, 320);
+        }
+      };
+
+      rec.start();
+    } catch {
+      callUseWhisperFallback = true;
+      callAwaitingWhisper = true;
+      updateCallUI('listening');
+      if (!voiceCtrl.isListening()) voiceCtrl.start(true);
+    }
+  }
+
+  function interruptAndListen() {
+    if (!callModeActive) return;
+    callInterrupting = true;
+    clearCallTimers();
+    stopBargeInMonitor();
+    stopSpeaking();
+    activeAbort?.abort();
+    narrate('📞 Interrupted — listening!', 'alert');
+    window.setTimeout(() => { callInterrupting = false; }, 120);
+    startCallListening();
+  }
+
+  function startCallMode() {
+    if (!llmAgentEnabled) {
+      renderNotice('📞 Call Mode requires the LLM Agent to be enabled.');
+      return;
+    }
+    if (!isWindowOpen) setOpen(true);
+    setTab('chat');
+    if (voiceCtrl.isListening()) voiceCtrl.stop();
+    stopSpeaking();
+    callModeActive = true;
+    callConsecErrors = 0;
+    callInterrupting = false;
+    callAwaitingWhisper = false;
+    narrate('📞 Call started — speak naturally!', 'happy');
+    startCallListening();
+  }
+
+  function stopCallMode() {
+    const wasActive = callModeActive;
+    callModeActive = false;
+    callAwaitingWhisper = false;
+    callInterrupting = false;
+    clearCallTimers();
+    stopCallRec();
+    stopBargeInMonitor();
+    if (wasActive) {
+      stopSpeaking();
+      activeAbort?.abort();
+      if (voiceCtrl.isListening()) voiceCtrl.stop();
+    }
+    updateCallUI('off', '');
+    if (wasActive) narrate('📞 Call ended.', 'idle');
+  }
+
+  faCallBtn?.addEventListener('click', () => {
+    if (callModeActive) stopCallMode();
+    else startCallMode();
+  });
+  faCallEndBtn?.addEventListener('click', () => stopCallMode());
+  faCallActionBtn?.addEventListener('click', () => {
+    if (!callModeActive) return;
+    if (callState === 'listening') submitCallUtterance();
+    else interruptAndListen();
+  });
+  voiceLangBtn?.addEventListener('click', () => {
+    if (callModeActive && callState === 'listening' && !callUseWhisperFallback) {
+      window.setTimeout(() => {
+        if (callModeActive && callState === 'listening') startCallListening();
+      }, 60);
+    }
   });
 
   // -------------------------------------------------------------------------
@@ -5254,6 +5666,7 @@ import { SITE } from '../data/site';
 
   function setTab(next: TabKey) {
     if (!llmAgentEnabled && next === 'chat') next = 'search';
+    if (callModeActive && next !== 'chat') stopCallMode();
     activeTab = next;
     const allTabs = document.querySelectorAll<HTMLButtonElement>('[data-fa-tab]');
     (allTabs.length ? allTabs : tabBtns).forEach((b) => {
@@ -5383,6 +5796,7 @@ import { SITE } from '../data/site';
         setTimeout(() => (activeTab === 'search' ? searchInput?.focus() : input?.focus()), 40);
       }
     } else {
+      if (callModeActive) stopCallMode();
       if (winLayout === 'tile') window.dispatchEvent(new Event('resize'));
       syncArenaConfinement();
       if (roamEnabled) {
@@ -5846,6 +6260,8 @@ import { SITE } from '../data/site';
     retryOpts?: { isRetry?: boolean; retryCtx?: AttachedPageCtx | null; retryImages?: { dataUrl?: string; src?: string; label?: string }[] }
   ) {
     if (voiceCtrl.isListening()) voiceCtrl.stop();
+    if (callModeActive && callState === 'listening') stopCallRec();
+    if (callModeActive) updateCallUI('thinking', `“${text.trim().slice(0, 80)}”`);
     const activeImages: { dataUrl?: string; src?: string; label?: string }[] = retryOpts?.isRetry
       ? (retryOpts.retryImages || [])
       : pendingImage
@@ -5930,11 +6346,27 @@ import { SITE } from '../data/site';
             renderBubble('assistant', reply, true, trace, false, retrySnapshot, false);
             history.push({ role: 'assistant', content: reply, isCowork: true });
             saveHistory();
-            if (autoSpeakEnabled) toggleSpeakText(reply, null, '🔊 Listen');
+            if (callModeActive) {
+              updateCallUI('speaking', reply.slice(0, 96));
+              startBargeInMonitor();
+              const spoke = speakForCall(reply, () => {
+                stopBargeInMonitor();
+                if (callModeActive && callState === 'speaking') startCallListening();
+              });
+              if (!spoke) {
+                stopBargeInMonitor();
+                callRetryTimer = window.setTimeout(() => { if (callModeActive) startCallListening(); }, 600);
+              }
+            } else if (autoSpeakEnabled) {
+              toggleSpeakText(reply, null, '🔊 Listen');
+            }
             narrate('🐾 Purr~ Done!', 'happy');
           } else {
             renderBubble('assistant', 'No response received — tap **↻ Retry** to try again.', false, null, false, retrySnapshot, true);
             narrate('🐾 Empty reply — tap ↻ Retry!', 'alert');
+            if (callModeActive && !callInterrupting) {
+              callRetryTimer = window.setTimeout(() => { if (callModeActive && callState === 'thinking') startCallListening(); }, 900);
+            }
           }
         }
       } else {
@@ -5960,11 +6392,27 @@ import { SITE } from '../data/site';
           if (!reply) {
             renderBubble('assistant', 'No response received — tap **↻ Retry** or use **⌕ Search**.', false, null, false, retrySnapshot, true);
             narrate('🐾 Hmm, no reply came back — tap ↻ Retry!', 'idle');
+            if (callModeActive && !callInterrupting) {
+              callRetryTimer = window.setTimeout(() => { if (callModeActive && callState === 'thinking') startCallListening(); }, 900);
+            }
           } else {
             renderBubble('assistant', reply, false, trace, wasJd, retrySnapshot, false);
             history.push({ role: 'assistant', content: reply });
             saveHistory();
-            if (autoSpeakEnabled) toggleSpeakText(reply, null, '🔊 Listen');
+            if (callModeActive) {
+              updateCallUI('speaking', reply.slice(0, 96));
+              startBargeInMonitor();
+              const spoke = speakForCall(reply, () => {
+                stopBargeInMonitor();
+                if (callModeActive && callState === 'speaking') startCallListening();
+              });
+              if (!spoke) {
+                stopBargeInMonitor();
+                callRetryTimer = window.setTimeout(() => { if (callModeActive) startCallListening(); }, 600);
+              }
+            } else if (autoSpeakEnabled) {
+              toggleSpeakText(reply, null, '🔊 Listen');
+            }
             narrate('🐾 Purr~ All answered!', 'happy');
           }
         }
@@ -5972,10 +6420,15 @@ import { SITE } from '../data/site';
     } catch (err: any) {
       thinking?.remove();
       if (err?.name === 'AbortError') {
-        renderBubble('assistant', 'Generation stopped — tap **↻ Retry** anytime to regenerate.', false, null, false, retrySnapshot, true);
+        if (!callInterrupting) {
+          renderBubble('assistant', 'Generation stopped — tap **↻ Retry** anytime to regenerate.', false, null, false, retrySnapshot, true);
+        }
       } else {
         renderBubble('assistant', 'Connection interrupted — tap **↻ Retry** or switch to **⌕ Search**.', false, null, false, retrySnapshot, true);
         narrate('🐾 Connection bumped — tap ↻ Retry!', 'alert');
+        if (callModeActive && !callInterrupting) {
+          callRetryTimer = window.setTimeout(() => { if (callModeActive && callState === 'thinking') startCallListening(); }, 900);
+        }
       }
     } finally {
       activeAbort = null;
@@ -6079,6 +6532,14 @@ import { SITE } from '../data/site';
     if (m === 'search') setTab('search');
     else if (m === 'actions') setTab('actions');
     else if (m === 'settings') setTab('settings');
+    else if (m === 'call') {
+      setTab('chat');
+      setChatSubMode(isAuthed ? 'cowork' : 'ask');
+      setTimeout(() => {
+        if (!callModeActive) startCallMode();
+      }, 90);
+      return;
+    }
     else if (m === 'voice') {
       setTab('chat');
       setChatSubMode(isAuthed ? 'cowork' : 'ask');
@@ -6166,7 +6627,8 @@ import { SITE } from '../data/site';
       if (isWindowOpen) setOpen(false);
       else openNyxHub({ mode: isAuthed ? 'cowork' : 'ask' });
     } else if (e.key === 'Escape') {
-      if (voiceCtrl.isListening()) voiceCtrl.stop();
+      if (callModeActive) stopCallMode();
+      else if (voiceCtrl.isListening()) voiceCtrl.stop();
       else if (laserActive) setLaserActive(false);
       else if (isWindowOpen) setOpen(false);
       else if (behavior === 'cling_cursor') releaseClingWithFlip(0);
@@ -6228,7 +6690,7 @@ import { SITE } from '../data/site';
 
   loadHistory();
   const urlOpenParam = new URLSearchParams(window.location.search).get('open');
-  if (urlOpenParam === 'voice' || urlOpenParam === 'ask') {
+  if (urlOpenParam === 'voice' || urlOpenParam === 'ask' || urlOpenParam === 'call') {
     setTimeout(() => {
       openNyxHub({ mode: urlOpenParam });
       try {

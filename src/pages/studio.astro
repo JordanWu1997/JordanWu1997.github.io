@@ -1106,20 +1106,24 @@ import BaseLayout from '../layouts/BaseLayout.astro';
             <!-- Interactive 5-Layer Agent System Ontology Map -->
             <div class="card p-3 sm:p-4 bg-[var(--surface)]/55 border-[var(--line-strong)]">
               <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 items-stretch">
-                <!-- Layer 1: Perception -->
+                <!-- Layer 1: Perception & Voice -->
                 <div class="rounded-xl border border-[var(--line)] bg-[var(--card)] p-2.5 flex flex-col gap-1.5 min-w-0">
                   <div class="flex items-center justify-between gap-1 text-[10px] font-mono text-[var(--muted)]">
-                    <span class="font-bold text-[var(--accent)]">01 · PERCEPTION</span>
+                    <span class="font-bold text-[var(--accent)]">01 · PERCEPTION &amp; VOICE</span>
                     <span class="hidden lg:inline text-[var(--accent)]/70">→</span>
                   </div>
-                  <div class="grid grid-cols-2 gap-1.5">
-                    <button type="button" data-pipe-jump="pipe-stage-input" class="text-left rounded-lg border border-[var(--line)] bg-[var(--surface)]/65 hover:border-[var(--accent)] px-2 py-1.5 cursor-pointer transition-colors min-w-0">
-                      <span class="block text-[11px] font-semibold text-[var(--ink)] truncate">👁 Vision</span>
-                      <span id="pipe-node-vision-badge" class="inline-block mt-0.5 rounded bg-[var(--ok-tint)] text-[var(--ok)] px-1 py-0.2 text-[9.5px] font-mono">Auto</span>
+                  <div class="grid grid-cols-3 gap-1">
+                    <button type="button" data-pipe-jump="pipe-stage-input" class="text-left rounded-lg border border-[var(--line)] bg-[var(--surface)]/65 hover:border-[var(--accent)] px-1.5 py-1.5 cursor-pointer transition-colors min-w-0">
+                      <span class="block text-[10.5px] font-semibold text-[var(--ink)] truncate">👁 Vision</span>
+                      <span id="pipe-node-vision-badge" class="inline-block mt-0.5 rounded bg-[var(--ok-tint)] text-[var(--ok)] px-1 py-0.2 text-[9px] font-mono">Auto</span>
                     </button>
-                    <button type="button" data-pipe-jump="pipe-stage-audio" class="text-left rounded-lg border border-[var(--line)] bg-[var(--surface)]/65 hover:border-[var(--accent)] px-2 py-1.5 cursor-pointer transition-colors min-w-0">
-                      <span class="block text-[11px] font-semibold text-[var(--ink)] truncate">🎙 Audio</span>
-                      <span id="pipe-node-whisper-badge" class="inline-block mt-0.5 rounded bg-[var(--card)] text-[var(--muted)] px-1 py-0.2 text-[9.5px] font-mono">Web</span>
+                    <button type="button" data-pipe-jump="pipe-stage-audio" class="text-left rounded-lg border border-[var(--line)] bg-[var(--surface)]/65 hover:border-[var(--accent)] px-1.5 py-1.5 cursor-pointer transition-colors min-w-0">
+                      <span class="block text-[10.5px] font-semibold text-[var(--ink)] truncate">🎙 STT</span>
+                      <span id="pipe-node-whisper-badge" class="inline-block mt-0.5 rounded bg-[var(--card)] text-[var(--muted)] px-1 py-0.2 text-[9px] font-mono">Web</span>
+                    </button>
+                    <button type="button" data-pipe-jump="pipe-stage-tts" class="text-left rounded-lg border border-[var(--line)] bg-[var(--surface)]/65 hover:border-[var(--accent)] px-1.5 py-1.5 cursor-pointer transition-colors min-w-0">
+                      <span class="block text-[10.5px] font-semibold text-[var(--ink)] truncate">🔊 TTS</span>
+                      <span id="pipe-node-tts-badge" class="inline-block mt-0.5 rounded bg-[var(--card)] text-[var(--muted)] px-1 py-0.2 text-[9px] font-mono">Web</span>
                     </button>
                   </div>
                 </div>
@@ -1420,17 +1424,17 @@ import BaseLayout from '../layouts/BaseLayout.astro';
                 </div>
               </details>
 
-              <!-- STAGE 02: Audio / Whisper STT (OpenAI-Compatible) -->
+              <!-- STAGE 02: Audio STT / Whisper (OpenAI-Compatible) -->
               <details id="pipe-stage-audio" class="card overflow-hidden scroll-mt-20">
                 <summary class="px-4 sm:px-5 py-3.5 cursor-pointer list-none flex flex-wrap items-center justify-between gap-2 bg-[var(--surface)]/55 hover:bg-[var(--surface)] transition-colors">
                   <div class="flex flex-wrap items-center gap-2.5 min-w-0">
                     <span class="rounded-md bg-[var(--accent-tint)] border border-[var(--accent-soft)] px-2 py-0.5 font-mono text-[10.5px] font-bold text-[var(--accent)] shrink-0">02</span>
                     <div class="min-w-0">
                       <h2 class="text-sm font-semibold text-[var(--ink)] inline-flex flex-wrap items-center gap-2">
-                        <span>🎙 Audio — Whisper STT &amp; 🔊 TTS</span>
+                        <span>🎙 Audio STT — Whisper</span>
                         <span id="llm-whisper-status-pill" class="rounded-full border border-[var(--line-strong)] bg-[var(--surface)] px-2 py-0.5 text-[10px] font-mono text-[var(--muted)]">OFF · Browser Web Speech</span>
                       </h2>
-                      <p class="text-[11px] text-[var(--muted)]">OpenAI-compatible <code class="font-mono">/v1/audio/transcriptions</code> (STT) and <code class="font-mono">/v1/audio/speech</code> (TTS) with Talk Back by default.</p>
+                      <p class="text-[11px] text-[var(--muted)]">OpenAI-compatible <code class="font-mono">/v1/audio/transcriptions</code> speech-to-text with Browser Web Speech fallback.</p>
                     </div>
                   </div>
                   <div class="flex items-center gap-3 shrink-0">
@@ -1572,36 +1576,55 @@ import BaseLayout from '../layouts/BaseLayout.astro';
                       </div>
                     </div>
                   </details>
+                </div>
+              </details>
 
-                  <!-- Sub-panel B: OpenAI-Compatible Text-to-Speech (TTS) & Talk Back by Default -->
-                  <div id="llm-tts-config-wrap" class="pt-5 border-t border-[var(--line)] space-y-4 transition-opacity">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                      <div class="flex flex-wrap items-center gap-2">
-                        <h3 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">🔊 Text-to-Speech (OpenAI-Compatible <code class="font-mono normal-case">/v1/audio/speech</code>)</h3>
+              <!-- STAGE 03: Audio TTS / Speech & Talk Back (OpenAI-Compatible) -->
+              <details id="pipe-stage-tts" class="card overflow-hidden scroll-mt-20">
+                <summary class="px-4 sm:px-5 py-3.5 cursor-pointer list-none flex flex-wrap items-center justify-between gap-2 bg-[var(--surface)]/55 hover:bg-[var(--surface)] transition-colors">
+                  <div class="flex flex-wrap items-center gap-2.5 min-w-0">
+                    <span class="rounded-md bg-[var(--accent-tint)] border border-[var(--accent-soft)] px-2 py-0.5 font-mono text-[10.5px] font-bold text-[var(--accent)] shrink-0">03</span>
+                    <div class="min-w-0">
+                      <h2 class="text-sm font-semibold text-[var(--ink)] inline-flex flex-wrap items-center gap-2">
+                        <span>🔊 Audio TTS — Speech &amp; Talk Back</span>
                         <span id="llm-tts-status-pill" class="rounded-full border border-[var(--line-strong)] bg-[var(--surface)] px-2 py-0.5 text-[10px] font-mono text-[var(--muted)]">OFF · Browser Voice</span>
-                      </div>
-                      <div class="flex flex-wrap items-center gap-3 text-xs font-semibold text-[var(--ink)]">
-                        <label class="inline-flex items-center gap-1.5 cursor-pointer select-none" title="Automatically read LLM replies aloud after generation (users can also toggle in chat)">
-                          <input type="checkbox" id="llm-tts-autospeak" class="h-4 w-4 accent-[var(--accent)] cursor-pointer" />
-                          <span>Talk back by default</span>
-                        </label>
-                        <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
-                          <input type="checkbox" id="llm-tts-enabled" class="h-4 w-4 accent-[var(--accent)] cursor-pointer" />
-                          <span id="llm-tts-toggle-label">OFF</span>
-                        </label>
-                      </div>
+                      </h2>
+                      <p class="text-[11px] text-[var(--muted)]">OpenAI-compatible <code class="font-mono">/v1/audio/speech</code> with automatic Browser Built-in Voice fallback &amp; Call Mode Talk Back.</p>
                     </div>
+                  </div>
+                  <div class="flex items-center gap-3 shrink-0">
+                    <label class="inline-flex items-center gap-2 cursor-pointer select-none text-xs font-semibold text-[var(--ink)]" data-stop-summary title="Enable dedicated Server TTS (/v1/audio/speech)">
+                      <input type="checkbox" id="llm-tts-enabled" class="h-4 w-4 accent-[var(--accent)] cursor-pointer" />
+                      <span id="llm-tts-toggle-label">OFF</span>
+                    </label>
+                    <span class="text-xs text-[var(--muted)]">▾</span>
+                  </div>
+                </summary>
 
+                <div class="p-4 sm:p-5 border-t border-[var(--line)] space-y-4">
+                  <!-- Talk Back Default Toggle (Always active — works with Server TTS OR Browser Built-in Voice!) -->
+                  <div class="rounded-xl border border-[var(--accent-soft)]/70 bg-[var(--accent-tint)]/35 px-3.5 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div class="min-w-0">
+                      <p class="font-semibold text-[var(--ink)]">🔊 Talk back by default</p>
+                      <p class="text-[11px] text-[var(--muted)] mt-0.5">Automatically reads Noir’s replies aloud after generation. When Server TTS is OFF or unavailable, Noir uses <strong>Browser Built-in Voice (Web Speech)</strong>.</p>
+                    </div>
+                    <label class="inline-flex items-center gap-2 cursor-pointer select-none font-semibold text-[var(--ink)] shrink-0">
+                      <input type="checkbox" id="llm-tts-autospeak" class="h-4 w-4 accent-[var(--accent)] cursor-pointer" />
+                      <span>Default ON</span>
+                    </label>
+                  </div>
+
+                  <div id="llm-tts-config-wrap" class="space-y-4 transition-opacity">
                     <div class="space-y-2.5">
                       <div class="flex flex-wrap items-center justify-between gap-2">
-                        <span class="text-[11px] text-[var(--muted)]">Shared Endpoint Presets</span>
+                        <h3 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">Server TTS Endpoint (OpenAI-Compatible <code class="font-mono normal-case">/v1/audio/speech</code>)</h3>
                         <button type="button" id="llm-tts-add-preset-btn" class="text-[11px] font-medium text-[var(--accent)] hover:underline cursor-pointer">+ Save as Preset</button>
                       </div>
                       <div id="llm-tts-presets-row" class="flex flex-wrap gap-1.5"></div>
 
                       <div class="grid gap-2 sm:grid-cols-[minmax(0,1fr)_6.25rem_auto] items-end">
                         <label class="block text-xs font-semibold text-[var(--ink)] min-w-0">
-                          OpenAI-Compatible Base URL <span class="font-normal text-[var(--muted)]">(blank = reuse Primary)</span>
+                          OpenAI-Compatible Base URL <span class="font-normal text-[var(--muted)]">(blank = reuse Primary; most llama.cpp servers lack /audio/speech)</span>
                           <input
                             type="url"
                             id="llm-tts-url"
@@ -1626,7 +1649,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
                       </div>
 
                       <div id="llm-tts-probe-meta" class="text-[11px] text-[var(--muted)] font-mono">
-                        Click ↻ Probe TTS to verify server reachability (browser Web Speech stays active as automatic fallback).
+                        Set a dedicated TTS server (e.g. Kokoro-FastAPI / OpenedAI Speech) or keep Server TTS OFF to use Browser Built-in Voice.
                       </div>
 
                       <div class="grid gap-2.5 sm:grid-cols-2">
@@ -1695,43 +1718,49 @@ import BaseLayout from '../layouts/BaseLayout.astro';
                           <input type="range" id="llm-tts-timeout" min="10" max="90" step="5" value="35" class="w-full accent-[var(--accent)] cursor-pointer" />
                         </label>
                       </div>
-
-                      <details class="rounded-xl border border-[var(--line-strong)] bg-[var(--surface)]/65 p-3.5 text-xs">
-                        <summary class="cursor-pointer font-semibold text-[var(--ink)] select-none">🧪 Test &amp; Tweak TTS Live</summary>
-                        <div class="mt-3 space-y-3">
-                          <div class="flex flex-wrap items-center justify-between gap-2">
-                            <p class="text-[11px] text-[var(--muted)]">Synthesizes speech directly using your unsaved TTS URL, model, voice &amp; speed.</p>
-                            <button type="button" id="tts-test-run-btn" class="btn btn-primary min-h-[2.45rem] sm:min-h-[2.05rem] px-3.5 text-xs shrink-0">
-                              ▶ Generate &amp; Play
-                            </button>
-                          </div>
-                          <input
-                            type="text"
-                            id="tts-test-text"
-                            value="Purr~ Hello! Noir's voice synthesis is online and ready."
-                            placeholder="Text to synthesize"
-                            class="w-full min-w-0 rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2 text-base sm:text-xs font-mono text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
-                          />
-                          <div id="tts-test-result" class="hidden space-y-2 pt-2 border-t border-[var(--line)] text-xs min-w-0">
-                            <div class="flex flex-wrap items-center gap-2 font-mono text-[11px]">
-                              <span id="tts-test-badge" class="rounded-full px-2 py-0.5 font-bold border">—</span>
-                              <span id="tts-test-latency" class="rounded-full border border-[var(--line)] bg-[var(--card)] px-2 py-0.5 text-[var(--muted)]">0 ms</span>
-                            </div>
-                            <audio id="tts-test-audio" controls class="w-full hidden"></audio>
-                            <pre id="tts-test-output" class="max-w-full rounded-xl border border-[var(--line)] bg-[var(--card)] p-3 font-mono text-[11px] leading-relaxed text-[var(--text)] max-h-40 overflow-auto whitespace-pre-wrap break-words"></pre>
-                          </div>
-                        </div>
-                      </details>
                     </div>
                   </div>
+
+                  <!-- Live TTS Test Sandbox (Always usable — tests Server TTS when ON, Browser Voice anytime!) -->
+                  <details class="rounded-xl border border-[var(--line-strong)] bg-[var(--surface)]/65 p-3.5 text-xs">
+                    <summary class="cursor-pointer font-semibold text-[var(--ink)] select-none">🧪 Test &amp; Tweak TTS Live</summary>
+                    <div class="mt-3 space-y-3">
+                      <div class="flex flex-wrap items-center justify-between gap-2">
+                        <p class="text-[11px] text-[var(--muted)]">Test your active TTS engine (Server TTS when ON, otherwise Browser Voice).</p>
+                        <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                          <button type="button" id="tts-test-browser-btn" class="btn btn-secondary min-h-[2.45rem] sm:min-h-[2.05rem] px-3 text-xs shrink-0">
+                            🌐 Test Browser Voice
+                          </button>
+                          <button type="button" id="tts-test-run-btn" class="btn btn-primary min-h-[2.45rem] sm:min-h-[2.05rem] px-3.5 text-xs shrink-0">
+                            ▶ Test Active TTS
+                          </button>
+                        </div>
+                      </div>
+                      <input
+                        type="text"
+                        id="tts-test-text"
+                        value="Purr~ Hello! Noir's voice synthesis is online and ready."
+                        placeholder="Text to synthesize"
+                        class="w-full min-w-0 rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2 text-base sm:text-xs font-mono text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
+                      />
+                      <div id="tts-test-result" class="hidden space-y-2 pt-2 border-t border-[var(--line)] text-xs min-w-0">
+                        <div class="flex flex-wrap items-center gap-2 font-mono text-[11px]">
+                          <span id="tts-test-badge" class="rounded-full px-2 py-0.5 font-bold border">—</span>
+                          <span id="tts-test-latency" class="rounded-full border border-[var(--line)] bg-[var(--card)] px-2 py-0.5 text-[var(--muted)]">0 ms</span>
+                        </div>
+                        <audio id="tts-test-audio" controls class="w-full hidden"></audio>
+                        <pre id="tts-test-output" class="max-w-full rounded-xl border border-[var(--line)] bg-[var(--card)] p-3 font-mono text-[11px] leading-relaxed text-[var(--text)] max-h-40 overflow-auto whitespace-pre-wrap break-words"></pre>
+                      </div>
+                    </div>
+                  </details>
                 </div>
               </details>
 
-              <!-- STAGE 03: Core LLM Engine (OpenAI-Compatible) -->
+              <!-- STAGE 04: Core LLM Engine (OpenAI-Compatible) -->
               <details id="pipe-stage-core" open class="card overflow-hidden scroll-mt-20">
                 <summary class="px-4 sm:px-5 py-3.5 cursor-pointer list-none flex flex-wrap items-center justify-between gap-2 bg-[var(--surface)]/55 hover:bg-[var(--surface)] transition-colors">
                   <div class="flex flex-wrap items-center gap-2.5 min-w-0">
-                    <span class="rounded-md bg-[var(--accent-tint)] border border-[var(--accent-soft)] px-2 py-0.5 font-mono text-[10.5px] font-bold text-[var(--accent)] shrink-0">03</span>
+                    <span class="rounded-md bg-[var(--accent-tint)] border border-[var(--accent-soft)] px-2 py-0.5 font-mono text-[10.5px] font-bold text-[var(--accent)] shrink-0">04</span>
                     <div class="min-w-0">
                       <h2 class="text-sm font-semibold text-[var(--ink)]">🧠 Core LLM Engine — Entrypoint, Reasoning &amp; Tuning</h2>
                       <p class="text-[11px] text-[var(--muted)]">Primary OpenAI-compatible <code class="font-mono">/v1</code> model, thinking tokens, and sampling parameters. (<code class="font-mono">github.io</code> defaults to OFF.)</p>
@@ -1934,11 +1963,11 @@ import BaseLayout from '../layouts/BaseLayout.astro';
                 </div>
               </details>
 
-              <!-- 04: Knowledge Layer — RAG Retrieval & Persistent Memory -->
+              <!-- 05: Knowledge Layer — RAG Retrieval & Persistent Memory -->
               <details id="pipe-stage-knowledge" class="card overflow-hidden scroll-mt-20">
                 <summary class="px-4 sm:px-5 py-3.5 cursor-pointer list-none flex flex-wrap items-center justify-between gap-2 bg-[var(--surface)]/55 hover:bg-[var(--surface)] transition-colors">
                   <div class="flex flex-wrap items-center gap-2.5 min-w-0">
-                    <span class="rounded-md bg-[var(--accent-tint)] border border-[var(--accent-soft)] px-2 py-0.5 font-mono text-[10.5px] font-bold text-[var(--accent)] shrink-0">04</span>
+                    <span class="rounded-md bg-[var(--accent-tint)] border border-[var(--accent-soft)] px-2 py-0.5 font-mono text-[10.5px] font-bold text-[var(--accent)] shrink-0">05</span>
                     <div class="min-w-0">
                       <h2 class="text-sm font-semibold text-[var(--ink)] inline-flex flex-wrap items-center gap-2">
                         <span>📚 Knowledge — Hybrid RAG &amp; 🧠 Persistent Memory</span>
@@ -2064,11 +2093,11 @@ import BaseLayout from '../layouts/BaseLayout.astro';
                 </div>
               </details>
 
-              <!-- 05: Action & Web Layer (Owner Tools, Web Search & Firecrawl Crawl) -->
+              <!-- 06: Action & Web Layer (Owner Tools, Web Search & Firecrawl Crawl) -->
               <details id="pipe-stage-tools" class="card overflow-hidden scroll-mt-20">
                 <summary class="px-4 sm:px-5 py-3.5 cursor-pointer list-none flex flex-wrap items-center justify-between gap-2 bg-[var(--surface)]/55 hover:bg-[var(--surface)] transition-colors">
                   <div class="flex flex-wrap items-center gap-2.5 min-w-0">
-                    <span class="rounded-md bg-[var(--accent-tint)] border border-[var(--accent-soft)] px-2 py-0.5 font-mono text-[10.5px] font-bold text-[var(--accent)] shrink-0">05</span>
+                    <span class="rounded-md bg-[var(--accent-tint)] border border-[var(--accent-soft)] px-2 py-0.5 font-mono text-[10.5px] font-bold text-[var(--accent)] shrink-0">06</span>
                     <div class="min-w-0">
                       <h2 class="text-sm font-semibold text-[var(--ink)] inline-flex flex-wrap items-center gap-2">
                         <span>🛠 Action &amp; Web — Tools, 🔎 Search &amp; 🔥 Crawl</span>
@@ -2368,11 +2397,11 @@ import BaseLayout from '../layouts/BaseLayout.astro';
                 </div>
               </details>
 
-              <!-- 06: Governance — Output Streaming & Rate-Limit Shield -->
+              <!-- 07: Governance — Output Streaming & Rate-Limit Shield -->
               <details id="pipe-stage-guard" class="card overflow-hidden scroll-mt-20">
                 <summary class="px-4 sm:px-5 py-3.5 cursor-pointer list-none flex flex-wrap items-center justify-between gap-2 bg-[var(--surface)]/55 hover:bg-[var(--surface)] transition-colors">
                   <div class="flex flex-wrap items-center gap-2.5 min-w-0">
-                    <span class="rounded-md bg-[var(--accent-tint)] border border-[var(--accent-soft)] px-2 py-0.5 font-mono text-[10.5px] font-bold text-[var(--accent)] shrink-0">06</span>
+                    <span class="rounded-md bg-[var(--accent-tint)] border border-[var(--accent-soft)] px-2 py-0.5 font-mono text-[10.5px] font-bold text-[var(--accent)] shrink-0">07</span>
                     <div class="min-w-0">
                       <h2 class="text-sm font-semibold text-[var(--ink)]">🚦 Rate Limit Shield &amp; ⚡ Output Stream</h2>
                       <p class="text-[11px] text-[var(--muted)]">Real-time SSE streaming and GPU burst protection for <code class="font-mono">/api/chat</code>, <code class="font-mono">/api/text-assist</code> &amp; <code class="font-mono">/api/mcp</code>.</p>
@@ -2462,11 +2491,11 @@ import BaseLayout from '../layouts/BaseLayout.astro';
                 </div>
               </details>
 
-              <!-- 07: Full System Capability Probe Matrix (11 Probes) -->
+              <!-- 08: Full System Capability Probe Matrix (11 Probes) -->
               <details id="pipe-stage-probe" class="card overflow-hidden scroll-mt-20">
                 <summary class="px-4 sm:px-5 py-3.5 cursor-pointer list-none flex flex-wrap items-center justify-between gap-2 bg-[var(--surface)]/55 hover:bg-[var(--surface)] transition-colors">
                   <div class="flex flex-wrap items-center gap-2.5 min-w-0">
-                    <span class="rounded-md bg-[var(--accent-tint)] border border-[var(--accent-soft)] px-2 py-0.5 font-mono text-[10.5px] font-bold text-[var(--accent)] shrink-0">07</span>
+                    <span class="rounded-md bg-[var(--accent-tint)] border border-[var(--accent-soft)] px-2 py-0.5 font-mono text-[10.5px] font-bold text-[var(--accent)] shrink-0">08</span>
                     <div class="min-w-0">
                       <h2 class="text-sm font-semibold text-[var(--ink)]">🔍 Live Pipeline Capabilities (11 Probes)</h2>
                       <p id="llm-probe-meta" class="text-[11px] text-[var(--muted)] truncate">Tap "🔍 Probe All" to verify Chat, Streaming, Vision, Tools, Reasoning, Embeddings, Whisper, Web Search, Firecrawl &amp; VLM Bridge.</p>
@@ -3150,6 +3179,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   import { renderStudioMarkdown, splitBodyIntoCells, type WikiTarget } from '../lib/markdownPreview';
   import { CELL_AI_OPTIONS, runInlineCellDiff, type CellAiAction } from '../lib/cellAiHelper';
   import { ChangeHistory, openChangesReviewModal, type ReviewDiffItem } from '../lib/changeTracker';
+  import { toggleSpeakText, configureServerTts } from '../lib/speechOut';
 
   const loginBox = document.getElementById('studio-login');
   const appBox = document.getElementById('studio-app');
@@ -7859,8 +7889,17 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     if (wBadge) {
       wBadge.textContent = whisperOn ? 'STT ON' : 'Web';
       wBadge.className = whisperOn
-        ? 'inline-block mt-0.5 rounded bg-[var(--ok-tint)] text-[var(--ok)] px-1 py-0.2 text-[9.5px] font-mono'
-        : 'inline-block mt-0.5 rounded bg-[var(--card)] text-[var(--muted)] px-1 py-0.2 text-[9.5px] font-mono';
+        ? 'inline-block mt-0.5 rounded bg-[var(--ok-tint)] text-[var(--ok)] px-1 py-0.2 text-[9px] font-mono'
+        : 'inline-block mt-0.5 rounded bg-[var(--card)] text-[var(--muted)] px-1 py-0.2 text-[9px] font-mono';
+    }
+    const ttsOn = Boolean(llmTtsEnabled?.checked);
+    const ttsAuto = Boolean(llmTtsAutoSpeak?.checked);
+    const ttsBadge = document.getElementById('pipe-node-tts-badge');
+    if (ttsBadge) {
+      ttsBadge.textContent = ttsOn ? (ttsAuto ? 'Talk·Srv' : 'Server') : (ttsAuto ? 'Talk·Web' : 'Web');
+      ttsBadge.className = (ttsOn || ttsAuto)
+        ? 'inline-block mt-0.5 rounded bg-[var(--ok-tint)] text-[var(--ok)] px-1 py-0.2 text-[9px] font-mono'
+        : 'inline-block mt-0.5 rounded bg-[var(--card)] text-[var(--muted)] px-1 py-0.2 text-[9px] font-mono';
     }
     const aBadge = document.getElementById('pipe-node-agent-badge');
     if (aBadge) {
@@ -7929,8 +7968,10 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         : 'rounded-full border border-[var(--line-strong)] bg-[var(--surface)] px-2 py-0.5 text-[10px] font-mono text-[var(--muted)]';
     }
     if (llmTtsConfigWrap) llmTtsConfigWrap.classList.toggle('opacity-70', !on);
+    configureServerTts(on);
     setQuickPillVisual(studioTtsAutoQuickBtn, studioTtsAutoDot, autoOn);
     window.dispatchEvent(new CustomEvent('purrfolio:tts-state', { detail: { enabled: on, autoSpeak: autoOn } }));
+    syncPipelineMapBadges();
   }
 
   function syncKnowledgeUI() {
@@ -8676,7 +8717,42 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       if (llmTtsProbeMeta) llmTtsProbeMeta.textContent = `✕ ${err?.message || 'TTS probe failed.'}`;
     }
   });
+  function runBrowserVoiceTtsTest() {
+    const box = document.getElementById('tts-test-result');
+    const badge = document.getElementById('tts-test-badge');
+    const lat = document.getElementById('tts-test-latency');
+    const audioEl = document.getElementById('tts-test-audio') as HTMLAudioElement | null;
+    const out = document.getElementById('tts-test-output');
+    const txt = ((document.getElementById('tts-test-text') as HTMLInputElement | null)?.value || "Purr~ Hello! Noir's browser voice is online and ready.").trim();
+    box?.classList.remove('hidden');
+    audioEl?.classList.add('hidden');
+    const prevSrv = Boolean(llmTtsEnabled?.checked);
+    configureServerTts(false);
+    const t0 = performance.now();
+    const ok = toggleSpeakText(txt, null, '🔊 Listen');
+    configureServerTts(prevSrv);
+    if (badge) {
+      badge.textContent = ok ? '✓ Browser Built-in Voice' : '✕ Not Supported';
+      badge.className = ok
+        ? 'rounded-full px-2 py-0.5 font-bold border border-[var(--ok)]/40 bg-[var(--ok-tint)] text-[var(--ok)]'
+        : 'rounded-full px-2 py-0.5 font-bold border border-red-500/40 bg-red-500/15 text-red-500';
+    }
+    if (lat) lat.textContent = `${Math.round(performance.now() - t0)} ms`;
+    if (out) {
+      out.textContent = ok
+        ? 'ENGINE: window.speechSynthesis (Browser Web Speech)\nSTATUS: Playing aloud now — Chat Talk Back uses this automatically whenever Server TTS is OFF or unreachable.'
+        : 'Browser Web Speech API is unavailable in this browser.';
+    }
+  }
+
+  document.getElementById('tts-test-browser-btn')?.addEventListener('click', () => runBrowserVoiceTtsTest());
+
   document.getElementById('tts-test-run-btn')?.addEventListener('click', async (e) => {
+    // When Server TTS is OFF, test the active Browser Built-in Voice directly instead of hitting a missing server endpoint!
+    if (!Boolean(llmTtsEnabled?.checked)) {
+      runBrowserVoiceTtsTest();
+      return;
+    }
     const btn = e.currentTarget as HTMLButtonElement;
     const orig = btn.textContent;
     const box = document.getElementById('tts-test-result');
@@ -8717,13 +8793,14 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         try { await audioEl.play(); } catch {}
         if (out) out.textContent = `ENDPOINT: ${d.endpoint}\nVOICE: ${d.voice} · MODEL: ${d.model}`;
       } else if (out) {
-        out.textContent = `ERROR: ${d.error || 'Speech generation failed.'}`;
+        const epLine = d.endpoint ? `ENDPOINT: ${d.endpoint}\n` : '';
+        out.textContent = `${epLine}ERROR: ${d.error || 'Speech generation failed.'}`;
       }
     } catch (err: any) {
       if (out) out.textContent = err?.message || 'TTS test failed.';
     } finally {
       btn.disabled = false;
-      btn.textContent = orig || '▶ Generate & Play';
+      btn.textContent = orig || '▶ Test Active TTS';
     }
   });
   llmVlmModeBtns.forEach((b) => {
