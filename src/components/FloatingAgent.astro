@@ -5898,11 +5898,141 @@ import { SITE } from '../data/site';
   }
 
   function formatAssistantMarkdown(raw: string): string {
-    const safe = escapeHtml(raw || '');
+    const cleaned = String(raw || '').replace(/\[\[NAVIGATE:[^\]]+\]\]/g, '').trim();
+    const safe = escapeHtml(cleaned);
     return safe
       .replace(/`([^`]+)`/g, '<code class="font-mono text-[0.86em] bg-[var(--card)] border border-[var(--line)] px-1 py-0.5 rounded">$1</code>')
       .replace(/\*\*([^*]+)\*\*/g, '<strong class="font-semibold text-[var(--ink)]">$1</strong>')
       .replace(/(^|\s)(\/(?:work|notes|resume|about|contact|graph|studio|collections)(?:\/[a-zA-Z0-9_-]*)*\/?)/g, '$1<a href="$2" class="underline text-[var(--accent)] hover:text-[var(--accent-hover)] font-mono text-[0.9em]">$2</a>');
+  }
+
+  let pendingNavTimer: number | undefined;
+  function normalizeRoute(p: string): string {
+    const clean = (p || '/').split('?')[0].split('#')[0];
+    if (clean === '/') return '/';
+    return clean.endsWith('/') ? clean : `${clean}/`;
+  }
+
+  function detectExplicitNavIntent(rawText: string): { url: string; label: string } | null {
+    const s = String(rawText || '').trim();
+    if (!s || s.length > 140) return null;
+    const lower = s.toLowerCase();
+    const hasVerb =
+      /(?:\b(?:go to|open|take me to|show me|jump to|navigate to|visit|head to|bring me to|want to see|wanna see|let me see|see the)\b|帶我去|打開|前往|跳到|跳轉|想看|給我看|帶我看|切換到)/i.test(s);
+    if (!hasVerb) return null;
+    const rules: { re: RegExp; url: string; label: string; ownerOnly?: boolean }[] = [
+      { re: /(?:knowledge\s*graph|\bgraph\b|知識圖譜|圖譜)/i, url: '/graph/', label: 'Knowledge Graph' },
+      { re: /(?:\bcat albums?\b|\bcats?\b|貓咪|貓相簿)/i, url: '/collections/cats/', label: 'Cat Albums' },
+      { re: /(?:\bmusic sheets?\b|\bsheets?\b|樂譜|吉他譜)/i, url: '/collections/sheets/', label: 'Music Sheets' },
+      { re: /(?:\bcollections?\b|收藏)/i, url: '/collections/', label: 'Collections' },
+      { re: /(?:\bresume\b|\bcv\b|履歷)/i, url: '/resume/', label: 'Resume' },
+      { re: /(?:\bnotes?\b|\bdiary\b|\bblog\b|筆記|日記)/i, url: '/notes/', label: 'Notes & Diary' },
+      { re: /(?:\bengineering\b|\barchitecture\b|\bsystem\b|系統架構|系統頁)/i, url: '/engineering/', label: 'System & Architecture' },
+      { re: /(?:\bstudio\b|後台|編輯室)/i, url: '/studio/', label: 'Studio', ownerOnly: true },
+      { re: /(?:\bcontact\b|聯絡)/i, url: '/contact/', label: 'Contact' },
+      { re: /(?:\babout\b|關於我|關於)/i, url: '/about/', label: 'About' },
+      { re: /(?:\bwork\b|\bprojects?\b|作品|專案)/i, url: '/work/', label: 'Work & Projects' },
+      { re: /(?:\bhome\s*page\b|\bhome\b|首頁)/i, url: '/', label: 'Home' },
+    ];
+    for (const rule of rules) {
+      if (rule.ownerOnly && !isAuthed) continue;
+      if (rule.re.test(lower) || rule.re.test(s)) return { url: rule.url, label: rule.label };
+    }
+    return null;
+  }
+
+  function triggerAgentNavigation(rawUrl: string, label?: string) {
+    const url = String(rawUrl || '').trim();
+    if (!url.startsWith('/') || url.startsWith('//') || !messagesInner) return;
+    const targetNorm = normalizeRoute(url);
+    const curNorm = normalizeRoute(window.location.pathname);
+    const displayLabel = label || targetNorm;
+    if (targetNorm === curNorm && !url.includes('#')) {
+      renderNotice(`📍 You’re already on ${displayLabel}.`);
+      return;
+    }
+    if (pendingNavTimer) { clearTimeout(pendingNavTimer); pendingNavTimer = undefined; }
+    saveHistory();
+    const card = document.createElement('div');
+    card.className = 'rounded-xl border border-[var(--accent-soft)] bg-[var(--accent-tint)]/65 px-3 py-2 text-xs flex flex-wrap items-center justify-between gap-2';
+    const info = document.createElement('span');
+    info.className = 'font-medium text-[var(--ink)]';
+    info.textContent = `🧭 Opening ${displayLabel} (${url})…`;
+    const btns = document.createElement('div');
+    btns.className = 'flex items-center gap-1.5 shrink-0';
+    const goNow = document.createElement('button');
+    goNow.type = 'button';
+    goNow.textContent = 'Go Now ↗';
+    goNow.className = 'rounded-full bg-[var(--accent)] text-white dark:text-[#141413] px-2.5 py-0.5 text-[11px] font-semibold cursor-pointer';
+    const cancel = document.createElement('button');
+    cancel.type = 'button';
+    cancel.textContent = 'Cancel';
+    cancel.className = 'rounded-full border border-[var(--line-strong)] bg-[var(--card)] px-2.5 py-0.5 text-[11px] text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer';
+    goNow.addEventListener('click', () => {
+      if (pendingNavTimer) { clearTimeout(pendingNavTimer); pendingNavTimer = undefined; }
+      window.location.assign(url);
+    });
+    cancel.addEventListener('click', () => {
+      if (pendingNavTimer) { clearTimeout(pendingNavTimer); pendingNavTimer = undefined; }
+      info.textContent = `🧭 Navigation to ${displayLabel} cancelled.`;
+      cancel.remove();
+    });
+    btns.append(goNow, cancel);
+    card.append(info, btns);
+    messagesInner.append(card);
+    if (messagesEl) messagesEl.scrollTop = messagesEl.scrollHeight;
+    narrate(`🧭 Heading to ${displayLabel}…`, 'happy');
+    pendingNavTimer = window.setTimeout(() => {
+      pendingNavTimer = undefined;
+      window.location.assign(url);
+    }, 750);
+  }
+
+  const LOCAL_SPARKS_KEY = 'noir_local_sparks_v1';
+  async function bookmarkSpark(rawText: string, kind: 'user' | 'agent', btn: HTMLButtonElement) {
+    const clean = String(rawText || '').trim().slice(0, 1500);
+    if (!clean) return;
+    const ic = btn.querySelector('span[aria-hidden]');
+    const tx = btn.querySelector('span:last-child');
+    if (isAuthed) {
+      const r = await fetch('/api/edit/sparks', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: clean, tags: ['chat', kind], pagePath: window.location.pathname }),
+      });
+      if (r.ok) {
+        if (ic) ic.textContent = '✓';
+        if (tx) tx.textContent = 'Saved';
+        narrate('🔖 Bookmarked to today’s Sparks!', 'happy');
+        window.dispatchEvent(new CustomEvent('sparks:updated'));
+      }
+      return;
+    }
+    try {
+      const prev = JSON.parse(localStorage.getItem(LOCAL_SPARKS_KEY) || '[]');
+      const arr = Array.isArray(prev) ? prev : [];
+      arr.push({
+        id: `local-${Date.now()}`,
+        text: clean,
+        tags: ['chat', kind],
+        pagePath: window.location.pathname,
+        createdAt: new Date().toISOString(),
+      });
+      localStorage.setItem(LOCAL_SPARKS_KEY, JSON.stringify(arr.slice(-80)));
+      if (ic) ic.textContent = '✓';
+      if (tx) tx.textContent = 'Saved';
+      narrate('🔖 Saved to your browser Spark bookmarks!', 'happy');
+    } catch {}
+  }
+
+  function refreshLatestRegenButtons() {
+    if (!messagesInner) return;
+    const asstBubbles = Array.from(messagesInner.querySelectorAll<HTMLElement>('[data-fa-asst-bubble="1"]'));
+    asstBubbles.forEach((b, idx) => {
+      const isLast = idx === asstBubbles.length - 1;
+      const regenBtn = b.querySelector<HTMLButtonElement>('[data-fa-regen-btn="1"]');
+      if (regenBtn) regenBtn.classList.toggle('hidden', !isLast);
+    });
   }
 
   function saveHistory() {
@@ -6403,26 +6533,24 @@ import { SITE } from '../data/site';
         });
         uActions.append(uCrysBtn);
 
-        // 🔖 Bookmark user input as a daily Spark (Owner-only)
-        if (isAuthed) {
-          const uSpkBtn = createChatActionBtn('🔖', 'Spark', { title: 'Bookmark to daily Sparks inbox' });
-          uSpkBtn.addEventListener('click', async () => {
-            const r = await fetch('/api/edit/sparks', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ text: text.slice(0, 1500), tags: ['chat', 'user'], pagePath: window.location.pathname }),
-            });
-            if (r.ok) {
-              const ic = uSpkBtn.querySelector('span[aria-hidden]');
-              const tx = uSpkBtn.querySelector('span:last-child');
-              if (ic) ic.textContent = '✓';
-              if (tx) tx.textContent = 'Saved';
-              narrate('🔖 Bookmarked to today’s Sparks!', 'happy');
-              window.dispatchEvent(new CustomEvent('sparks:updated'));
-            }
+        // 🔊 Listen to user message (same synced highlighting as agent replies!)
+        if (isSpeechSupported()) {
+          const uListenBtn = createChatActionBtn('🔊', 'Listen', {
+            title: 'Read your message aloud',
+            speak: true,
           });
-          uActions.append(uSpkBtn);
+          uListenBtn.setAttribute('aria-pressed', 'false');
+          uListenBtn.addEventListener('click', () => {
+            const started = speakBodyWithSyncedHighlight(bubbleEl, text, { btn: uListenBtn, defaultLabel: '🔊 Listen' });
+            if (started) narrate('🐾 Reading your message… tap ⏹ Stop anytime.', 'speaking');
+          });
+          uActions.append(uListenBtn);
         }
+
+        // 🔖 Bookmark user input as a daily Spark (available on EVERY user message!)
+        const uSpkBtn = createChatActionBtn('🔖', 'Spark', { title: 'Bookmark to daily Sparks' });
+        uSpkBtn.addEventListener('click', () => bookmarkSpark(text, 'user', uSpkBtn));
+        uActions.append(uSpkBtn);
 
         // 📋 Copy user message
         const uCopyBtn = createChatActionBtn('📋', 'Copy', { title: 'Copy your message' });
@@ -6448,6 +6576,9 @@ import { SITE } from '../data/site';
         (isError
           ? 'border-red-500/45 bg-red-500/5 text-[var(--ink)]'
           : 'border-[var(--line)] bg-[var(--surface)] text-[var(--ink)]');
+      if (!isError && text && !text.startsWith('Connecting')) {
+        div.setAttribute('data-fa-asst-bubble', '1');
+      }
       const body = document.createElement('div');
       body.className = 'whitespace-pre-wrap break-words';
       body.innerHTML = formatAssistantMarkdown(text);
@@ -6497,24 +6628,42 @@ import { SITE } from '../data/site';
         const actions = document.createElement('div');
         actions.className = 'flex flex-nowrap items-center gap-1 overflow-x-auto no-scrollbar pt-2 border-t border-[var(--line)] text-xs sm:text-[11px]';
 
-        // 1-Tap Retry (prominent on failed/offline trials) OR Regenerate (on normal replies!)
-        if (retryReq) {
-          const retryBtn = createChatActionBtn('↻', isError ? 'Retry' : 'Regen', {
-            title: isError ? 'Retry failed LLM request' : 'Regenerate response',
-            primary: isError,
-            alwaysLabel: isError,
+        // Error Retry pill OR Latest-Only Regenerate button!
+        if (isError && retryReq) {
+          const retryBtn = createChatActionBtn('↻', 'Retry', {
+            title: 'Retry failed LLM request',
+            primary: true,
+            alwaysLabel: true,
           });
           retryBtn.setAttribute('data-fa-retry', '1');
           retryBtn.addEventListener('click', () => {
             stopSpeaking();
             div.remove();
-            if (!isError && history.length && history[history.length - 1].role === 'assistant') {
-              history.pop();
-              saveHistory();
-            }
             sendMessage(retryReq.text, retryReq.quickAssistAction, retryReq.subMode, { isRetry: true, retryCtx: retryReq.attachedCtx, retryImages: retryReq.images });
           });
           actions.append(retryBtn);
+        } else if (!isError) {
+          const regenBtn = createChatActionBtn('↻', 'Regen', { title: 'Regenerate latest response' });
+          regenBtn.setAttribute('data-fa-regen-btn', '1');
+          regenBtn.setAttribute('data-fa-retry', '1');
+          regenBtn.addEventListener('click', () => {
+            stopSpeaking();
+            const fallbackUser = [...history].reverse().find((m) => m.role === 'user');
+            const targetPrompt = retryReq?.text || fallbackUser?.content || '';
+            if (!targetPrompt) return;
+            div.remove();
+            if (history.length && history[history.length - 1].role === 'assistant') {
+              history.pop();
+              saveHistory();
+            }
+            sendMessage(
+              targetPrompt,
+              retryReq?.quickAssistAction,
+              retryReq?.subMode || (isAuthed ? 'cowork' : 'ask'),
+              { isRetry: true, retryCtx: retryReq?.attachedCtx, retryImages: retryReq?.images }
+            );
+          });
+          actions.append(regenBtn);
         }
 
         const copyBtn = createChatActionBtn('📋', 'Copy', { title: 'Copy response' });
@@ -6614,37 +6763,16 @@ import { SITE } from '../data/site';
           actions.append(mdBtn, pdfBtn);
         }
 
-        if (isAuthed && !isError) {
-          const spkBtn = createChatActionBtn('🔖', 'Spark', { title: 'Bookmark to daily Sparks inbox' });
-          spkBtn.addEventListener('click', async () => {
-            const r = await fetch('/api/edit/sparks', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ text: text.slice(0, 1500), tags: ['chat', 'agent'], pagePath: window.location.pathname }),
-            });
-            if (r.ok) {
-              const ic = spkBtn.querySelector('span[aria-hidden]');
-              const tx = spkBtn.querySelector('span:last-child');
-              if (ic) ic.textContent = '✓';
-              if (tx) tx.textContent = 'Saved';
-              narrate('🔖 Bookmarked to today’s Sparks!', 'happy');
-              window.dispatchEvent(new CustomEvent('sparks:updated'));
-            }
-          });
+        if (!isError) {
+          const spkBtn = createChatActionBtn('🔖', 'Spark', { title: 'Bookmark to daily Sparks' });
+          spkBtn.addEventListener('click', () => bookmarkSpark(text, 'agent', spkBtn));
           actions.append(spkBtn);
-        }
-
-        if (isCowork && !isError && window.location.pathname.startsWith('/studio')) {
-          const b1 = createChatActionBtn('➕', 'Insert', { title: 'Insert as new Studio cell', primary: true });
-          b1.addEventListener('click', () => window.dispatchEvent(new CustomEvent('studio:insert-cell', { detail: { text } })));
-          const b2 = createChatActionBtn('🔁', 'Replace', { title: 'Replace active Studio cell' });
-          b2.addEventListener('click', () => window.dispatchEvent(new CustomEvent('studio:replace-cell', { detail: { text } })));
-          actions.append(b1, b2);
         }
         div.append(actions);
       }
     }
     messagesInner.append(div);
+    refreshLatestRegenButtons();
     if (messagesEl) messagesEl.scrollTop = messagesEl.scrollHeight;
     return div;
   }
@@ -6794,15 +6922,19 @@ import { SITE } from '../data/site';
     bodyDiv.appendChild(caret);
   }
 
-  async function consumeSse(res: Response, bubble: HTMLElement | null): Promise<{ text: string; trace: TraceMeta | null }> {
+  async function consumeSse(
+    res: Response,
+    bubble: HTMLElement | null
+  ): Promise<{ text: string; trace: TraceMeta | null; navigate: { url: string; label?: string } | null }> {
     const bodyDiv = bubble?.firstElementChild as HTMLElement | null;
-    if (!res.body) return { text: '', trace: null };
+    if (!res.body) return { text: '', trace: null, navigate: null };
     const reader = res.body.getReader();
     const decoder = new TextDecoder();
     let buf = '';
     let acc = '';
     let dots = 0;
     let traceMeta: TraceMeta | null = null;
+    let navTarget: { url: string; label?: string } | null = null;
 
     while (true) {
       const { value, done } = await reader.read();
@@ -6839,6 +6971,8 @@ import { SITE } from '../data/site';
             narrate(ev.ok ? '🐾 Purr~ Published live!' : '🐾 Build hit a snag — see below.', ev.ok ? 'happy' : 'alert');
           } else if (ev.type === 'trace') {
             traceMeta = ev as TraceMeta;
+          } else if (ev.type === 'navigate' && typeof ev.url === 'string' && ev.url.startsWith('/')) {
+            navTarget = { url: ev.url, label: typeof ev.label === 'string' ? ev.label : undefined };
           } else if (ev.type === 'token' && ev.text) {
             if (!acc) narrate('🐾 Meow~ telling you now…', 'speaking');
             acc += ev.text;
@@ -6854,7 +6988,7 @@ import { SITE } from '../data/site';
         } catch {}
       }
     }
-    return { text: acc.trim(), trace: traceMeta };
+    return { text: acc.trim(), trace: traceMeta, navigate: navTarget };
   }
 
   stopBtn?.addEventListener('click', () => {
@@ -6955,14 +7089,22 @@ import { SITE } from '../data/site';
           thinking?.remove();
           renderBubble('assistant', err.error || 'Local LLM is currently offline.', false, null, false, retrySnapshot, true);
           narrate('🐾 Local LLM looks offline — tap ↻ Retry or use Search!', 'alert');
+          const navFallback = detectExplicitNavIntent(q);
+          if (navFallback) triggerAgentNavigation(navFallback.url, navFallback.label);
         } else {
-          const { text: reply, trace } = await consumeSse(res, thinking);
+          const { text: reply, trace, navigate } = await consumeSse(res, thinking);
           thinking?.remove();
           if (reply) {
             renderBubble('assistant', reply, true, trace, false, retrySnapshot, false);
             const spokeBody = lastBubbleBodyEl;
             history.push({ role: 'assistant', content: reply, isCowork: true });
             saveHistory();
+            if (navigate) {
+              triggerAgentNavigation(navigate.url, navigate.label);
+            } else {
+              const navMatch = detectExplicitNavIntent(q);
+              if (navMatch) triggerAgentNavigation(navMatch.url, navMatch.label);
+            }
             if (callModeActive) {
               updateCallUI('speaking', reply.slice(0, 96));
               startBargeInMonitor();
@@ -7006,8 +7148,10 @@ import { SITE } from '../data/site';
           thinking?.remove();
           renderBubble('assistant', 'Local Tailscale LLM is currently offline — tap **↻ Retry** or switch to **⌕ Search**.', false, null, false, retrySnapshot, true);
           narrate('🐾 Local LLM offline — tap ↻ Retry or use Search!', 'alert');
+          const navFallback = detectExplicitNavIntent(q);
+          if (navFallback) triggerAgentNavigation(navFallback.url, navFallback.label);
         } else {
-          const { text: reply, trace } = await consumeSse(res, thinking);
+          const { text: reply, trace, navigate } = await consumeSse(res, thinking);
           thinking?.remove();
           if (!reply) {
             renderBubble('assistant', 'No response received — tap **↻ Retry** or use **⌕ Search**.', false, null, false, retrySnapshot, true);
@@ -7020,6 +7164,12 @@ import { SITE } from '../data/site';
             const spokeBody = lastBubbleBodyEl;
             history.push({ role: 'assistant', content: reply });
             saveHistory();
+            if (navigate) {
+              triggerAgentNavigation(navigate.url, navigate.label);
+            } else {
+              const navMatch = detectExplicitNavIntent(q);
+              if (navMatch) triggerAgentNavigation(navMatch.url, navMatch.label);
+            }
             if (callModeActive) {
               updateCallUI('speaking', reply.slice(0, 96));
               startBargeInMonitor();
@@ -7419,7 +7569,6 @@ import { SITE } from '../data/site';
     }
     if (history.length > 0) {
       const convo = history
-        .slice(-8)
         .map((m) => `${m.role === 'user' ? 'Author' : catName}: ${m.content}`)
         .join('\n\n');
       startCrystallizeReview(convo, 'auto');
