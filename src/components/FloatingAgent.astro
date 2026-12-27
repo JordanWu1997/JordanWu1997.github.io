@@ -810,79 +810,86 @@ import { SITE } from '../data/site';
               Compact
             </button>
           </div>
-        </div>
-        <!-- 1-Tap Play & Care Bar inside Original Playground ONLY (hidden in Compact mode!) -->
-        <div class="px-2 py-1 border-t border-[var(--line)]/70 bg-[var(--surface)]/65 flex items-center gap-1 overflow-x-auto no-scrollbar text-[10.5px]">
+          <!-- Compact 2-Row Corner Care & Toy Dock (inside Original Playground ONLY: Row 1 Care · Row 2 Toys) -->
           <div
             id="fa-care-station"
-            class="flex items-center gap-1 shrink-0 pr-1.5 mr-0.5 border-r border-[var(--line)]"
+            class="hidden absolute bottom-2 left-2 z-20 flex-col gap-1 pointer-events-auto rounded-xl border border-[var(--line)]/85 bg-[var(--card)]/78 backdrop-blur-xs p-1 select-none"
             role="region"
-            aria-label="Cat Care Tools"
+            aria-label="Cat Care and Toys"
           >
-            <button
-              type="button"
-              id="fa-station-food"
-              class="h-7 px-1.5 rounded-lg border border-[var(--line)] bg-[var(--card)]/90 hover:border-[var(--accent)] inline-flex flex-col items-center justify-center gap-0.5 cursor-pointer shrink-0 transition-colors"
-              title="Feed Noir — Click to refill kibble &amp; fish!"
-              aria-label="Feed Noir"
-            >
-              <svg viewBox="0 0 36 24" class="h-3.5 w-4" aria-hidden="true">
-                <path d="M4 11 L32 11 L29 21 Q18 23 7 21 Z" fill="#c9673b" stroke="#843e2b" stroke-width="1.3" />
-                <ellipse cx="18" cy="11" rx="14" ry="3.2" fill="#5e3620" />
-                <g id="fa-food-pile"><circle cx="13" cy="10.2" r="2.3" fill="#e6b877" /><circle cx="18.5" cy="9.4" r="2.4" fill="#d9a15b" /><circle cx="23.5" cy="10.4" r="2.1" fill="#e6b877" /></g>
-              </svg>
-              <span class="w-4 h-0.5 rounded-full bg-[var(--line)] overflow-hidden"><span id="fa-food-bar" class="block h-full bg-[#e5b84b] transition-all duration-300" style="width: 85%;"></span></span>
-            </button>
-            <button
-              type="button"
-              id="fa-station-water"
-              class="h-7 px-1.5 rounded-lg border border-[var(--line)] bg-[var(--card)]/90 hover:border-[var(--accent)] inline-flex flex-col items-center justify-center gap-0.5 cursor-pointer shrink-0 transition-colors"
-              title="Refill Water Dish"
-              aria-label="Refill Water Dish"
-            >
-              <svg viewBox="0 0 36 24" class="h-3.5 w-4" aria-hidden="true">
-                <path d="M4 11 L32 11 L29 21 Q18 23 7 21 Z" fill="#5a82b8" stroke="#3c5b85" stroke-width="1.3" />
-                <ellipse cx="18" cy="11" rx="14" ry="3.2" fill="#2c4463" />
-                <g id="fa-water-pool"><ellipse cx="18" cy="11" rx="12.5" ry="2.6" fill="#bce0fb" /></g>
-              </svg>
-              <span class="w-4 h-0.5 rounded-full bg-[var(--line)] overflow-hidden"><span id="fa-water-bar" class="block h-full bg-[#5aa9e6] transition-all duration-300" style="width: 85%;"></span></span>
-            </button>
-            <button
-              type="button"
-              id="fa-station-litter"
-              class="h-7 px-1.5 rounded-lg border border-[var(--line)] bg-[var(--card)]/90 hover:border-[var(--accent)] inline-flex flex-col items-center justify-center gap-0.5 cursor-pointer shrink-0 transition-colors"
-              title="Scoop &amp; Clean Litter Box"
-              aria-label="Scoop Litter Box"
-            >
-              <svg viewBox="0 0 36 24" class="h-3.5 w-4" aria-hidden="true">
-                <rect x="3" y="8" width="30" height="13" rx="3" fill="#8b857b" stroke="#5a554f" stroke-width="1.3" />
-                <rect x="5.5" y="10" width="25" height="6.5" rx="1.8" fill="#e5d7be" />
-                <g id="fa-litter-mess" opacity="0"><circle cx="12" cy="13.5" r="2.2" fill="#8a6b48" /><circle cx="22.5" cy="12.8" r="2.4" fill="#7c5e3c" /></g>
-              </svg>
-              <span class="w-4 h-0.5 rounded-full bg-[var(--line)] overflow-hidden"><span id="fa-litter-bar" class="block h-full bg-[#67c296] transition-all duration-300" style="width: 90%;"></span></span>
-            </button>
-            <button
-              type="button"
-              id="fa-station-laser"
-              class="h-7 w-7 rounded-lg border border-[var(--line)] bg-[var(--card)]/90 hover:border-red-500 inline-flex items-center justify-center cursor-pointer shrink-0 text-xs transition-colors"
-              title="Toggle Red Laser Pointer Toy (shortcut: L)"
-              aria-label="Toggle laser toy"
-            >🔴</button>
-            <button
-              type="button"
-              id="fa-station-yarn"
-              class="h-7 w-7 rounded-lg border border-[var(--line)] bg-[var(--card)]/90 hover:border-[var(--accent)] inline-flex items-center justify-center cursor-pointer shrink-0 text-xs transition-colors"
-              title="Drop &amp; toss a real-physics Yarn Ball Toy"
-              aria-label="Drop yarn ball"
-            >🧶</button>
-            <button
-              type="button"
-              id="fa-station-box"
-              class="h-7 w-7 rounded-lg border border-[var(--line)] bg-[var(--card)]/90 hover:border-[var(--accent)] inline-flex items-center justify-center cursor-pointer shrink-0 text-xs transition-colors"
-              title="Drop a Cardboard Box Trap (if I fits, I sits!)"
-              aria-label="Drop cardboard box"
-            >📦</button>
+            <!-- Row 1: Care (Food, Water, Litter) -->
+            <div class="flex items-center gap-1">
+              <button
+                type="button"
+                id="fa-station-food"
+                class="h-6 w-6 rounded-lg border border-[var(--line)] bg-[var(--surface)]/90 hover:border-[var(--accent)] inline-flex flex-col items-center justify-center gap-0.5 cursor-pointer shrink-0 transition-colors"
+                title="Feed Noir — Click to refill kibble &amp; fish!"
+                aria-label="Feed Noir"
+              >
+                <svg viewBox="0 0 36 24" class="h-3 w-3.5" aria-hidden="true">
+                  <path d="M4 11 L32 11 L29 21 Q18 23 7 21 Z" fill="#c9673b" stroke="#843e2b" stroke-width="1.3" />
+                  <ellipse cx="18" cy="11" rx="14" ry="3.2" fill="#5e3620" />
+                  <g id="fa-food-pile"><circle cx="13" cy="10.2" r="2.3" fill="#e6b877" /><circle cx="18.5" cy="9.4" r="2.4" fill="#d9a15b" /><circle cx="23.5" cy="10.4" r="2.1" fill="#e6b877" /></g>
+                </svg>
+                <span class="w-4 h-0.5 rounded-full bg-[var(--line)] overflow-hidden"><span id="fa-food-bar" class="block h-full bg-[#e5b84b] transition-all duration-300" style="width: 85%;"></span></span>
+              </button>
+              <button
+                type="button"
+                id="fa-station-water"
+                class="h-6 w-6 rounded-lg border border-[var(--line)] bg-[var(--surface)]/90 hover:border-[var(--accent)] inline-flex flex-col items-center justify-center gap-0.5 cursor-pointer shrink-0 transition-colors"
+                title="Refill Water Dish"
+                aria-label="Refill Water Dish"
+              >
+                <svg viewBox="0 0 36 24" class="h-3 w-3.5" aria-hidden="true">
+                  <path d="M4 11 L32 11 L29 21 Q18 23 7 21 Z" fill="#5a82b8" stroke="#3c5b85" stroke-width="1.3" />
+                  <ellipse cx="18" cy="11" rx="14" ry="3.2" fill="#2c4463" />
+                  <g id="fa-water-pool"><ellipse cx="18" cy="11" rx="12.5" ry="2.6" fill="#bce0fb" /></g>
+                </svg>
+                <span class="w-4 h-0.5 rounded-full bg-[var(--line)] overflow-hidden"><span id="fa-water-bar" class="block h-full bg-[#5aa9e6] transition-all duration-300" style="width: 85%;"></span></span>
+              </button>
+              <button
+                type="button"
+                id="fa-station-litter"
+                class="h-6 w-6 rounded-lg border border-[var(--line)] bg-[var(--surface)]/90 hover:border-[var(--accent)] inline-flex flex-col items-center justify-center gap-0.5 cursor-pointer shrink-0 transition-colors"
+                title="Scoop &amp; Clean Litter Box"
+                aria-label="Scoop Litter Box"
+              >
+                <svg viewBox="0 0 36 24" class="h-3 w-3.5" aria-hidden="true">
+                  <rect x="3" y="8" width="30" height="13" rx="3" fill="#8b857b" stroke="#5a554f" stroke-width="1.3" />
+                  <rect x="5.5" y="10" width="25" height="6.5" rx="1.8" fill="#e5d7be" />
+                  <g id="fa-litter-mess" opacity="0"><circle cx="12" cy="13.5" r="2.2" fill="#8a6b48" /><circle cx="22.5" cy="12.8" r="2.4" fill="#7c5e3c" /></g>
+                </svg>
+                <span class="w-4 h-0.5 rounded-full bg-[var(--line)] overflow-hidden"><span id="fa-litter-bar" class="block h-full bg-[#67c296] transition-all duration-300" style="width: 90%;"></span></span>
+              </button>
+            </div>
+            <!-- Row 2: Toys (Laser, Yarn, Box) -->
+            <div class="flex items-center gap-1">
+              <button
+                type="button"
+                id="fa-station-laser"
+                class="h-6 w-6 rounded-lg border border-[var(--line)] bg-[var(--surface)]/90 hover:border-red-500 inline-flex items-center justify-center cursor-pointer shrink-0 text-[11px] transition-colors"
+                title="Toggle Red Laser Pointer Toy (shortcut: L)"
+                aria-label="Toggle laser toy"
+              >🔴</button>
+              <button
+                type="button"
+                id="fa-station-yarn"
+                class="h-6 w-6 rounded-lg border border-[var(--line)] bg-[var(--surface)]/90 hover:border-[var(--accent)] inline-flex items-center justify-center cursor-pointer shrink-0 text-[11px] transition-colors"
+                title="Drop &amp; toss a real-physics Yarn Ball Toy"
+                aria-label="Drop yarn ball"
+              >🧶</button>
+              <button
+                type="button"
+                id="fa-station-box"
+                class="h-6 w-6 rounded-lg border border-[var(--line)] bg-[var(--surface)]/90 hover:border-[var(--accent)] inline-flex items-center justify-center cursor-pointer shrink-0 text-[11px] transition-colors"
+                title="Drop a Cardboard Box Trap (if I fits, I sits!)"
+                aria-label="Drop cardboard box"
+              >📦</button>
+            </div>
           </div>
+        </div>
+        <!-- 1-Tap Trick Bar (Actions only — Care & Toys live in the Playground corner!) -->
+        <div class="px-2 py-1 border-t border-[var(--line)]/70 bg-[var(--surface)]/65 flex items-center gap-1 overflow-x-auto no-scrollbar text-[10.5px]">
           <button type="button" data-arena-act="thinking" class="h-7 px-2 rounded-lg border border-[var(--line)] bg-[var(--card)] hover:border-[var(--accent)] text-[var(--text)] hover:text-[var(--ink)] cursor-pointer shrink-0" title="Thinking pose">💭 <span class="hidden sm:inline">Think</span></button>
           <button type="button" data-arena-act="blep" class="h-7 px-2 rounded-lg border border-[var(--line)] bg-[var(--card)] hover:border-[var(--accent)] text-[var(--text)] hover:text-[var(--ink)] cursor-pointer shrink-0" title="Blep tongue">😛 <span class="hidden sm:inline">Blep</span></button>
           <button type="button" data-arena-act="show_beans" class="h-7 px-2 rounded-lg border border-[var(--line)] bg-[var(--card)] hover:border-[var(--accent)] text-[var(--text)] hover:text-[var(--ink)] cursor-pointer shrink-0" title="Show toe beans">🐾 <span class="hidden sm:inline">Beans</span></button>
@@ -1273,7 +1280,7 @@ import { SITE } from '../data/site';
               <button
                 type="button"
                 id="fa-stop"
-                class="hidden h-9 w-9 rounded-full bg-red-600 hover:bg-red-700 text-white inline-flex items-center justify-center cursor-pointer shrink-0 transition-colors"
+                class="hidden h-9 w-9 rounded-full bg-red-600 hover:bg-red-700 text-white items-center justify-center cursor-pointer shrink-0 transition-colors"
                 aria-label="Stop generating"
                 title="Stop generating"
               >
@@ -1533,7 +1540,7 @@ import { SITE } from '../data/site';
 <script>
   import { attachVoiceController } from '../lib/voiceInput';
   import { runTextAssist, getPageAwareStarters, type TextAssistAction } from '../lib/textAssist';
-  import { isSpeechSupported, toggleSpeakText, speakForCall, isSpeaking, stopSpeaking, configureServerTts, type SpeechProgress } from '../lib/speechOut';
+  import { isSpeechSupported, toggleSpeakText, speakForCall, speakSegments, onSpeechStop, isSpeaking, stopSpeaking, configureServerTts, type SpeechProgress } from '../lib/speechOut';
   import { ChangeHistory } from '../lib/changeTracker';
   import { mountCrystallizeCard } from '../lib/crystallizeCard';
   import { PhysicsEngine, PHYSICS } from '../lib/kitty/PhysicsEngine';
@@ -2602,7 +2609,7 @@ import { SITE } from '../data/site';
   let careDockOn = storedCareDock !== null ? storedCareDock === '1' : !isPhone();
 
   function applyCareDockUI() {
-    // Nested inside #fa-stage-original so it shows ONLY in Original Playground mode (never Compact or page overlay)!
+    // Nested inside #fa-stage-arena corner so it shows ONLY in Original Playground mode (2 compact rows: Care + Toys)!
     careStationEl?.classList.toggle('hidden', !careDockOn);
     careStationEl?.classList.toggle('flex', careDockOn);
     if (careDockToggleBtn) {
@@ -2612,6 +2619,8 @@ import { SITE } from '../data/site';
       careDockToggleBtn.classList.toggle('bg-[var(--accent-tint)]', careDockOn);
     }
   }
+  careStationEl?.addEventListener('pointerdown', (e) => e.stopPropagation());
+  careStationEl?.addEventListener('click', (e) => e.stopPropagation());
   careDockToggleBtn?.addEventListener('click', () => {
     careDockOn = !careDockOn;
     try { localStorage.setItem(CARE_DOCK_KEY, careDockOn ? '1' : '0'); } catch {}
@@ -3264,21 +3273,24 @@ import { SITE } from '../data/site';
   }
 
   let yarnBrushTimer = 0;
+  let yarnPerchNodeId: string | null = null;
+  let yarnPerchTimer = 0;
+  let yarnJumpTargetNodeId: string | null = null;
+  let yarnSubAction: 'approach' | 'perch' | 'jump_node' = 'approach';
 
   function pickNextYarnTarget(): boolean {
     const kg = (window as any).__kgYarn;
     if (!kg?.isEnabled?.()) return false;
-    const reachable = kg.getReachableTargets?.(floorY() + catH, 290) || [];
-    const vis = reachable.length ? reachable : (kg.getVisibleNodes?.() || []);
-    if (!vis.length) return false;
-    const pool = vis.filter((n: any) => n.id !== yarnTargetId);
-    const pickPool = pool.length ? pool : vis;
-    // Prefer closest reachable yarn nodes/lines so Noir stays super active!
-    const topSlice = pickPool.slice(0, Math.min(8, pickPool.length));
+    const platforms = kg.getNodePlatforms?.() || [];
+    const reachable = platforms.length ? platforms : (kg.getReachableTargets?.(floorY() + catH, 320) || kg.getVisibleNodes?.() || []);
+    if (!reachable.length) return false;
+    const pool = reachable.filter((n: any) => n.id !== yarnTargetId && n.id !== yarnPerchNodeId);
+    const pickPool = pool.length ? pool : reachable;
+    const topSlice = pickPool.slice(0, Math.min(10, pickPool.length));
     const pick = topSlice[Math.floor(Math.random() * topSlice.length)];
     yarnTargetId = pick.id;
     yarnTargetX = pick.vpX - catW / 2;
-    yarnTargetY = pick.vpY - catH * 0.6;
+    yarnTargetY = pick.vpY - (pick.r || 8) - catH + 6;
     return true;
   }
 
@@ -3308,6 +3320,11 @@ import { SITE } from '../data/site';
     launcher.classList.remove('cat-head-tilt', 'cat-curious', 'cat-flip');
     setCatTilt(0);
     isHappy = false;
+    if (next !== 'yarn_play') {
+      yarnPerchNodeId = null;
+      yarnJumpTargetNodeId = null;
+      yarnSubAction = 'approach';
+    }
     behavior = next;
 
     if (next === 'cling_cursor') {
@@ -3455,12 +3472,16 @@ import { SITE } from '../data/site';
       // Never teleport off an elevated card when starting yarn play
       climbTarget = null;
       stairQueue = [];
-      moveSpeed = 285 + Math.random() * 85;
-      yarnSwatsLeft = 6 + Math.floor(Math.random() * 6);
+      yarnPerchNodeId = null;
+      yarnJumpTargetNodeId = null;
+      yarnSubAction = 'approach';
+      yarnPerchTimer = 0;
+      moveSpeed = 240 + Math.random() * 65;
+      yarnSwatsLeft = 5 + Math.floor(Math.random() * 5);
       yarnSwatCooldown = 0;
       yarnBrushTimer = 0;
-      stateTimer = 11;
-      showEmote(Math.random() < 0.5 ? '🧶 *yarn ball!*' : '🧶 *swat mode!*', 1400);
+      stateTimer = 14;
+      showEmote(Math.random() < 0.5 ? '🧶 *pounce graph!*' : '🧶 *play time!*', 1400);
     } else if (next === 'stair_step') {
       syncBodyFromLegacy();
       const surfaces = refreshLedges(true);
@@ -4239,9 +4260,10 @@ import { SITE } from '../data/site';
       }
     }
 
-    // Fixed-Timestep 2.5D Physics Step (strictly downward gravity, solid multi-platform landing, edge drop-off!)
+    // Fixed-Timestep 2.5D Physics Step (strictly downward gravity; graph-node perch tracks live node motion!)
     let renderAlpha = 1;
-    if (!isDragging) {
+    const isPerchedOnGraph = !isWindowOpen && !isDragging && behavior === 'yarn_play' && yarnPerchNodeId !== null;
+    if (!isDragging && !isPerchedOnGraph) {
       syncBodyFromLegacy();
       const { alpha, result } = kittyPhysics.advance(
         dt,
@@ -4529,17 +4551,124 @@ import { SITE } from '../data/site';
         }
       } else if (behavior === 'yarn_play') {
         const kg = (window as any).__kgYarn;
-        if (!kg?.isEnabled?.() || stateTimer <= 0 || yarnSwatsLeft <= 0 || energy < 15) {
+        if (isWindowOpen || !kg?.isEnabled?.() || stateTimer <= 0 || yarnSwatsLeft <= 0 || energy < 14) {
+          yarnPerchNodeId = null;
+          yarnJumpTargetNodeId = null;
+          yarnSubAction = 'approach';
           useDiagonal3Q = false;
           setCatTilt(0);
-          if (catY < floorY() - 24) startBehavior('hop_down');
-          else chooseNextState();
+          if (catY < floorY() - 24) {
+            onGround = false;
+            body.onGround = false;
+            startBehavior('hop_down');
+          } else chooseNextState();
+        } else if (yarnSubAction === 'perch' && yarnPerchNodeId) {
+          const live = kg.perchOnNode?.(yarnPerchNodeId);
+          if (!live) {
+            yarnPerchNodeId = null;
+            yarnSubAction = 'approach';
+            onGround = false;
+            body.onGround = false;
+          } else {
+            catX = Math.max(b.minX, Math.min(b.maxX, live.vpX - catW / 2));
+            catY = Math.max(b.minY, Math.min(b.maxY, live.vpY - (live.r || 8) - catH + 6));
+            vx = 0; vy = 0;
+            onGround = true;
+            body.x = catX; body.y = catY; body.prevX = catX; body.prevY = catY; body.vx = 0; body.vy = 0; body.onGround = true;
+            yarnPerchTimer -= dt;
+            if (yarnPerchTimer <= 0) {
+              const nbs = kg.getNeighbors?.(yarnPerchNodeId) || [];
+              const platforms = (kg.getNodePlatforms?.() || []).filter((p: any) => p.id !== yarnPerchNodeId);
+              const roll = Math.random();
+              if (roll < 0.38 && (nbs.length || platforms.length)) {
+                // Jump cleanly onto a connected (or nearby) graph node!
+                const candidates = (nbs.length ? nbs : platforms).filter((p: any) => {
+                  const dyJump = (p.vpY - (p.r || 8) - catH + 6) - catY;
+                  const dxJump = Math.abs((p.vpX - catW / 2) - catX);
+                  return dxJump < 260 && dyJump > -240 && dyJump < 240;
+                });
+                const nextNode = candidates.length ? candidates[Math.floor(Math.random() * candidates.length)] : null;
+                if (nextNode) {
+                  const tx = nextNode.vpX - catW / 2;
+                  const ty = nextNode.vpY - (nextNode.r || 8) - catH + 6;
+                  const flight = Math.max(0.36, Math.min(0.68, Math.hypot(tx - catX, ty - catY) / 360));
+                  yarnPerchNodeId = null;
+                  yarnJumpTargetNodeId = nextNode.id;
+                  yarnTargetId = nextNode.id;
+                  yarnSubAction = 'jump_node';
+                  onGround = false;
+                  body.onGround = false;
+                  fallStartY = catY;
+                  flipTriggered = false;
+                  vx = (tx - catX) / flight;
+                  vy = (ty - catY - 0.5 * GRAVITY * flight * flight) / flight;
+                  body.vx = vx; body.vy = vy;
+                  launcher?.classList.toggle('cat-facing-left', vx < 0);
+                  showEmote('🧶 *hop!*', 850);
+                } else {
+                  yarnPerchTimer = 0.8;
+                }
+              } else if (roll < 0.72) {
+                // Bite & gently tug a connected yarn line!
+                const pullDir = launcher?.classList.contains('cat-facing-left') ? -1 : 1;
+                kg.tugConnectedEdge?.(yarnPerchNodeId, catX + catW / 2 + pullDir * 24, catY + catH * 0.78);
+                setCatTilt(pullDir * 8);
+                yarnSwatsLeft--;
+                kittyBrain.recordPlay();
+                yarnPerchTimer = 1.0 + Math.random() * 0.7;
+                const bites = ['*nom!* 🧶', '*tug tug!*', '*chomp line!*'];
+                showEmote(bites[Math.floor(Math.random() * bites.length)], 950);
+              } else {
+                // Strike / bat a neighbor node with paw!
+                const targetNb = nbs.length ? nbs[Math.floor(Math.random() * nbs.length)] : null;
+                if (targetNb) {
+                  kg.swatNode?.(targetNb.id, (Math.random() - 0.5) * 2, -0.6, 12);
+                } else {
+                  kg.swatNode?.(yarnPerchNodeId, (Math.random() - 0.5) * 2, 0.5, 9);
+                }
+                setCatTilt(0);
+                triggerLandSquash();
+                yarnSwatsLeft--;
+                kittyBrain.recordPlay();
+                yarnPerchTimer = 1.0 + Math.random() * 0.7;
+                const bats = ['*bap bap!*', '*strike!* 🧶', '*paw swipe!*'];
+                showEmote(bats[Math.floor(Math.random() * bats.length)], 950);
+              }
+            }
+          }
+        } else if (yarnSubAction === 'jump_node' && yarnJumpTargetNodeId) {
+          const live = kg.getNodePos?.(yarnJumpTargetNodeId);
+          if (live) {
+            const tx = live.vpX - catW / 2;
+            const ty = live.vpY - 8 - catH + 6;
+            if (vy >= -40 && Math.abs(catX - tx) < 38 && Math.abs(catY - ty) < 34) {
+              yarnPerchNodeId = yarnJumpTargetNodeId;
+              yarnJumpTargetNodeId = null;
+              yarnSubAction = 'perch';
+              yarnPerchTimer = 1.0 + Math.random() * 0.8;
+              onGround = true; body.onGround = true;
+              vx = 0; vy = 0; body.vx = 0; body.vy = 0;
+              catX = tx; catY = ty;
+              triggerLandSquash();
+              kg.swatNode?.(yarnPerchNodeId, 0, 1, 5);
+              showEmote('*perched!* 🐾', 850);
+            } else if (onGround && vy >= 0) {
+              // Missed node and landed on floor — try another approach cleanly
+              yarnJumpTargetNodeId = null;
+              yarnSubAction = 'approach';
+              pickNextYarnTarget();
+            }
+          } else {
+            yarnJumpTargetNodeId = null;
+            yarnSubAction = 'approach';
+          }
         } else {
+          // Approach a reachable graph node from the floor
           if (yarnTargetId) {
             const live = kg.getNodePos?.(yarnTargetId);
             if (live) {
               yarnTargetX = live.vpX - catW / 2;
-              yarnTargetY = live.vpY - catH * 0.6;
+              yarnTargetY = live.vpY - 8 - catH + 6;
             }
           }
           const dx = yarnTargetX - catX;
@@ -4548,34 +4677,35 @@ import { SITE } from '../data/site';
           yarnSwatCooldown = Math.max(0, yarnSwatCooldown - dt);
           yarnBrushTimer = Math.max(0, yarnBrushTimer - dt);
 
-          // Continuously twang any graph line Noir brushes past!
           if (yarnBrushTimer <= 0) {
-            yarnBrushTimer = 0.14;
-            kg.pluckAt?.(catX + catW / 2, catY + catH * 0.55, vx * 0.08 + (Math.random() - 0.5) * 6, vy * 0.08 - 4);
+            yarnBrushTimer = 0.22;
+            kg.pluckAt?.(catX + catW / 2, catY + catH * 0.65, vx * 0.06, -2);
           }
 
-          // Physically leap up to swat high graph nodes instead of floating in mid-air!
-          if (absDx < 85 && dy < -40 && dy > -320 && onGround && yarnSwatCooldown <= 0) {
+          if (absDx < 95 && dy < -30 && dy > -310 && onGround && yarnSwatCooldown <= 0 && yarnTargetId) {
+            const flight = Math.max(0.42, Math.min(0.75, Math.hypot(dx, dy) / 360));
+            yarnJumpTargetNodeId = yarnTargetId;
+            yarnSubAction = 'jump_node';
             onGround = false;
             body.onGround = false;
             fallStartY = catY;
             flipTriggered = false;
-            vx = Math.max(-210, Math.min(210, dx * 2.2));
-            vy = -Math.sqrt(2 * GRAVITY * Math.min(315, Math.abs(dy) + 32));
-            yarnSwatCooldown = 0.36;
-            showEmote('🧶 *leap swat!*', 950);
-          } else if (Math.hypot(dx, dy) < 76 && yarnSwatCooldown <= 0) {
-            const angle = Math.random() * Math.PI * 2;
-            const sx = Math.cos(angle);
-            const sy = Math.sin(angle);
-            if (yarnTargetId) kg.swatNode?.(yarnTargetId, sx, sy, 18 + Math.random() * 10);
-            kg.pluckAt?.(catX + catW / 2, catY + catH * 0.6, sx * 14, sy * 14);
+            vx = dx / flight;
+            vy = (dy - 0.5 * GRAVITY * flight * flight) / flight;
+            body.vx = vx; body.vy = vy;
+            yarnSwatCooldown = 0.45;
+            showEmote('🧶 *leap!*', 850);
+          } else if (Math.hypot(dx, dy) < 62 && yarnSwatCooldown <= 0) {
+            if (yarnTargetId) {
+              kg.swatNode?.(yarnTargetId, (Math.random() - 0.5) * 2, -0.5, 11);
+              kg.tugConnectedEdge?.(yarnTargetId, catX + catW / 2, catY + catH * 0.72);
+            }
             yarnSwatsLeft--;
-            yarnSwatCooldown = 0.28;
+            yarnSwatCooldown = 0.4;
             kittyBrain.recordPlay();
             triggerLandSquash();
-            const emotes = ['🧶 *swat!*', '*bats yarn!*', '*tangles line!*', 'whee~ 🧶', '*bap bap!*'];
-            showEmote(emotes[Math.floor(Math.random() * emotes.length)], 950);
+            const emotes = ['*chase!* 🧶', '*strike!*', '*nom!* 🧶', '*bap bap!*'];
+            showEmote(emotes[Math.floor(Math.random() * emotes.length)], 900);
             pickNextYarnTarget();
           }
         }
@@ -6236,13 +6366,7 @@ import { SITE } from '../data/site';
           });
           listenBtn.setAttribute('aria-pressed', 'false');
           listenBtn.addEventListener('click', () => {
-            const started = toggleSpeakText(
-              text,
-              listenBtn,
-              '🔊 Listen',
-              clearActiveSpeechHighlight,
-              (p) => highlightSpeechProgress(body, p)
-            );
+            const started = speakBodyWithSyncedHighlight(body, text, { btn: listenBtn, defaultLabel: '🔊 Listen' });
             if (started) narrate('🐾 Reading aloud… tap ⏹ Stop anytime.', 'speaking');
           });
           actions.append(listenBtn);
@@ -6298,23 +6422,23 @@ import { SITE } from '../data/site';
   }
 
   // -------------------------------------------------------------------------
-  // Live Karaoke Speech Highlighter (Sentence + Word Tracking for Listen, Talk Back & Call Mode)
+  // 1:1 Sentence-Synced Karaoke Highlighter (Zero Drift · Guaranteed Stop Cleanup)
   // -------------------------------------------------------------------------
   let activeSpeechBodyEl: HTMLElement | null = null;
   let lastBubbleBodyEl: HTMLElement | null = null;
 
   function clearActiveSpeechHighlight() {
-    if (activeSpeechBodyEl) {
-      activeSpeechBodyEl.querySelectorAll('.is-reading').forEach((el) => el.classList.remove('is-reading'));
-      activeSpeechBodyEl = null;
-    }
+    document.querySelectorAll('.fa-speak-seg.is-reading, .fa-speak-word.is-reading').forEach((el) => el.classList.remove('is-reading'));
+    activeSpeechBodyEl = null;
   }
+  onSpeechStop(clearActiveSpeechHighlight);
 
-  function prepareBubbleForSpeechHighlight(bodyEl: HTMLElement | null): number {
-    if (!bodyEl || typeof document.createTreeWalker !== 'function') return 0;
-    const cached = Number(bodyEl.dataset?.speechTotal || 0);
-    if (cached > 0) return cached;
-    let cursor = 0;
+  function prepareBubbleForSpeechHighlight(bodyEl: HTMLElement | null): { segEls: HTMLElement[]; segTexts: string[] } {
+    if (!bodyEl || typeof document.createTreeWalker !== 'function') return { segEls: [], segTexts: [] };
+    if (bodyEl.dataset?.speechWrapped === '1') {
+      const existing = Array.from(bodyEl.querySelectorAll<HTMLElement>('.fa-speak-seg'));
+      return { segEls: existing, segTexts: existing.map((el) => (el.textContent || '').trim()) };
+    }
     const textNodes: Text[] = [];
     const walker = document.createTreeWalker(bodyEl, 4 /* NodeFilter.SHOW_TEXT */);
     let node: Node | null;
@@ -6323,66 +6447,94 @@ import { SITE } from '../data/site';
       if (!parent || parent.closest('pre, code, .fa-speak-seg')) continue;
       if ((node.nodeValue || '').trim()) textNodes.push(node as Text);
     }
+    const segEls: HTMLElement[] = [];
+    const segTexts: string[] = [];
     for (const tn of textNodes) {
       const raw = tn.nodeValue || '';
       const segs = raw.match(/[^.!?。！？\n]+[.!?。！？\n]*/g) || [raw];
       const frag = document.createDocumentFragment();
       for (const seg of segs) {
-        if (!seg) continue;
+        const trimmed = seg.trim();
+        if (!trimmed) {
+          frag.appendChild(document.createTextNode(seg));
+          continue;
+        }
         const segEl = document.createElement('span');
         segEl.className = 'fa-speak-seg';
-        const sStart = cursor;
-        const tokens = seg.match(/(\S+|\s+)/g) || [seg];
+        let localCursor = 0;
+        const leadSpaces = seg.length - seg.trimStart().length;
+        if (leadSpaces > 0) segEl.appendChild(document.createTextNode(seg.slice(0, leadSpaces)));
+        const inner = seg.slice(leadSpaces);
+        const tokens = inner.match(/(\S+|\s+)/g) || [inner];
         for (const tok of tokens) {
           if (/^\s+$/.test(tok)) {
             segEl.appendChild(document.createTextNode(tok));
-            cursor += 1;
+            localCursor += tok.length;
           } else {
             const wEl = document.createElement('span');
             wEl.className = 'fa-speak-word';
-            wEl.dataset.wStart = String(cursor);
-            wEl.dataset.wEnd = String(cursor + tok.length);
+            wEl.dataset.wLocalStart = String(localCursor);
+            wEl.dataset.wLocalEnd = String(localCursor + tok.length);
             wEl.textContent = tok;
             segEl.appendChild(wEl);
-            cursor += tok.length;
+            localCursor += tok.length;
           }
         }
-        segEl.dataset.sStart = String(sStart);
-        segEl.dataset.sEnd = String(cursor);
         frag.appendChild(segEl);
+        segEls.push(segEl);
+        segTexts.push(trimmed);
       }
       tn.parentNode?.replaceChild(frag, tn);
     }
-    if (bodyEl.dataset) bodyEl.dataset.speechTotal = String(cursor);
-    return cursor;
+    if (bodyEl.dataset) bodyEl.dataset.speechWrapped = '1';
+    return { segEls, segTexts };
   }
 
-  function highlightSpeechProgress(bodyEl: HTMLElement | null, p: SpeechProgress) {
-    if (!bodyEl) return;
+  function highlightSegmentAndWord(bodyEl: HTMLElement, segEls: HTMLElement[], idx: number, charIndex?: number) {
     if (activeSpeechBodyEl && activeSpeechBodyEl !== bodyEl) clearActiveSpeechHighlight();
-    const total = prepareBubbleForSpeechHighlight(bodyEl);
-    if (!total) return;
     activeSpeechBodyEl = bodyEl;
-    const pos = Math.min(total - 1, Math.max(0, Math.floor(p.ratio * total)));
     bodyEl.querySelectorAll('.is-reading').forEach((el) => el.classList.remove('is-reading'));
-    let activeSeg: HTMLElement | null = null;
-    bodyEl.querySelectorAll<HTMLElement>('.fa-speak-seg').forEach((seg) => {
-      const s0 = Number(seg.dataset.sStart || 0);
-      const s1 = Number(seg.dataset.sEnd || 0);
-      if (pos >= s0 && pos < s1) {
-        seg.classList.add('is-reading');
-        activeSeg = seg;
-      }
-    });
-    if (activeSeg) {
-      const segWords = (activeSeg as HTMLElement).querySelectorAll<HTMLElement>('.fa-speak-word');
-      segWords.forEach((w) => {
-        const w0 = Number(w.dataset.wStart || 0);
-        const w1 = Number(w.dataset.wEnd || 0);
-        if (pos >= w0 && pos <= w1) w.classList.add('is-reading');
+    const seg = segEls[idx];
+    if (!seg) return;
+    seg.classList.add('is-reading');
+    if (typeof charIndex === 'number' && charIndex >= 0) {
+      const words = seg.querySelectorAll<HTMLElement>('.fa-speak-word');
+      words.forEach((w) => {
+        const w0 = Number(w.dataset.wLocalStart || 0);
+        const w1 = Number(w.dataset.wLocalEnd || 0);
+        if (charIndex >= w0 && charIndex < w1) w.classList.add('is-reading');
       });
-      try { (activeSeg as HTMLElement).scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch {}
     }
+    try { seg.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch {}
+  }
+
+  function speakBodyWithSyncedHighlight(
+    bodyEl: HTMLElement | null,
+    fallbackText: string,
+    opts: { btn?: HTMLButtonElement | null; defaultLabel?: string; isCall?: boolean; onEnd?: () => void }
+  ): boolean {
+    if (!bodyEl) {
+      return opts.isCall
+        ? speakForCall(fallbackText, opts.onEnd)
+        : toggleSpeakText(fallbackText, opts.btn, opts.defaultLabel, opts.onEnd);
+    }
+    const { segEls, segTexts } = prepareBubbleForSpeechHighlight(bodyEl);
+    if (!segTexts.length) {
+      return opts.isCall
+        ? speakForCall(fallbackText, opts.onEnd)
+        : toggleSpeakText(fallbackText, opts.btn, opts.defaultLabel, opts.onEnd);
+    }
+    return speakSegments(segTexts, {
+      btn: opts.btn,
+      defaultLabel: opts.defaultLabel,
+      isCall: opts.isCall,
+      onSegmentStart: (idx) => highlightSegmentAndWord(bodyEl, segEls, idx),
+      onWordBoundary: (idx, charIdx) => highlightSegmentAndWord(bodyEl, segEls, idx, charIdx),
+      onEnd: () => {
+        clearActiveSpeechHighlight();
+        opts.onEnd?.();
+      },
+    });
   }
 
   function highlightFreshStreamToken(bodyDiv: HTMLElement | null, chunk: string) {
@@ -6507,8 +6659,14 @@ import { SITE } from '../data/site';
     if (!retryOpts?.isRetry && pendingImage) {
       setPendingImage(null);
     }
-    if (sendBtn) sendBtn.classList.add('hidden');
-    stopBtn?.classList.remove('hidden');
+    if (sendBtn) {
+      sendBtn.classList.add('hidden');
+      sendBtn.classList.remove('inline-flex');
+    }
+    if (stopBtn) {
+      stopBtn.classList.remove('hidden');
+      stopBtn.classList.add('inline-flex');
+    }
 
     const activeCtx = retryOpts?.isRetry ? (retryOpts.retryCtx ?? null) : attachedCtx;
     if (!retryOpts?.isRetry && activeCtx) setAttachedContext(null);
@@ -6580,21 +6738,19 @@ import { SITE } from '../data/site';
             if (callModeActive) {
               updateCallUI('speaking', reply.slice(0, 96));
               startBargeInMonitor();
-              const spoke = speakForCall(
-                reply,
-                () => {
-                  clearActiveSpeechHighlight();
+              const spoke = speakBodyWithSyncedHighlight(spokeBody, reply, {
+                isCall: true,
+                onEnd: () => {
                   stopBargeInMonitor();
                   if (callModeActive && callState === 'speaking') startCallListening();
                 },
-                (p) => highlightSpeechProgress(spokeBody, p)
-              );
+              });
               if (!spoke) {
                 stopBargeInMonitor();
                 callRetryTimer = window.setTimeout(() => { if (callModeActive) startCallListening(); }, 600);
               }
             } else if (autoSpeakEnabled) {
-              toggleSpeakText(reply, null, '🔊 Listen', clearActiveSpeechHighlight, (p) => highlightSpeechProgress(spokeBody, p));
+              speakBodyWithSyncedHighlight(spokeBody, reply, { defaultLabel: '🔊 Listen' });
             }
             narrate('🐾 Purr~ Done!', 'happy');
           } else {
@@ -6639,21 +6795,19 @@ import { SITE } from '../data/site';
             if (callModeActive) {
               updateCallUI('speaking', reply.slice(0, 96));
               startBargeInMonitor();
-              const spoke = speakForCall(
-                reply,
-                () => {
-                  clearActiveSpeechHighlight();
+              const spoke = speakBodyWithSyncedHighlight(spokeBody, reply, {
+                isCall: true,
+                onEnd: () => {
                   stopBargeInMonitor();
                   if (callModeActive && callState === 'speaking') startCallListening();
                 },
-                (p) => highlightSpeechProgress(spokeBody, p)
-              );
+              });
               if (!spoke) {
                 stopBargeInMonitor();
                 callRetryTimer = window.setTimeout(() => { if (callModeActive) startCallListening(); }, 600);
               }
             } else if (autoSpeakEnabled) {
-              toggleSpeakText(reply, null, '🔊 Listen', clearActiveSpeechHighlight, (p) => highlightSpeechProgress(spokeBody, p));
+              speakBodyWithSyncedHighlight(spokeBody, reply, { defaultLabel: '🔊 Listen' });
             }
             narrate('🐾 Purr~ All answered!', 'happy');
           }
@@ -6677,8 +6831,12 @@ import { SITE } from '../data/site';
       if (sendBtn) {
         sendBtn.disabled = false;
         sendBtn.classList.remove('hidden');
+        sendBtn.classList.add('inline-flex');
       }
-      stopBtn?.classList.add('hidden');
+      if (stopBtn) {
+        stopBtn.classList.add('hidden');
+        stopBtn.classList.remove('inline-flex');
+      }
       if (messagesEl) messagesEl.scrollTop = messagesEl.scrollHeight;
     }
   }

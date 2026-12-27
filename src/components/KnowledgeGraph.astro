@@ -173,11 +173,10 @@ const { focusNodeId = '', height = '72vh', compact = false } = Astro.props;
     let dragStart = { x: 0, y: 0 };
     let searchTerm = '';
 
-    // Kitty Yarn Ball Play FX (swat ripples, sparks, batted-node glow & twanging wavy yarn strings!)
+    // Subtle Kitty Yarn FX (delicate ripple, gentle string twang & active tugged edge — no messy neon bursts!)
     const yarnRipples: { x: number; y: number; r: number; life: number; color: string }[] = [];
-    const yarnSparks: { x: number; y: number; vx: number; vy: number; life: number; color: string }[] = [];
-    const battedNodes = new Map<any, number>();
     const pluckedEdges = new Map<any, { amp: number; phase: number; life: number }>();
+    let tuggedEdge: { edge: any; pullX: number; pullY: number; life: number } | null = null;
 
     function pointToSegmentDist(px: number, py: number, x1: number, y1: number, x2: number, y2: number) {
       const dx = x2 - x1;
@@ -320,43 +319,43 @@ const { focusNodeId = '', height = '72vh', compact = false } = Astro.props;
       const focus = hovered || selected;
       const focusSet = focus ? neighbors.get(focus.id) : null;
 
-      // Edges (with vivid multi-harmonic glowing yarn-string twang when Noir swats/plucks them!)
+      // Edges (subtle tactile string twang & gentle tugged bow when Noir bats or bites a line!)
+      if (tuggedEdge) {
+        tuggedEdge.life -= 0.028;
+        if (tuggedEdge.life <= 0) {
+          pluckedEdges.set(tuggedEdge.edge, { amp: 12, phase: 0, life: 0.9 });
+          tuggedEdge = null;
+        }
+      }
       for (const e of edges) {
         if (!activeGroups.has(e.source.group) || !activeGroups.has(e.target.group)) continue;
         const connected = focus && (e.source.id === focus.id || e.target.id === focus.id);
         const pluck = pluckedEdges.get(e);
-        if (pluck && pluck.life > 0) {
+        if (tuggedEdge && tuggedEdge.edge === e) {
+          ctx!.beginPath();
+          ctx!.moveTo(e.source.x, e.source.y);
+          ctx!.quadraticCurveTo(tuggedEdge.pullX, tuggedEdge.pullY, e.target.x, e.target.y);
+          ctx!.strokeStyle = edgeHi;
+          ctx!.lineWidth = 2.0 / scale;
+          ctx!.globalAlpha = 0.92;
+          ctx!.stroke();
+        } else if (pluck && pluck.life > 0) {
+          const mx = (e.source.x + e.target.x) / 2;
+          const my = (e.source.y + e.target.y) / 2;
           const dx = e.target.x - e.source.x;
           const dy = e.target.y - e.source.y;
           const len = Math.hypot(dx, dy) || 1;
-          const nx = -dy / len;
-          const ny = dx / len;
-          const w1 = Math.sin(pluck.phase) * pluck.amp * pluck.life;
-          const w2 = Math.sin(pluck.phase * 1.45 + 1.8) * pluck.amp * 0.78 * pluck.life;
-          const c1x = e.source.x + dx * 0.33 + nx * w1;
-          const c1y = e.source.y + dy * 0.33 + ny * w1;
-          const c2x = e.source.x + dx * 0.67 + nx * w2;
-          const c2y = e.source.y + dy * 0.67 + ny * w2;
-          pluck.phase += 0.58;
-          pluck.life -= 0.014;
+          const wobble = Math.sin(pluck.phase) * pluck.amp * pluck.life;
+          pluck.phase += 0.42;
+          pluck.life -= 0.028;
           if (pluck.life <= 0) pluckedEdges.delete(e);
 
-          // Soft outer glow halo
           ctx!.beginPath();
           ctx!.moveTo(e.source.x, e.source.y);
-          ctx!.bezierCurveTo(c1x, c1y, c2x, c2y, e.target.x, e.target.y);
-          ctx!.strokeStyle = dark ? 'rgba(249,207,74,0.45)' : 'rgba(217,95,43,0.4)';
-          ctx!.lineWidth = 6.2 / scale;
-          ctx!.globalAlpha = Math.max(0, pluck.life);
-          ctx!.stroke();
-
-          // Bright vibrating core string
-          ctx!.beginPath();
-          ctx!.moveTo(e.source.x, e.source.y);
-          ctx!.bezierCurveTo(c1x, c1y, c2x, c2y, e.target.x, e.target.y);
-          ctx!.strokeStyle = dark ? '#fde047' : '#d95f2b';
-          ctx!.lineWidth = 2.8 / scale;
-          ctx!.globalAlpha = 1;
+          ctx!.quadraticCurveTo(mx - (dy / len) * wobble, my + (dx / len) * wobble, e.target.x, e.target.y);
+          ctx!.strokeStyle = edgeHi;
+          ctx!.lineWidth = 2.0 / scale;
+          ctx!.globalAlpha = Math.max(0.25, pluck.life * 0.9);
           ctx!.stroke();
         } else {
           ctx!.beginPath();
@@ -370,11 +369,11 @@ const { focusNodeId = '', height = '72vh', compact = false } = Astro.props;
       }
       ctx!.globalAlpha = 1;
 
-      // Kitty Yarn Swat Double-Ring Ripples
+      // Delicate single-ring swat ripple
       for (let i = yarnRipples.length - 1; i >= 0; i--) {
         const rp = yarnRipples[i];
-        rp.r += 3.2 / scale;
-        rp.life -= 0.024;
+        rp.r += 2.0 / scale;
+        rp.life -= 0.04;
         if (rp.life <= 0) {
           yarnRipples.splice(i, 1);
           continue;
@@ -382,35 +381,9 @@ const { focusNodeId = '', height = '72vh', compact = false } = Astro.props;
         ctx!.beginPath();
         ctx!.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
         ctx!.strokeStyle = rp.color;
-        ctx!.globalAlpha = rp.life * 0.92;
-        ctx!.lineWidth = 2.4 / scale;
+        ctx!.globalAlpha = rp.life * 0.42;
+        ctx!.lineWidth = 1.6 / scale;
         ctx!.stroke();
-
-        ctx!.beginPath();
-        ctx!.arc(rp.x, rp.y, Math.max(2, rp.r * 0.62), 0, Math.PI * 2);
-        ctx!.globalAlpha = rp.life * 0.55;
-        ctx!.lineWidth = 1.4 / scale;
-        ctx!.stroke();
-      }
-      ctx!.globalAlpha = 1;
-
-      // Kitty Paw Sparks
-      for (let i = yarnSparks.length - 1; i >= 0; i--) {
-        const sp = yarnSparks[i];
-        sp.x += sp.vx;
-        sp.y += sp.vy;
-        sp.vx *= 0.94;
-        sp.vy *= 0.94;
-        sp.life -= 0.032;
-        if (sp.life <= 0) {
-          yarnSparks.splice(i, 1);
-          continue;
-        }
-        ctx!.beginPath();
-        ctx!.arc(sp.x, sp.y, (2.6 * sp.life + 1) / scale, 0, Math.PI * 2);
-        ctx!.fillStyle = sp.color;
-        ctx!.globalAlpha = sp.life;
-        ctx!.fill();
       }
       ctx!.globalAlpha = 1;
 
@@ -421,22 +394,8 @@ const { focusNodeId = '', height = '72vh', compact = false } = Astro.props;
         const dimmed = (focusSet && !focusSet.has(n.id)) || (searchTerm && !isMatch);
         const isFocused = focus && focus.id === n.id;
 
-        const glow = battedNodes.get(n) || 0;
-        if (glow > 0) {
-          const nextGlow = glow - 0.022;
-          if (nextGlow <= 0) battedNodes.delete(n);
-          else battedNodes.set(n, nextGlow);
-          ctx!.beginPath();
-          ctx!.arc(n.x, n.y, n.r + (7 * glow + 3) / scale, 0, Math.PI * 2);
-          ctx!.strokeStyle = dark ? '#fde047' : '#d95f2b';
-          ctx!.globalAlpha = glow * 0.85;
-          ctx!.lineWidth = 2.6 / scale;
-          ctx!.stroke();
-          ctx!.globalAlpha = 1;
-        }
-
         ctx!.beginPath();
-        ctx!.arc(n.x, n.y, isFocused || isMatch ? n.r + 2.5 : n.r + glow * 2.4, 0, Math.PI * 2);
+        ctx!.arc(n.x, n.y, isFocused || isMatch ? n.r + 2.5 : n.r, 0, Math.PI * 2);
         ctx!.fillStyle = GROUP_COLORS[n.group] || '#a34e37';
         ctx!.globalAlpha = dimmed ? 0.18 : 1;
         ctx!.fill();
@@ -470,58 +429,32 @@ const { focusNodeId = '', height = '72vh', compact = false } = Astro.props;
     }
     rafId = requestAnimationFrame(loop);
 
-    // Expose Yarn Ball Bridge so Noir Kitty can bat nodes & twang edges like vivid yarn!
+    // Expose Yarn Ball Bridge so Noir can stand on nodes, leap node-to-node, strike & bite/tug lines!
     function swatNodeObj(n: any, ivx: number, ivy: number) {
       if (!n || n === dragging) return false;
-      alpha = Math.max(alpha, 0.72);
-      n.vx += ivx * 1.25;
-      n.vy += ivy * 1.25;
-      battedNodes.set(n, 1);
-      const baseColor = GROUP_COLORS[n.group] || '#f9cf4a';
+      alpha = Math.max(alpha, 0.48);
+      n.vx += ivx;
+      n.vy += ivy;
       yarnRipples.push({
         x: n.x,
         y: n.y,
-        r: n.r + 2,
-        life: 1,
-        color: baseColor,
+        r: n.r + 1.5,
+        life: 0.9,
+        color: GROUP_COLORS[n.group] || '#a34e37',
       });
-      for (let i = 0; i < 7; i++) {
-        const ang = (Math.PI * 2 * i) / 7 + Math.random() * 0.5;
-        const spd = 2.2 + Math.random() * 3.8;
-        yarnSparks.push({
-          x: n.x,
-          y: n.y,
-          vx: Math.cos(ang) * spd,
-          vy: Math.sin(ang) * spd,
-          life: 0.9 + Math.random() * 0.25,
-          color: i % 2 === 0 ? '#fde047' : baseColor,
-        });
-      }
-      // Tug & pluck all connected yarn edges + 1-hop ripple wave!
-      const hopNodes = new Set<any>();
+      // Gently pluck connected edges (keep graph clean & readable!)
       for (const e of edges) {
         if (e.source === n || e.target === n) {
           pluckedEdges.set(e, {
-            amp: 24 + Math.random() * 18,
+            amp: 10 + Math.random() * 5,
             phase: Math.random() * Math.PI * 2,
-            life: 1.05,
+            life: 0.85,
           });
           const other = e.source === n ? e.target : e.source;
           if (other && other !== dragging) {
-            hopNodes.add(other);
-            other.vx += ivx * 0.42 + (Math.random() - 0.5) * 6;
-            other.vy += ivy * 0.42 + (Math.random() - 0.5) * 6;
-            battedNodes.set(other, Math.max(battedNodes.get(other) || 0, 0.55));
+            other.vx += ivx * 0.22;
+            other.vy += ivy * 0.22;
           }
-        }
-      }
-      for (const e of edges) {
-        if (!pluckedEdges.has(e) && (hopNodes.has(e.source) || hopNodes.has(e.target))) {
-          pluckedEdges.set(e, {
-            amp: 12 + Math.random() * 8,
-            phase: Math.random() * Math.PI * 2,
-            life: 0.72,
-          });
         }
       }
       return true;
@@ -567,6 +500,63 @@ const { focusNodeId = '', height = '72vh', compact = false } = Astro.props;
         const mag = Math.hypot(dirX, dirY) || 1;
         return swatNodeObj(n, (dirX / mag) * power, (dirY / mag) * power);
       },
+      getNodePlatforms: () => {
+        const r = canvas!.getBoundingClientRect();
+        const pad = 28;
+        const out: { id: string; label: string; group: string; vpX: number; vpY: number; r: number; degree: number; neighborIds: string[] }[] = [];
+        for (const n of nodes) {
+          if (!activeGroups.has(n.group)) continue;
+          const p = toViewport(n.x, n.y, r);
+          if (p.x >= r.left + pad && p.x <= r.right - pad && p.y >= Math.max(76, r.top + pad) && p.y <= Math.min(window.innerHeight - 24, r.bottom - pad)) {
+            const nbs = Array.from(neighbors.get(n.id) || []).filter((nid) => nid !== n.id && nodeById.has(nid) && activeGroups.has(nodeById.get(nid)!.group));
+            out.push({ id: n.id, label: n.label, group: n.group, vpX: p.x, vpY: p.y, r: n.r * scale, degree: nbs.length, neighborIds: nbs });
+          }
+        }
+        // Prefer larger non-tag nodes first for natural kitty perches
+        out.sort((a, b) => (a.group === 'tag' ? 1 : 0) - (b.group === 'tag' ? 1 : 0) || b.degree - a.degree);
+        return out;
+      },
+      perchOnNode: (id: string) => {
+        const n = nodeById.get(id);
+        if (!n || !activeGroups.has(n.group)) return null;
+        if (n !== dragging) {
+          n.vy += 0.35;
+          n.vx *= 0.88;
+        }
+        const r = canvas!.getBoundingClientRect();
+        const p = toViewport(n.x, n.y, r);
+        if (p.x < r.left + 8 || p.x > r.right - 8 || p.y < 60 || p.y > window.innerHeight - 8) return null;
+        const nbs = Array.from(neighbors.get(n.id) || []).filter((nid) => nid !== n.id && nodeById.has(nid) && activeGroups.has(nodeById.get(nid)!.group));
+        return { id: n.id, label: n.label, vpX: p.x, vpY: p.y, r: n.r * scale, neighborIds: nbs };
+      },
+      getNeighbors: (id: string) => {
+        const r = canvas!.getBoundingClientRect();
+        const nbs = neighbors.get(id);
+        if (!nbs) return [];
+        const out: { id: string; label: string; vpX: number; vpY: number; r: number }[] = [];
+        for (const nid of nbs) {
+          if (nid === id) continue;
+          const nb = nodeById.get(nid);
+          if (!nb || !activeGroups.has(nb.group)) continue;
+          const p = toViewport(nb.x, nb.y, r);
+          if (p.x >= r.left + 20 && p.x <= r.right - 20 && p.y >= 72 && p.y <= window.innerHeight - 20) {
+            out.push({ id: nb.id, label: nb.label, vpX: p.x, vpY: p.y, r: nb.r * scale });
+          }
+        }
+        return out;
+      },
+      tugConnectedEdge: (nodeId: string, pullVpX: number, pullVpY: number) => {
+        const n = nodeById.get(nodeId);
+        if (!n) return false;
+        const connected = edges.filter((e) => (e.source === n || e.target === n) && activeGroups.has(e.source.group) && activeGroups.has(e.target.group));
+        if (!connected.length) return false;
+        const edge = connected[Math.floor(Math.random() * connected.length)];
+        const r = canvas!.getBoundingClientRect();
+        const pullW = toWorld(pullVpX - r.left, pullVpY - r.top);
+        tuggedEdge = { edge, pullX: pullW.x, pullY: pullW.y, life: 1.0 };
+        alpha = Math.max(alpha, 0.35);
+        return true;
+      },
       getReachableTargets: (floorVpY: number, maxJumpH = 290) => {
         const r = canvas!.getBoundingClientRect();
         const pad = 24;
@@ -580,15 +570,7 @@ const { focusNodeId = '', height = '72vh', compact = false } = Astro.props;
             out.push({ id: n.id, label: n.label, group: n.group, vpX: p.x, vpY: p.y, r: n.r * scale });
           }
         }
-        // Also include reachable edge midpoints so Noir plays along graph lines directly!
-        for (const e of edges) {
-          if (!activeGroups.has(e.source.group) || !activeGroups.has(e.target.group)) continue;
-          const p = toViewport((e.source.x + e.target.x) / 2, (e.source.y + e.target.y) / 2, r);
-          if (p.x >= r.left + pad && p.x <= r.right - pad && p.y >= minVpY && p.y <= maxVpY) {
-            out.push({ id: e.source.id, label: 'yarn line', group: e.source.group, vpX: p.x, vpY: p.y, r: 8 });
-          }
-        }
-        out.sort((a, b) => Math.abs(floorVpY - a.vpY) - Math.abs(floorVpY - b.vpY));
+        out.sort((a, b) => (a.group === 'tag' ? 1 : 0) - (b.group === 'tag' ? 1 : 0) || Math.abs(floorVpY - a.vpY) - Math.abs(floorVpY - b.vpY));
         return out.slice(0, 36);
       },
       pluckAt: (vpX: number, vpY: number, velX = 10, velY = -6) => {
@@ -601,20 +583,19 @@ const { focusNodeId = '', height = '72vh', compact = false } = Astro.props;
         for (const n of nodes) {
           if (!activeGroups.has(n.group)) continue;
           const d = Math.hypot(n.x - w.x, n.y - w.y);
-          if (d < Math.max(48 / scale, n.r + 24)) {
-            swatNodeObj(n, velX + (Math.random() - 0.5) * 11, velY + (Math.random() - 0.5) * 11);
+          if (d < Math.max(40 / scale, n.r + 20)) {
+            swatNodeObj(n, velX + (Math.random() - 0.5) * 8, velY + (Math.random() - 0.5) * 8);
             hits++;
           }
         }
-        // Twang ANY edge line segment passing near Noir's paws!
         for (const e of edges) {
           if (!activeGroups.has(e.source.group) || !activeGroups.has(e.target.group)) continue;
           const segDist = pointToSegmentDist(w.x, w.y, e.source.x, e.source.y, e.target.x, e.target.y);
-          if (segDist < 58 / scale) {
+          if (segDist < 42 / scale) {
             const existing = pluckedEdges.get(e);
-            if (!existing || existing.life < 0.5) {
-              pluckedEdges.set(e, { amp: 24 + Math.random() * 14, phase: Math.random() * 1.4, life: 1.0 });
-              alpha = Math.max(alpha, 0.35);
+            if (!existing || existing.life < 0.4) {
+              pluckedEdges.set(e, { amp: 10 + Math.random() * 5, phase: Math.random() * 1.4, life: 0.8 });
+              alpha = Math.max(alpha, 0.25);
               hits++;
             }
           }

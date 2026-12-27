@@ -1,7 +1,10 @@
 /**
  * Hybrid OpenAI-Compatible Server TTS + Zero-Dependency Browser Web Speech Helper (EN + 繁體中文 Auto-Detect)
  * Works for BOTH View (Visitors) & Edit (Owner) across Desktop & Mobile browsers!
- * Supports Call Mode via monotonic speechGen + live word/sentence progress callbacks for karaoke highlighting.
+ * Supports:
+ * - Guaranteed global stop cleanup (`onSpeechStop`) so highlights never stay stuck.
+ * - True 1:1 sentence-synced playback (`speakSegments`) with Server TTS prefetching & word boundaries.
+ * - Call Mode cancellation safety via monotonic `speechGen`.
  */
 
 export interface SpeechProgress {
@@ -9,6 +12,15 @@ export interface SpeechProgress {
   charLength: number;
   ratio: number;
   cleanText: string;
+}
+
+export interface SpeakSegmentsOpts {
+  btn?: HTMLButtonElement | null;
+  defaultLabel?: string;
+  isCall?: boolean;
+  onSegmentStart?: (index: number) => void;
+  onWordBoundary?: (index: number, charIndex: number, charLength: number) => void;
+  onEnd?: () => void;
 }
 
 let activeBtn: HTMLButtonElement | null = null;
@@ -19,9 +31,16 @@ let activeAudioUrl: string | null = null;
 let activeAbort: AbortController | null = null;
 let progressTimer: number | undefined;
 let speechGen = 0;
+const stopListeners = new Set<() => void>();
 
 export function configureServerTts(enabled: boolean): void {
   serverTtsEnabled = Boolean(enabled);
+}
+
+/** Subscribe to ANY speech stop/cancel/interrupt event so UI highlights always clear cleanly. */
+export function onSpeechStop(cb: () => void): () => void {
+  stopListeners.add(cb);
+  return () => stopListeners.delete(cb);
 }
 
 function stripMarkdownForSpeech(raw: string): string {
@@ -88,6 +107,9 @@ export function stopSpeaking(): void {
   }
   if (activeAudio) {
     try {
+      activeAudio.onplay = null;
+      activeAudio.onended = null;
+      activeAudio.onerror = null;
       activeAudio.ontimeupdate = null;
       activeAudio.pause();
       activeAudio.src = '';
@@ -105,6 +127,9 @@ export function stopSpeaking(): void {
     setSpeakBtnState(activeBtn, false, activeDefaultLabel);
     activeBtn = null;
   }
+  stopListeners.forEach((cb) => {
+    try { cb(); } catch {}
+  });
 }
 
 function speakWithBrowserFallback(
@@ -256,6 +281,171 @@ function startSpeakingInternal(
   }
 
   return speakWithBrowserFallback(clean, myGen, btn, defaultLabel, onEnd, onProgress);
+}
+
+/**
+ * True 1:1 sentence-synced playback:
+ * Speaks each sentence sequentially, emitting exact `onSegmentStart(idx)` and `onWordBoundary(idx, charIndex, charLength)`.
+ * When `serverTtsEnabled` is true, pre-fetches the next sentence while the current plays and falls back per-segment on error.
+ */
+export function speakSegments(segments: string[], opts?: SpeakSegmentsOpts): boolean {
+  if (!isSpeechSupported()) return false;
+  const btn = opts?.btn ?? null;
+  const defaultLabel = opts?.defaultLabel || '🔊 Listen';
+
+  if (!opts?.isCall && btn && activeBtn === btn && isSpeaking()) {
+    stopSpeaking();
+    opts?.onEnd?.();
+    return false;
+  }
+
+  stopSpeaking();
+  const queue = segments
+    .map((s, idx) => ({ idx, text: stripMarkdownForSpeech(s) }))
+    .filter((x) => x.text.length > 0);
+  if (!queue.length) return false;
+
+  const myGen = speechGen;
+  if (btn) {
+    activeBtn = btn;
+    activeDefaultLabel = defaultLabel;
+    setSpeakBtnState(btn, true, defaultLabel);
+  }
+
+  const finishAll = () => {
+    if (myGen !== speechGen) return;
+    clearProgressTimer();
+    if (activeAudioUrl) {
+      try { URL.revokeObjectURL(activeAudioUrl); } catch {}
+      activeAudioUrl = null;
+    }
+    activeAudio = null;
+    activeAbort = null;
+    if (btn && activeBtn === btn) {
+      setSpeakBtnState(btn, false, defaultLabel);
+      activeBtn = null;
+    }
+    opts?.onEnd?.();
+  };
+
+  const prefetchCache = new Map<number, Promise<Blob | null>>();
+  const fetchServerBlob = (qIdx: number): Promise<Blob | null> => {
+    if (qIdx >= queue.length) return Promise.resolve(null);
+    if (!prefetchCache.has(qIdx)) {
+      const ctrl = new AbortController();
+      if (qIdx === 0) activeAbort = ctrl;
+      const p = fetch('/api/tts/speak', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: queue[qIdx].text }),
+        signal: ctrl.signal,
+      })
+        .then((res) => (res.ok ? res.blob() : null))
+        .catch(() => null);
+      prefetchCache.set(qIdx, p);
+    }
+    return prefetchCache.get(qIdx)!;
+  };
+
+  let serverFailed = !serverTtsEnabled;
+
+  const playBrowserItem = (qPos: number, next: () => void) => {
+    if (myGen !== speechGen) return;
+    if (!hasBrowserSpeech()) {
+      next();
+      return;
+    }
+    const item = queue[qPos];
+    const lang = detectSpeechLang(item.text);
+    const utter = new SpeechSynthesisUtterance(item.text);
+    utter.lang = lang;
+    utter.rate = lang === 'zh-TW' ? 1.02 : 1.04;
+    try {
+      const voices = window.speechSynthesis.getVoices();
+      const preferred =
+        voices.find((v) => v.lang.toLowerCase() === lang.toLowerCase()) ||
+        voices.find((v) => v.lang.toLowerCase().startsWith(lang.slice(0, 2).toLowerCase()));
+      if (preferred) utter.voice = preferred;
+    } catch {}
+    utter.onstart = () => {
+      if (myGen !== speechGen) return;
+      opts?.onSegmentStart?.(item.idx);
+    };
+    utter.onboundary = (ev: any) => {
+      if (myGen !== speechGen) return;
+      opts?.onWordBoundary?.(item.idx, Math.max(0, Number(ev?.charIndex || 0)), Math.max(0, Number(ev?.charLength || 0)));
+    };
+    utter.onend = () => {
+      if (myGen === speechGen) next();
+    };
+    utter.onerror = () => {
+      if (myGen === speechGen) next();
+    };
+    try {
+      window.speechSynthesis.speak(utter);
+    } catch {
+      next();
+    }
+  };
+
+  const playAt = (qPos: number) => {
+    if (myGen !== speechGen) return;
+    if (qPos >= queue.length) {
+      finishAll();
+      return;
+    }
+    const item = queue[qPos];
+    const advance = () => playAt(qPos + 1);
+
+    if (!serverFailed) {
+      fetchServerBlob(qPos).then(async (blob) => {
+        if (myGen !== speechGen) return;
+        activeAbort = null;
+        if (!blob) {
+          // Disable server TTS for the rest of this utterance to avoid repeated 404/503 delays.
+          serverFailed = true;
+          playBrowserItem(qPos, advance);
+          return;
+        }
+        if (activeAudioUrl) {
+          try { URL.revokeObjectURL(activeAudioUrl); } catch {}
+          activeAudioUrl = null;
+        }
+        const url = URL.createObjectURL(blob);
+        activeAudioUrl = url;
+        const audio = new Audio(url);
+        activeAudio = audio;
+        audio.onplay = () => {
+          if (myGen !== speechGen) return;
+          opts?.onSegmentStart?.(item.idx);
+          // Prefetch next sentence cleanly while current plays!
+          if (qPos + 1 < queue.length) fetchServerBlob(qPos + 1);
+        };
+        audio.onended = () => {
+          if (myGen !== speechGen) return;
+          activeAudio = null;
+          advance();
+        };
+        audio.onerror = () => {
+          if (myGen !== speechGen) return;
+          activeAudio = null;
+          playBrowserItem(qPos, advance);
+        };
+        try {
+          await audio.play();
+        } catch {
+          activeAudio = null;
+          playBrowserItem(qPos, advance);
+        }
+      });
+      return;
+    }
+
+    playBrowserItem(qPos, advance);
+  };
+
+  playAt(0);
+  return true;
 }
 
 export function toggleSpeakText(
