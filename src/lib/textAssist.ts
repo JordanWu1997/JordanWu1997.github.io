@@ -5,7 +5,7 @@
  * via POST /api/text-assist, plus page-aware 1-tap starter chips for Noir.
  */
 
-export type TextAssistAction = 'fix_typos' | 'summarize';
+export type TextAssistAction = 'fix_typos' | 'summarize' | 'crystallize_user' | 'distill_agent';
 
 export interface TextAssistResult {
   ok: boolean;
