@@ -4,15 +4,16 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import HeroSlideshow from '../components/HeroSlideshow.astro';
 import ArchitectureDiagram from '../components/ArchitectureDiagram.astro';
 import { SITE } from '../data/site';
+import { publishedEntries } from '../lib/publication.js';
 
-const allProjects = await getCollection('projects');
+const allProjects = publishedEntries(await getCollection('projects'));
 const featuredProjects = allProjects
   .filter((p) => p.data.featured)
   .sort((a, b) => a.data.order - b.data.order)
   .slice(0, 3);
 
-const recentNotes = (await getCollection('notes'))
-  .filter((n) => !n.data.draft && n.data.type !== 'build-log' && n.id !== 'building-an-agent-native-portfolio')
+const recentNotes = publishedEntries(await getCollection('notes'))
+  .filter((n) => n.data.type !== 'build-log' && n.id !== 'building-an-agent-native-portfolio')
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
   .slice(0, 3);
 
@@ -34,9 +35,9 @@ function fmtDate(d: Date) {
 
 <BaseLayout>
   <!-- Hero with Live Slideshow -->
-  <section class="container-editorial pt-12 pb-10 md:pt-16 md:pb-12">
-    <div class="grid gap-10 lg:grid-cols-[1fr_1.05fr] items-center">
-      <div>
+  <section class="container-editorial pt-6 pb-10 md:pt-10 md:pb-12">
+    <div class="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] items-center">
+      <div class="min-w-0">
         <div class="flex flex-wrap items-center gap-3 mb-5">
           <span class="eyebrow">{SITE.location}</span>
           {SITE.openToWork && (
@@ -53,87 +54,106 @@ function fmtDate(d: Date) {
         <p class="mt-4 text-lg md:text-xl font-medium tracking-tight text-[var(--ink)]" data-copy-path="subtagline">
           {SITE.subtagline}
         </p>
+        <div data-llm-off-only class="mt-5 flex flex-wrap gap-2">
+          <button type="button" data-open-nyx="search" class="btn btn-primary">Search Jordan’s work</button>
+          <a class="btn btn-secondary" href="/about/">About Jordan</a>
+        </div>
+        <div data-llm-only class="mt-5 rounded-2xl border border-[var(--accent-soft)]/50 bg-[var(--dark-panel)] text-[var(--dark-panel-ink)] p-4 sm:p-5 shadow-[var(--shadow-lg)]">
+          <div class="flex flex-col gap-3">
+            <div class="shrink-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--dark-panel-accent)]">
+                  Ask <span data-cat-name-only>Noir</span> about {SITE.shortName}
+                </span>
+                <span id="hero-llm-pill" class="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-2.5 py-0.5 text-[10px] font-mono text-[var(--dark-panel-muted)]">
+                  <span id="hero-llm-dot" class="h-1.5 w-1.5 rounded-full bg-[var(--muted)]"></span>
+                  <span id="hero-llm-label">Ask or search</span>
+                </span>
+              </div>
+            </div>
+
+            <div class="flex-1 space-y-3">
+              <form id="hero-ask-form" class="flex items-center gap-2">
+                <input
+                  type="text"
+                  id="hero-ask-input"
+                  autocomplete="off"
+                  enterkeyhint="send"
+                  aria-label="Ask about Jordan"
+                  placeholder="Ask anything…"
+                  class="flex-1 min-w-0 min-h-[2.75rem] rounded-xl border border-white/20 bg-white/10 px-3 sm:px-4 py-2.5 text-base sm:text-sm text-white placeholder:text-white/55 focus:border-[var(--dark-panel-accent)] focus:outline-none"
+                />
+                <button
+                  type="button"
+                  id="hero-voice-btn"
+                  class="h-11 w-11 shrink-0 rounded-xl border border-white/25 bg-white/10 hover:border-[var(--dark-panel-accent)] hover:bg-white/15 text-white flex items-center justify-center cursor-pointer transition-colors"
+                  aria-label="Speak a question to Noir AI"
+                  title="Tap to speak a question with voice"
+                >
+                  <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+                    <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                    <line x1="12" x2="12" y1="19" y2="22" />
+                  </svg>
+                </button>
+                <button type="submit" class="btn btn-primary shrink-0 px-3 sm:px-5 min-h-[2.75rem] rounded-xl whitespace-nowrap justify-center text-center">Ask ✦</button>
+              </form>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  class="min-h-[2.45rem] sm:min-h-[2.2rem] rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs text-[var(--dark-panel-muted)] hover:border-[var(--dark-panel-accent)] hover:text-white cursor-pointer transition-colors whitespace-nowrap shrink-0"
+                  data-hero-prompt="Who is Jordan? Give a short introduction and link to his work."
+                >
+                  👋 Who is Jordan?
+                </button>
+                <button
+                  type="button"
+                  class="min-h-[2.45rem] sm:min-h-[2.2rem] rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs text-[var(--dark-panel-muted)] hover:border-[var(--dark-panel-accent)] hover:text-white cursor-pointer transition-colors whitespace-nowrap shrink-0"
+                  data-hero-prompt="Show two projects Jordan built. Explain what he contributed and link to each project."
+                >
+                  ✨ Show his work
+                </button>
+                <button
+                  type="button"
+                  class="min-h-[2.45rem] sm:min-h-[2.2rem] rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs text-[var(--dark-panel-muted)] hover:border-[var(--dark-panel-accent)] hover:text-white cursor-pointer transition-colors whitespace-nowrap shrink-0"
+                  data-open-nyx="jd-match"
+                >
+                  🎯 Compare a job
+                </button>
+                <button
+                  type="button"
+                  class="min-h-[2.45rem] sm:min-h-[2.2rem] rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs text-[var(--dark-panel-muted)] hover:border-[var(--dark-panel-accent)] hover:text-white cursor-pointer transition-colors whitespace-nowrap shrink-0"
+                  data-hero-prompt="How does his astrophysics background help his AI engineering?"
+                >
+                  🌌 Physics → AI
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
         <p class="mt-4 max-w-[52ch] text-[var(--text)] leading-relaxed" data-copy-path="heroIntro">
           {SITE.heroIntro}
         </p>
 
-        <div class="mt-6 flex flex-nowrap items-center gap-2 overflow-x-auto no-scrollbar">
-          <a href="/work/" class="btn btn-primary px-3.5 py-2 text-xs sm:text-sm whitespace-nowrap shrink-0">💼 Work</a>
-          <a href="/resume/" class="btn btn-secondary px-3.5 py-2 text-xs sm:text-sm whitespace-nowrap shrink-0">📄 Resume</a>
-          <a href="/llms.txt" class="btn btn-ghost border border-[var(--line)] px-3 py-2 font-mono text-xs whitespace-nowrap shrink-0" target="_blank" rel="noopener">🤖 llms.txt</a>
+        <div class="mt-6 flex flex-nowrap sm:flex-wrap items-center gap-2 overflow-x-auto no-scrollbar">
+          <a href="/work/" class="btn btn-primary min-h-[2.45rem] sm:min-h-[2.25rem] px-3 sm:px-3.5 py-1.5 text-xs sm:text-sm whitespace-nowrap shrink-0">
+            <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+            <span>Work</span>
+          </a>
+          <a href="/resume/" class="btn btn-secondary min-h-[2.45rem] sm:min-h-[2.25rem] px-3 sm:px-3.5 py-1.5 text-xs sm:text-sm whitespace-nowrap shrink-0">
+            <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg>
+            <span>Resume</span>
+          </a>
+          <a href="/llms.txt" class="btn btn-secondary min-h-[2.45rem] sm:min-h-[2.25rem] px-3 sm:px-3.5 py-1.5 font-mono text-xs whitespace-nowrap shrink-0" target="_blank" rel="noopener">
+            <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+            <span>llms.txt</span>
+          </a>
         </div>
       </div>
 
       <HeroSlideshow slides={SITE.heroSlides} />
     </div>
 
-    <!-- Flagship All-in-One Noir AI Console (Voice-First + Zero Jargon for PC & Phone!) -->
-    <div data-llm-only class="mt-10 rounded-2xl border border-[var(--accent-soft)]/50 bg-[var(--dark-panel)] text-[var(--dark-panel-ink)] p-5 sm:p-6 shadow-[var(--shadow-lg)]">
-      <div class="flex flex-col lg:flex-row lg:items-center gap-5">
-        <div class="lg:w-[36%] shrink-0 space-y-2">
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--dark-panel-accent)]">
-              ✦ Live Local AI · <span data-cat-name-only>Noir</span>
-            </span>
-            <span id="hero-llm-pill" class="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-2.5 py-0.5 text-[10px] font-mono text-[var(--dark-panel-muted)]">
-              <span id="hero-llm-dot" class="h-1.5 w-1.5 rounded-full bg-[var(--muted)]"></span>
-              <span id="hero-llm-label">Connecting local LLM…</span>
-            </span>
-          </div>
-          <p class="text-sm text-[var(--dark-panel-muted)] leading-relaxed" data-copy-path="conciergeDesc">
-            {SITE.conciergeDesc}
-          </p>
-        </div>
-
-        <div class="flex-1 space-y-3">
-          <form id="hero-ask-form" class="flex items-center gap-2">
-            <button
-              type="button"
-              id="hero-voice-btn"
-              class="h-11 w-11 shrink-0 rounded-xl border border-white/25 bg-white/10 hover:border-[var(--dark-panel-accent)] hover:bg-white/15 text-white flex items-center justify-center cursor-pointer transition-colors"
-              aria-label="Speak a question to Noir AI"
-              title="Tap to speak a question with voice"
-            >
-              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
-                <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
-                <line x1="12" x2="12" y1="19" y2="22" />
-              </svg>
-            </button>
-            <input
-              type="text"
-              id="hero-ask-input"
-              placeholder="Tap 🎤 to speak or ask anything — projects, JD fit, site search…"
-              class="flex-1 min-w-0 min-h-[2.75rem] rounded-xl border border-white/20 bg-white/10 px-3.5 sm:px-4 py-2.5 text-base sm:text-sm text-white placeholder:text-white/55 focus:border-[var(--dark-panel-accent)] focus:outline-none"
-            />
-            <button type="submit" class="btn btn-primary shrink-0 px-3.5 sm:px-5 min-h-[2.75rem] rounded-xl">Ask ✦</button>
-          </form>
-          <div class="flex flex-nowrap items-center gap-1.5 overflow-x-auto no-scrollbar">
-            <button
-              type="button"
-              class="min-h-[2.3rem] sm:min-h-0 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs text-[var(--dark-panel-muted)] hover:border-[var(--dark-panel-accent)] hover:text-white cursor-pointer transition-colors whitespace-nowrap shrink-0"
-              data-hero-prompt="Summarize Kuan-Hsien's experience with Local LLMs, RAG, and agentic AI."
-            >
-              ✨ Tour Projects
-            </button>
-            <button
-              type="button"
-              class="min-h-[2.3rem] sm:min-h-0 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs text-[var(--dark-panel-muted)] hover:border-[var(--dark-panel-accent)] hover:text-white cursor-pointer transition-colors whitespace-nowrap shrink-0"
-              data-open-nyx="jd-match"
-            >
-              🎯 Match JD
-            </button>
-            <button
-              type="button"
-              class="min-h-[2.3rem] sm:min-h-0 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs text-[var(--dark-panel-muted)] hover:border-[var(--dark-panel-accent)] hover:text-white cursor-pointer transition-colors whitespace-nowrap shrink-0"
-              data-hero-prompt="How does his astrophysics background help his AI engineering?"
-            >
-              🌌 Physics → AI
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
   </section>
 
   <!-- Credentials Strip -->
@@ -377,7 +397,7 @@ function fmtDate(d: Date) {
   });
 
   document.getElementById('hero-voice-btn')?.addEventListener('click', () => {
-    window.dispatchEvent(new CustomEvent('floating-agent:open', { detail: { mode: 'voice' } }));
+    window.dispatchEvent(new CustomEvent('floating-agent:open', { detail: { mode: 'visitor-voice' } }));
   });
 
   document.querySelectorAll<HTMLButtonElement>('[data-hero-prompt]').forEach((btn) => {
@@ -387,7 +407,7 @@ function fmtDate(d: Date) {
     });
   });
 
-  // Live Local LLM badge on Home hero console (skipped on static GitHub Pages showcase)
+  // If chat is disabled, use local search and keep the portfolio links accessible.
   if (document.documentElement.dataset.showcaseOnly !== '1') {
     fetch('/api/health')
       .then((r) => (r.ok ? r.json() : null))
@@ -400,12 +420,15 @@ function fmtDate(d: Date) {
         const lbl = document.getElementById('hero-llm-label');
         if (h?.llm_online) {
           if (dot) dot.style.backgroundColor = 'var(--ok)';
-          if (lbl) lbl.textContent = `Online · ${h.model || 'Local LLM'}`;
+          if (lbl) lbl.textContent = 'Online';
         } else {
           if (dot) dot.style.backgroundColor = 'var(--accent-soft)';
-          if (lbl) lbl.textContent = 'Offline · Instant Search ready';
+          if (lbl) lbl.textContent = 'Search available';
         }
       })
-      .catch(() => {});
+      .catch(() => {
+        const label = document.getElementById('hero-llm-label');
+        if (label) label.textContent = 'Search available';
+      });
   }
 </script>

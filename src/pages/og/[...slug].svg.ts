@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
+import { publishedEntries } from '../../lib/publication.js';
 
 function escXml(s: string): string {
   return String(s || '')
@@ -31,7 +32,9 @@ function wrapLines(text: string, maxChars = 34, maxLines = 3): string[] {
 }
 
 export async function getStaticPaths() {
-  const [projects, notes] = await Promise.all([getCollection('projects'), getCollection('notes')]);
+  const [allProjects, allNotes] = await Promise.all([getCollection('projects'), getCollection('notes')]);
+  const projects = publishedEntries(allProjects);
+  const notes = publishedEntries(allNotes);
   const paths: { params: { slug: string }; props: { title: string; eyebrow: string; meta: string; tags: string[] } }[] = [];
 
   for (const p of projects) {
@@ -46,7 +49,7 @@ export async function getStaticPaths() {
     });
   }
 
-  for (const n of notes.filter((x) => !x.data.draft)) {
+  for (const n of notes) {
     paths.push({
       params: { slug: `notes/${n.id}` },
       props: {

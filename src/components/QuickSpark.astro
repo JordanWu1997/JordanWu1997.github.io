@@ -111,19 +111,33 @@
             <line x1="12" x2="12" y1="19" y2="22" />
           </svg>
         </button>
-        <a href="/studio/?view=sparks" class="text-xs sm:text-[11px] font-mono text-[var(--muted)] hover:text-[var(--accent)] ml-1">
+        <button
+          type="button"
+          id="qs-ai-btn"
+          data-llm-only
+          class="h-11 w-11 sm:h-9 sm:w-9 rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] text-[var(--accent)] hover:border-[var(--accent)] flex items-center justify-center cursor-pointer transition-colors"
+          aria-label="AI generate or refine spark"
+          title="AI Generate / Refine Spark (or write from image via Vision Pipeline)"
+        >
+          <svg class="h-5 w-5 sm:h-4 sm:w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3l1.9 5.3L19 10l-5.1 1.7L12 17l-1.9-5.3L5 10l5.1-1.7L12 3z" />
+          </svg>
+        </button>
+        <a href="/studio/?view=sparks" class="hidden sm:inline text-[11px] font-mono text-[var(--muted)] hover:text-[var(--accent)] ml-1 whitespace-nowrap">
           Inbox ↗
         </a>
       </div>
-      <div class="flex items-center gap-1.5">
-        <button type="button" id="qs-draft-note-btn" class="btn btn-secondary min-h-[2.75rem] sm:min-h-[2.25rem] px-3 text-xs rounded-xl border-[var(--accent-soft)] text-[var(--ink)]" title="Organize, rephrase & review your rough thoughts with Noir before publishing">
-          💎 Crystallize
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" id="qs-draft-note-btn" class="tool-btn h-11 sm:h-9 px-3 text-xs border-[var(--accent-soft)] whitespace-nowrap" title="Organize, rephrase & review your rough thoughts with Noir before publishing">
+          <span>Crystallize</span>
         </button>
-        <button type="button" id="qs-save-btn" class="btn btn-primary min-h-[2.75rem] sm:min-h-[2.25rem] px-3.5 text-xs rounded-xl">
-          ⚡ Save Spark
+        <button type="button" id="qs-save-btn" class="tool-btn tool-btn-primary h-11 sm:h-9 px-3.5 text-xs whitespace-nowrap">
+          <span>Save Spark</span>
         </button>
       </div>
     </div>
+
+    <div id="qs-ai-host"></div>
 
     <div id="qs-status" class="hidden rounded-lg border border-[var(--ok)]/35 bg-[var(--ok-tint)] px-3 py-2 text-xs text-[var(--ok)] flex items-center justify-between gap-2">
       <span id="qs-status-text">Saved to Sparks Inbox ✓</span>
@@ -134,6 +148,7 @@
 
 <script>
   import { attachVoiceController } from '../lib/voiceInput';
+  import { attachFieldAiButton } from '../lib/aiFieldHelper';
   import { runTextAssist, type TextAssistAction } from '../lib/textAssist';
   import { ChangeHistory } from '../lib/changeTracker';
   import { enqueueOfflineSpark, flushOfflineSparkQueue, getOfflineSparkQueue } from '../lib/offlineSparks';
@@ -413,6 +428,19 @@
       if (qsVoice.isListening()) qsVoice.stop();
       else closeQuickSpark();
     }
+  });
+
+  const qsAiBtn = document.getElementById('qs-ai-btn') as HTMLButtonElement | null;
+  const qsAiHost = document.getElementById('qs-ai-host');
+  attachFieldAiButton({
+    aiBtn: qsAiBtn,
+    input,
+    hostEl: qsAiHost,
+    fieldLabel: 'Quick Spark',
+    generateHint: 'Draft a crisp, memorable short spark/note thought.',
+    allowImage: true,
+    onApply: () => syncQsAssistBar(),
+    onStatus: (m) => showQsNotice(m),
   });
 
   headerSparkBtn?.addEventListener('click', () => openQuickSpark());

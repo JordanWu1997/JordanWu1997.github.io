@@ -1,0 +1,36 @@
+# Ask and edit by voice or text · 30 December 2026
+
+A visitor should be able to ask “Which project shows his deployment experience?” and open the evidence in one step. An owner should be able to dictate “Summarize these thoughts into a private note” and review the draft without finding a collection or tool name.
+
+## Current workflow review
+
+- **Visitors** can ask from the homepage, dictate into Ask, use **Hands-Free Call Mode** with voice barge-in and synced sentence highlights, use suggested questions, or open work/résumé links. On mobile, **`[Home | Work | Ask/Search | Notes | More]`** keeps **Ask** centered in the thumb dock with **Quick Navigate** under `More`, a persistent **`🐱 Cat: ON/OFF`** toggle, and popup keyboard guards (`html.kb-open`). Search remains available during outages, and Ask keeps its own isolated history (`src/lib/agentHistory.ts`).
+- **Owners** can capture thoughts, clip URLs (SSRF-safe), or snap photos from the **Phone Studio 1-thumb dock** (`Quick Capture` bottom sheet), run **atomic Spark grouping** (`archiveSparkIds` inside `create_or_update_entry`), check **`🔗 Suggest Links`** and **`🕰 Resurface & Reflect`**, inspect every staged source edit in the **Publish Queue & Audit** modal with per-file **Revert**, and publish via staged atomic builds (`run_site_build()`). The local **SQLite `FTS5` vault** (`vault_index.py`) powers EN+CJK search with strict SQL `WHERE visibility = 'public'` isolation.
+- **Security** is a Governance node in Studio → System → LLM. Open the [security controls](/studio/?view=security) to review the saved policy (including 1-tap `Quick block:` chips). Changes take effect after Save security.
+
+## Security scope
+
+| Control | What the server enforces |
+| --- | --- |
+| Viewer Ask | Enable individual tools for the homepage assistant. Each question may use one lookup. Web search shares the first 400 characters of the latest question with the configured search service. Images, chat history and saved owner context stay out of the search request. For an explicit lookup say “Search the web for recent OCR benchmarks”. |
+| Public MCP | The public MCP endpoint exposes only registered read operations. Blocking a tool removes it from discovery and denies a direct call. Public Ask uses published context (`WHERE visibility = 'public'`). Individual public pages and ordinary site search remain accessible. |
+| Owner tools | Co-Work requires a valid Studio session (CF Access RS256 JWT or local TOTP). The global stop disables owner tools. A per-tool block removes that tool from model choices, rejects dispatch and blocks pending approvals. Manual Studio editing remains available. The LLM tools setting also needs to be enabled for new calls. |
+| Standard screening | Matches common policy overrides and prompt extraction in English and Chinese. Checks user turns, selected text, memory, retrieved portfolio context, tool arguments and read results. Suspect retrieved content can be withheld before it reaches the model. |
+| Strict screening | Adds role markers, jailbreak terms and permission overrides. A technical article quoting those phrases may trigger a rejection. |
+| Shell execution | Visitors and owners have no shell tool. Unknown tool names and extra arguments fail validation. Common shell command requests are screened independently of the optional phrase guard. Studio builds use fixed application commands. |
+
+Phrase screening can miss paraphrases, images and encoded instructions. Authorization, tool registration, schema checks and review stay enforced independently. A tool block cannot undo completed actions or remove an already published page. A malformed policy stops both tool sets until the owner saves a valid policy.
+
+## Priorities
+
+| Order | Outcome | Status | Acceptance check |
+| --- | --- | --- | --- |
+| 1 | Use the same composer on home, work, search and Studio. Show the current page or selection as a removable chip. Suggest short actions based on the current page and owner session. | Active refinement | Ask in English or Traditional Chinese, follow up with “What did he build there?”, and open a specific source without leaving the answer unexpectedly. On model failure show matching local results with the query retained. |
+| 2 | Make speech useful through the entire task. Support pause, resume, correction of names and dates, read-back, interruption and keyboard fallback. Keep the transcript editable. | In progress (Call Mode + synced highlights shipped in `v5.3`) | On a physical iPhone and Android phone dictate a note, correct one phrase by typing, play the summary, interrupt, then review. Test microphone denial, Bluetooth, network loss and screen lock. A partial transcript never authorizes publishing or deletion. |
+| 3 | Turn thoughts into private notes. Let the owner say “Group today’s Sparks by theme, summarize each, and draft one note.” Show selected sources, title, destination, privacy and a single revision-bound review. | **Shipped (`v6.0`)** | Atomic `archiveSparkIds` inside `create_or_update_entry` ensures cancellation leaves Sparks intact and drafts stay absent from site search (`WHERE visibility = 'public'`) and exports after a build. |
+| 4 | Make multi-page maintenance predictable. Show a list of saved edits before publication and support selecting or undoing individual changes. | **Shipped (`v6.0`)** | Pending Publish Queue (`GET /api/edit/pending`), per-file Revert (`POST /api/edit/revert`), `.agent_audit.jsonl` trail, and staged atomic `run_site_build()` preserve the previous site on build failure. |
+| 5 | Add a routing gateway with a decision model. Start with rules for audience, allowed data, cost, latency and required tools. Route simple lookups to search, summaries to a small model, and complex edits to a stronger model. Evaluate a classifier in shadow mode first. | Planned (`v6.2+`) | Compare task success, time to first answer, cost, incorrect routes and blocked actions against the current model. Keep authorization and tool permissions in the server. Never route private input to an unapproved provider. Fall back to local search or a saved draft on timeout. |
+| 6 | **Agent Memory Palace (`v6.1+`):** Spatial long-term memory built on `vault_index.py` (Rooms / Loci / Corridors SQLite schema across Working, Episodic & Semantic tiers), Palace-RAG retrieval, Sleep Consolidation (Sparks → Loci), and interactive `/graph/` Palace Mode with Noir. | Next (`v6.1+`) | Retrieve room-scoped loci before global search while preserving SQL `WHERE visibility = 'public'` isolation; owner approves consolidation promotions; Noir visualizes active rooms in `/graph/`. |
+| 7 | **Adaptive Handedness & Mobile Ergonomics:** Complement the right-handed phone default (`data-handedness="right"`) with an optional Left-Handed mirror toggle (`data-handedness="left"`). | Planned (`v6.2+`) | Switching handedness cleanly mirrors primary Studio/Home thumb actions without breaking dock order, keyboard guards, or safe-area insets. |
+
+For each release record the fraction of visitor tasks completed with a valid source and owner tasks completed with one instruction plus review. Track corrections, accidental navigation, voice transcription failures and publish retries separately for phone and desktop. Use synthetic prompts for repeatable tests.

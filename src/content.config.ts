@@ -5,6 +5,7 @@ const projects = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/projects' }),
   schema: z.object({
     title: z.string(),
+    draft: z.boolean().default(false),
     category: z.enum(['applied-ai', 'side-project', 'astrophysics', 'coursework']),
     period: z.string(),
     organization: z.string().optional(),

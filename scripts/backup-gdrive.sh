@@ -36,6 +36,18 @@ if ! printf '%s\n' "${REMOTES}" | grep -qx "${RCLONE_REMOTE}:"; then
   exit 1
 fi
 
+# Never upload private records unencrypted; warn and continue public mirror/snapshot unless strictly required.
+CRYPT_READY=0
+if rclone listremotes --long 2>/dev/null | awk -v name="${RCLONE_CRYPT_REMOTE}:" '$1 == name && $2 == "crypt" { found=1 } END { exit !found }'; then
+  CRYPT_READY=1
+elif [[ -f "${ROOT}/src/data/sparks.json" || -f "${ROOT}/src/data/noir-memory.json" || -f "${ROOT}/.agent_security.json" ]]; then
+  if [ "${REQUIRE_ENCRYPTED_PRIVATE:-0}" = "1" ]; then
+    echo "Encrypted backup remote required for private data. Check RCLONE_CRYPT_REMOTE." >&2
+    exit 1
+  fi
+  echo "[WARN] Encrypted remote '${RCLONE_CRYPT_REMOTE}:' not configured — skipping private records (sparks, noir-memory, dotfiles) and continuing mirror + snapshot." >&2
+fi
+
 DRY_FLAG=()
 if [ "${DRY_RUN}" -eq 1 ]; then
   DRY_FLAG=(--dry-run)
@@ -46,6 +58,9 @@ echo "[1/3] Syncing live mirror (notes, projects, cats, sheets, media, code) -> 
 rclone sync "${ROOT}" "${RCLONE_REMOTE}:Purrfolio/mirror" \
   "${DRY_FLAG[@]}" \
   --exclude 'node_modules/**' \
+  --exclude 'src/data/sparks.json' \
+  --exclude 'src/data/noir-memory.json' \
+  --exclude '.publish-*/**' \
   --exclude 'dist/**' \
   --exclude '.astro/**' \
   --exclude '.git/**' \
@@ -53,6 +68,10 @@ rclone sync "${ROOT}" "${RCLONE_REMOTE}:Purrfolio/mirror" \
   --exclude 'docs/logs/screenshots/**' \
   --exclude '.env' \
   --exclude '.studio_auth.json' \
+  --exclude '.agent_security.json' \
+  --exclude '.agent_audit.jsonl' \
+  --exclude '.vault_index.sqlite' \
+  --exclude '.vault_index.sqlite-*' \
   --exclude '.llm_settings.json' \
   --exclude '.contact_messages.json' \
   --exclude '.site_telemetry.json' \
@@ -61,12 +80,16 @@ rclone sync "${ROOT}" "${RCLONE_REMOTE}:Purrfolio/mirror" \
   --transfers 4
 
 TODAY="$(date +%Y-%m-%d)"
-SNAP_FILE="/tmp/purrfolio-${TODAY}.tar.gz"
-trap 'rm -f "${SNAP_FILE}"' EXIT
+SNAP_DIR="$(mktemp -d)"
+SNAP_FILE="${SNAP_DIR}/purrfolio-${TODAY}.tar.gz"
+trap 'rm -rf "${SNAP_DIR}"' EXIT
 
 echo "[2/3] Creating dated snapshot ${SNAP_FILE} -> ${RCLONE_REMOTE}:Purrfolio/snapshots/"
 tar -czf "${SNAP_FILE}" \
   --exclude='node_modules' \
+  --exclude='./src/data/sparks.json' \
+  --exclude='./src/data/noir-memory.json' \
+  --exclude='.publish-*' \
   --exclude='dist' \
   --exclude='.astro' \
   --exclude='.git' \
@@ -74,6 +97,10 @@ tar -czf "${SNAP_FILE}" \
   --exclude='docs/logs/screenshots' \
   --exclude='.env' \
   --exclude='.studio_auth.json' \
+  --exclude='.agent_security.json' \
+  --exclude='.agent_audit.jsonl' \
+  --exclude='.vault_index.sqlite' \
+  --exclude='.vault_index.sqlite-*' \
   --exclude='.llm_settings.json' \
   --exclude='.contact_messages.json' \
   --exclude='.site_telemetry.json' \
@@ -93,15 +120,18 @@ fi
 
 if printf '%s\n' "${REMOTES}" | grep -qx "${RCLONE_CRYPT_REMOTE}:"; then
   echo "[3/3] Backing up private dotfiles & material/ -> encrypted ${RCLONE_CRYPT_REMOTE}:"
-  PRIV_STAGE="/tmp/purrfolio-priv-stage"
-  rm -rf "${PRIV_STAGE}"
-  mkdir -p "${PRIV_STAGE}"
-  trap 'rm -rf "${SNAP_FILE}" "${PRIV_STAGE}"' EXIT
-  for f in .env .studio_auth.json .llm_settings.json .contact_messages.json .site_telemetry.json; do
+  PRIV_STAGE="${SNAP_DIR}/private"
+  mkdir -p "${PRIV_STAGE}/src/data"
+  for private in sparks.json noir-memory.json; do
+    if [[ -f "${ROOT}/src/data/${private}" ]]; then
+      cp -p "${ROOT}/src/data/${private}" "${PRIV_STAGE}/src/data/"
+    fi
+  done
+  for f in .env .studio_auth.json .llm_settings.json .agent_security.json .agent_audit.jsonl .contact_messages.json .site_telemetry.json; do
     [ -f "${ROOT}/${f}" ] && cp -a "${ROOT}/${f}" "${PRIV_STAGE}/"
   done
   [ -d "${ROOT}/material" ] && cp -a "${ROOT}/material" "${PRIV_STAGE}/material"
-  rclone sync "${PRIV_STAGE}" "${RCLONE_CRYPT_REMOTE}:Purrfolio-Private" "${DRY_FLAG[@]}"
+  rclone copy "${PRIV_STAGE}" "${RCLONE_CRYPT_REMOTE}:Purrfolio-Private" "${DRY_FLAG[@]}"
 else
   echo "[3/3] SKIPPED encrypted private secrets backup ('${RCLONE_CRYPT_REMOTE}:' not configured yet)."
   echo "      Tip: Configure an rclone 'crypt' remote named '${RCLONE_CRYPT_REMOTE}' to safely back up .env, auth & material/."

@@ -6,7 +6,7 @@ This guide documents the complete, live production architecture for **Purrfolio*
 | :--- | :--- | :--- | :--- |
 | **Tier 1 — Full Observatory** | Self-hosted Purrfolio + Studio CMS + Tailscale LLM | `https://www.jordankhwu.dev` (`cloudflared` → `127.0.0.1:8000`) | Everything: Work, Resume, Notes, Cat Albums, Music Sheets, Sparks, Noir AI, Studio CMS, Contact Inbox, Telemetry |
 | **Tier 2 — Public Showcase & Fallback** | Leak-proof public repo & 24/7 static CV | `JordanWu1997/Purrfolio` & `https://jordanwu1997.github.io` | Code + Work + Resume + Engineering Hub ONLY (**0** personal notes, cats, sheets, sparks, or secrets) |
-| **Tier 3 — Offsite Backup** | Nightly automated backup + 30-day snapshots | `gdrive:Purrfolio/` (`rclone` + optional `gdrive-crypt:`) | Full mirror + rolling `.tar.gz` snapshots + optional encrypted `.env`, auth & `material/` |
+| **Tier 3 — Offsite Backup** | Nightly automated backup + 30-day snapshots | `gdrive:Purrfolio/` (`rclone` + `gdrive-crypt:`) | Full mirror + rolling `.tar.gz` snapshots + encrypted `.env`, auth & `material/` |
 
 ---
 
@@ -31,7 +31,7 @@ node -v && npm -v && python3 -c "import cryptography; print('cryptography OK')"
   # Or extract a dated snapshot:
   # ~/.local/bin/rclone copy gdrive:Purrfolio/snapshots/purrfolio-YYYY-MM-DD.tar.gz /tmp/
   # tar -xzf /tmp/purrfolio-YYYY-MM-DD.tar.gz -C ~/Desktop/Web
-  # Optional encrypted private dotfiles (.env, .studio_auth.json, material/):
+  # Required encrypted private vault when Sparks or Noir memory are present (.env, .studio_auth.json, material/):
   # ~/.local/bin/rclone copy gdrive-crypt:Purrfolio-Private ~/Desktop/Web
   ```
 - **Or fresh clone from public GitHub (code + portfolio showcase):**
@@ -150,6 +150,8 @@ On **https://github.com/JordanWu1997/JordanWu1997.github.io/settings/pages**, se
 
 ## Part 4 — Tier 3: Automated Daily Google Drive Backup (`rclone`)
 
+The backup script excludes `src/data/sparks.json` and `src/data/noir-memory.json` from the ordinary mirror and snapshots. When either exists, configure a crypt remote before running the job. Set `RCLONE_CRYPT_REMOTE` if the name differs from `gdrive-crypt`. The script stops before uploading if the encrypted destination is missing. Restore private files from the encrypted vault after restoring a snapshot. Older remote snapshots retain their original contents.
+
 ### 4.1 Install `rclone` (zero-sudo user-space install for ARM64 / x86_64)
 ```bash
 # On ARM64 (Oracle Cloud / Raspberry Pi): use linux-arm64; on x86_64: use linux-amd64
@@ -173,7 +175,7 @@ rm -rf /tmp/rclone-dl
 ~/.local/bin/rclone config
 ```
 - **`gdrive`:** `n` → `gdrive` → `drive` → `client_id`/`client_secret` *(Enter for quick start, or paste your own free Google Cloud Desktop OAuth ID — recommended before April 2027; remember to click **Publish App** in Google Cloud Audience so refresh tokens don't expire every 7 days!)* → scope `3` (`drive.file`) → advanced `n` → authenticate in browser → Shared Drive `n` → confirm `y`.
-- *(Optional)* **`gdrive-crypt`:** `n` → `gdrive-crypt` → `crypt` → remote `gdrive:Purrfolio/private-encrypted` → filename encryption `1` (`standard`) → directory encryption `1` (`true`) → strong password (save in password manager!) → generate salt `g` → confirm `y` → `q`.
+- **`gdrive-crypt` (required for Sparks and Noir memory)** `n` → `gdrive-crypt` → `crypt` → remote `gdrive:Purrfolio/private-encrypted` → filename encryption `1` (`standard`) → directory encryption `1` (`true`) → strong password (save in password manager!) → generate salt `g` → confirm `y` → `q`.
 
 ### 4.3 Run first backup & enable daily 03:30 AM `systemd --user` timer
 ```bash
@@ -182,7 +184,7 @@ cd ~/Desktop/Web
 # Test without uploading:
 bash scripts/backup-gdrive.sh --dry-run
 
-# Run real backup now (syncs mirror/ + 30-day snapshots/ + optional gdrive-crypt/):
+# Run real backup now (syncs mirror/ + 30-day snapshots/ + gdrive-crypt/):
 bash scripts/backup-gdrive.sh
 
 # Install and start the 03:30 AM daily timer:

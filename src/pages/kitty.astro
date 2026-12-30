@@ -1,0 +1,142 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="HTTYC · Noir Companion, Care & Toybox | Kuan-Hsien Wu"
+  description="Dedicated HTTYC (How To Train Your Cat) integration page with interactive Playground Arena, World Objects (Food Bowl, Water/Milk Dish, Litter Box, Cat Bed, Paper Box, Yarn Ball, Catnip), Trace Mouse mode, and 40+ realistic behaviors."
+>
+  <section class="container-editorial page-hero max-w-4xl pb-24 sm:pb-16">
+    <p class="eyebrow">HTTYC · How To Train Your Cat</p>
+    <h1 class="page-title"><span data-cat-name-only>Noir</span> Companion, Care &amp; Toybox</h1>
+    <p class="page-lead">
+      <strong>HTTYC</strong> is an independent companion project (<code>apiVersion = 1</code>) that mounts cleanly onto this
+      dedicated Purrfolio page—inheriting Purrfolio's warm theme variables while keeping all kitty physics, world objects,
+      and configuration cleanly separated from the AI chatbot.
+    </p>
+
+    <div class="mt-6 flex flex-wrap items-center gap-2.5">
+      <button type="button" id="kitty-pg-coat-btn" class="tool-btn min-h-[2.6rem] px-3.5 text-sm font-semibold">
+        <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        <span>Switch Calico / Obsidian Coat</span>
+      </button>
+      <button type="button" id="kitty-pg-care-objects-btn" class="tool-btn min-h-[2.6rem] px-3.5 text-sm font-semibold">
+        🏠 Enable Care Objects Mode
+      </button>
+      <a href="/engineering/" class="tool-btn min-h-[2.6rem] px-3.5 text-sm font-semibold">
+        System &amp; Architecture →
+      </a>
+    </div>
+
+    <!-- Dedicated HTTYC Interactive Cat Playground (Direct access to World Objects & Realistic Behaviors!) -->
+    <div id="httyc-playground-arena-mount" class="mt-7"></div>
+
+    <!-- Dedicated HTTYC Profile, Care Mode, Trace Mouse & Energy Configuration -->
+    <div class="mt-8 space-y-3">
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 class="section-title text-xl sm:text-2xl">Companion Profile &amp; Modes</h2>
+        <span id="kitty-pg-status" class="text-xs sm:text-sm font-mono text-[var(--muted)]">Connecting to HTTYC runtime…</span>
+      </div>
+      <div id="httyc-page-config-mount" class="min-h-[160px]"></div>
+    </div>
+
+    <!-- Interactive Cross-Site Sandbox Targets (test goTo() guided pointing & surface landings!) -->
+    <div class="mt-8 space-y-3">
+      <h2 class="section-title text-xl sm:text-2xl">Physics &amp; Guided Pointing Sandbox</h2>
+      <div class="grid gap-3.5 sm:grid-cols-3">
+        <div id="kitty-target-box" class="card p-5 flex flex-col justify-between gap-3">
+          <div class="space-y-1.5">
+            <p class="eyebrow">Care Mode: Instant vs. Objects</p>
+            <h3 class="text-base font-semibold text-[var(--ink)]">Isolated Care Objects</h3>
+            <p class="text-sm text-[var(--text)] leading-relaxed">
+              Toggle <strong>Instant</strong> care or place the draggable <strong>Food Bowl</strong>, <strong>Water/Milk Dish</strong>, <strong>Litter Box</strong>, and <strong>Cat Bed</strong> so <span data-cat-name-only>Noir</span> only cares at each region.
+            </p>
+          </div>
+          <button type="button" data-kitty-goto="kitty-target-box" class="tool-btn min-h-[2.45rem] px-3.5 text-sm font-semibold w-fit">Point Here (goTo)</button>
+        </div>
+
+        <div id="kitty-target-guide" class="card p-5 flex flex-col justify-between gap-3">
+          <div class="space-y-1.5">
+            <p class="eyebrow">2.5D Physics Core</p>
+            <h3 class="text-base font-semibold text-[var(--ink)]">Real Gravity &amp; Surfaces</h3>
+            <p class="text-sm text-[var(--text)] leading-relaxed">
+              Fixed 60 Hz timestep, <code>+1650 px/s²</code> gravity, ballistic jumps, and real surface landings on cards, lines, buttons, and bottom bars.
+            </p>
+          </div>
+          <button type="button" data-kitty-goto="kitty-target-guide" class="tool-btn min-h-[2.45rem] px-3.5 text-sm font-semibold w-fit">Point Here (goTo)</button>
+        </div>
+
+        <div id="kitty-target-api" class="card p-5 flex flex-col justify-between gap-3">
+          <div class="space-y-1.5">
+            <p class="eyebrow">Optional /v1 Bridge</p>
+            <h3 class="text-base font-semibold text-[var(--ink)]">Website LLM Gateway</h3>
+            <p class="text-sm text-[var(--text)] leading-relaxed">
+              Standalone HTTYC can optionally connect to Purrfolio's read-only <code>/v1/*</code> OpenAI gateway (disabled by default in Studio).
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" data-kitty-goto="kitty-target-api" class="tool-btn min-h-[2.45rem] px-3.5 text-sm font-semibold">Point Here</button>
+            <button type="button" id="kitty-goto-clear" class="tool-btn min-h-[2.45rem] px-3.5 text-sm font-semibold">Clear Ring</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const arenaMountEl = document.getElementById('httyc-playground-arena-mount');
+    const mountEl = document.getElementById('httyc-page-config-mount');
+    const statusEl = document.getElementById('kitty-pg-status');
+    const careModeBtn = document.getElementById('kitty-pg-care-objects-btn');
+    let mounted = false;
+
+    function attachToPet(pet: any) {
+      if (!pet || mounted) return;
+      mounted = true;
+      pet.mountPlaygroundArena(arenaMountEl, {
+        load3DRenderer: () => import('../vendor/httyc/httyc-3d.es.js'),
+      });
+      pet.mountConfigPanel(mountEl, { expanded: true, showToybox: false, showTricks: false });
+
+      const syncHeader = () => {
+        const mode = pet.getCareMode();
+        const coat = pet.getCoat();
+        const testOn = pet.isTestMode();
+        const cursor = pet.isCursorTrackEnabled() ? 'ON' : 'OFF';
+        if (statusEl) {
+          statusEl.textContent = `apiVersion ${pet.apiVersion} · Coat: ${coat} · Loop: ${testOn ? pet.getTestBehavior() : 'Auto'} · Care: ${mode} · Mouse: ${cursor}`;
+        }
+        if (careModeBtn) {
+          careModeBtn.textContent = mode === 'objects' ? '⚡ Switch to Instant Care' : '🏠 Enable Care Objects Mode';
+        }
+        const coatBtnSpan = document.querySelector('#kitty-pg-coat-btn span');
+        if (coatBtnSpan) {
+          coatBtnSpan.textContent = coat === 'obsidian' ? 'Coat: Obsidian → Switch to Calico' : 'Coat: Calico → Switch to Obsidian';
+        }
+      };
+      syncHeader();
+      pet.subscribe(syncHeader);
+
+      careModeBtn?.addEventListener('click', () => {
+        pet.setCareMode(pet.getCareMode() === 'objects' ? 'instant' : 'objects');
+      });
+      document.getElementById('kitty-pg-coat-btn')?.addEventListener('click', () => {
+        pet.setCoat(pet.getCoat() === 'obsidian' ? 'calico' : 'obsidian');
+      });
+      document.querySelectorAll<HTMLButtonElement>('[data-kitty-goto]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const targetId = btn.dataset.kittyGoto || '';
+          const target = document.getElementById(targetId);
+          if (target) pet.goTo(target, { mark: true, say: 'Look right here!' });
+        });
+      });
+      document.getElementById('kitty-goto-clear')?.addEventListener('click', () => pet.goTo(null));
+    }
+
+    if ((window as any).__httyc) {
+      attachToPet((window as any).__httyc);
+    } else {
+      window.addEventListener('httyc:ready', (ev: any) => attachToPet(ev?.detail?.pet || (window as any).__httyc), { once: true });
+    }
+  </script>
+</BaseLayout>

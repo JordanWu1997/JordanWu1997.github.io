@@ -1,5 +1,7 @@
 # KITTY_AGENT.md — 2.5D Autonomous Kitty Simulator Engineering Guide (Noir)
 
+> **Modularized into HTTYC (How To Train Your Cat):** Noir's standalone 2.5D simulation core, 4-perspective SVG sprite, CSS animations, toys, Care Station, and optional OpenAI-compatible client now live in the sibling repo **`/home/ubuntu/Desktop/HTTYC`** (`apiVersion = 1`). Purrfolio vendors the built bundle into `src/vendor/httyc/` via `npm run sync:httyc` while keeping all website-mutating LLM actions, RAG, Voice, and Studio controls strictly inside Purrfolio.
+>
 > **Canonical companion guide to [DESIGN.md](./DESIGN.md)** for designing, simulating, and verifying **Noir** — the autonomous 2.5D feline inhabitant & AI companion living inside Kuan-Hsien Wu's agent-native portfolio.
 
 ```yaml
@@ -59,8 +61,9 @@ Noir is **not** a decorative floating sticker or hardcoded CSS patrol loop. The 
     - `--shadow-opacity`: `clamp(0.05, 0.28 * (1 - heightAboveSupport / 320), 0.28)`
     - `--shadow-y`: offset smoothly beneath the cat when close to a surface, fading cleanly mid-flight.
 - **Occlusion & Depth Sorting:**
-  - Standard roaming stays on `z-index: 9999` (clickable AI entry point).
-  - During `peek_hide` behind an image or card edge, clip/tuck lower body cleanly while **always keeping ears, eyes, and tail visible & clickable** since Noir is the primary AI hub entry.
+  - Standard roaming sits at `z-index: 24` — above regular page flow and sticky subsection bars (`z-20`), while cleanly **below** `.site-header` (`z-30`), mobile bottom docks (`z-30`), inline edit banner (`z-30`), phone keyboard bars (`z-40`), and modals (`z-50`).
+  - While dragged (`cat-lifted`) or clinging to cursor (`cat-cling`), Noir elevates temporarily to `z-index: 9992`.
+  - During `peek_hide` behind an opaque card, Studio cell, image, or button, Noir drops to `z-index: 12` (`cat-behind-surface`) and promotes that single opaque element to `.cat-occluder-front` (`z-index: 18`) so the real DOM edge naturally occludes her body while ears, eyes, and tail stay peeking and clickable. Promotion clears immediately on drag, behavior exit, scroll-away, or clicking inside the promoted element.
 
 ---
 
@@ -91,11 +94,11 @@ DOM geometry is cached and refreshed via `ResizeObserver`, `MutationObserver`, a
 
 | Surface Kind | Matched Selectors / Semantics | Interaction |
 |---|---|---|
-| `platform` | `.site-header`, `.card`, `article`, `pre`, `blockquote`, `.surface-panel` (`width ≥ 68px`) | Walk, trot, balance, jump between, drop off |
-| `resting_spot` | Wide flat `.card`, hero panels, `.surface-panel` (`width ≥ 180px`, stable top) | Nap, loaf, groom, knead (prefers warm sunlit cards in Atelier Paper mode!) |
-| `poi` | `img`, `figure`, `svg`, `h1`, `h2`, newly mutated elements | Turn head to inspect, sniff, shy peek behind edge |
-| `climbable` | Tall card/sidebar/figure side edges (`height ≥ 120px`, reachable base) | Vertical back-view climb up to top platform |
-| *(ignored)* | `#floating-agent-root`, `display:none`, `opacity:0`, `pointer-events:none`, tiny `< 48px`, nested duplicate boxes within `14px` vertically | Filtered out to prevent ghost collisions |
+| `platform` | `.site-header`, `.card`, `article`, `.surface-panel`, `#studio-workspace-bar`, `#studio-content-sticky-bar`, `main hr`, `main .border-b/.border-t/.border-y`, `main pre`, buttons/pills (`width ≥ 38px` phone / `44px` PC) | Walk, trot, balance, jump up/down & sideways across lines and controls |
+| `resting_spot` | Wide flat `.card`, `#studio-cells > .card`, hero panels, `.surface-panel` (`width ≥ 140px`, `height ≥ 120px`) | Nap, loaf, groom, knead (prefers warm sunlit cards in Atelier Paper mode!) |
+| `poi` | `img`, `figure`, `h1`, `h2`, `h3`, `blockquote`, newly mutated elements | Turn head to inspect, sniff, shy peek behind opaque edge |
+| `hideable` | Opaque cards, cells, images, and buttons (`alpha ≥ 0.85`, `≥ 52×28px`) | True real-DOM top-edge or side-edge peek behind `.cat-occluder-front` |
+| *(ignored)* | `#floating-agent-root`, `display:none`, `opacity:0`, tiny `< 38px` phone / `< 44px` PC | Filtered out to prevent ghost collisions |
 
 ---
 

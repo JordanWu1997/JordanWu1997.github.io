@@ -8,6 +8,7 @@ const siteUrl = process.env.SITE_URL || 'https://instance-20260808-0733.tail443e
 export default defineConfig({
   site: siteUrl,
   output: 'static',
+  outDir: process.env.PORTFOLIO_BUILD_DIR || './dist',
   integrations: [mdx(), sitemap()],
   vite: {
     plugins: [tailwindcss()],

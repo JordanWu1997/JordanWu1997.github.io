@@ -35,15 +35,18 @@ const skills = [
           <p class="eyebrow">Recruiter Lens</p>
           <p class="text-xs text-[var(--muted)] mt-0.5">Highlight the experience most relevant to your open role.</p>
         </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <button type="button" id="print-resume-btn" class="btn btn-primary min-h-[2.2rem] py-1.5 px-3.5 text-xs">
-            Print / Save PDF
-          </button>
-          <a href="/resume.md" target="_blank" rel="noopener" class="btn btn-secondary min-h-[2.2rem] py-1.5 px-3 text-xs font-mono">
-            /resume.md ↗
+        <div class="flex flex-nowrap sm:flex-wrap items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar">
+          <a href="/resume.md" target="_blank" rel="noopener" class="tool-btn font-mono px-2.5">
+            <span class="sm:hidden">MD ↗</span>
+            <span class="hidden sm:inline">/resume.md ↗</span>
           </a>
-          <button type="button" data-open-palette="ask" data-jd="true" data-llm-only class="btn btn-secondary min-h-[2.2rem] py-1.5 px-3 text-xs">
-            ✦ Match JD with AI
+          <button type="button" data-open-palette="ask" data-jd="true" data-llm-only class="tool-btn px-2.5">
+            <span class="sm:hidden">✦ Match JD</span>
+            <span class="hidden sm:inline">✦ Match JD with AI</span>
+          </button>
+          <button type="button" id="print-resume-btn" class="tool-btn tool-btn-primary px-3 ml-auto sm:ml-0">
+            <span class="sm:hidden">Print PDF</span>
+            <span class="hidden sm:inline">Print / Save PDF</span>
           </button>
         </div>
       </div>
@@ -69,16 +72,16 @@ const skills = [
             class="w-full rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] px-3 py-2 text-base sm:text-xs text-[var(--ink)] placeholder:text-[var(--muted)] focus:border-[var(--accent)] focus:outline-none resize-y"
           ></textarea>
           <div class="flex flex-wrap items-center gap-2">
-            <button type="button" id="jd-tailor-apply" class="btn btn-primary min-h-[2.45rem] sm:min-h-[2rem] py-1 px-3.5 text-xs">
-              🎯 Highlight Matches
-            </button>
-            <button type="button" id="jd-tailor-ai" class="btn btn-secondary min-h-[2.45rem] sm:min-h-[2rem] py-1 px-3 text-xs">
-              ✦ Full AI Gap Analysis
-            </button>
-            <button type="button" id="jd-tailor-clear" class="hidden btn btn-ghost min-h-[2.45rem] sm:min-h-[2rem] py-1 px-2.5 text-xs text-[var(--muted)]">
+            <span id="jd-tailor-summary" class="text-[11px] text-[var(--muted)] mr-auto"></span>
+            <button type="button" id="jd-tailor-clear" class="hidden tool-btn text-[var(--muted)]">
               ✕ Reset
             </button>
-            <span id="jd-tailor-summary" class="text-[11px] text-[var(--muted)] ml-auto"></span>
+            <button type="button" id="jd-tailor-ai" class="tool-btn">
+              ✦ Full AI Gap Analysis
+            </button>
+            <button type="button" id="jd-tailor-apply" class="tool-btn tool-btn-primary">
+              Highlight Matches
+            </button>
           </div>
           <div id="jd-tailor-keywords" class="hidden flex flex-wrap gap-1.5 pt-1"></div>
         </div>

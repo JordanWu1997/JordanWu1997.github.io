@@ -1,17 +1,17 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
 import { SITE } from '../data/site';
+import { publishedEntries } from '../lib/publication.js';
 
 export const GET: APIRoute = async () => {
-  const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
-  const notes = (await getCollection('notes'))
-    .filter((n) => !n.data.draft)
+  const projects = publishedEntries(await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+  const notes = publishedEntries(await getCollection('notes'))
     .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 
   const lines = [
     `# ${SITE.name} (${SITE.shortName})`,
     '',
-    `> ${SITE.description}`,
+    `> ${SITE.resumeRole}. ${SITE.heroIntro}`,
     '',
     `- Location: ${SITE.location}`,
     `- Email: ${SITE.email}`,

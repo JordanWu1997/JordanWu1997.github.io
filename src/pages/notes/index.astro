@@ -1,9 +1,9 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { publishedEntries } from '../../lib/publication.js';
 
-const allNotes = (await getCollection('notes'))
-  .filter((n) => !n.data.draft)
+const allNotes = publishedEntries(await getCollection('notes'))
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 
 // Website-building logs & architecture posts are consolidated on /engineering/ (permalinks stay live!)
@@ -56,8 +56,8 @@ function fmtDate(d: Date) {
       class="mt-5 surface-panel card-hover p-4 border-[var(--line-strong)] flex flex-col sm:flex-row sm:items-center justify-between gap-3"
     >
       <div class="min-w-0">
-        <div class="flex items-center gap-2">
-          <span class="font-mono text-[11px] font-semibold text-[var(--accent)] uppercase tracking-wider">Platform Engineering Hub</span>
+        <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <span class="font-mono text-[11px] font-semibold text-[var(--accent)] uppercase tracking-wider whitespace-nowrap">Platform Engineering Hub</span>
           <span class="chip font-mono text-[10px]">{platformLogsCount} Build Logs + ADRs + SOP</span>
         </div>
         <p class="text-xs sm:text-sm text-[var(--text)] mt-1">
@@ -80,23 +80,32 @@ function fmtDate(d: Date) {
           </button>
         ))}
       </div>
-      <div class="flex items-center gap-2">
-        <div class="inline-flex rounded-lg border border-[var(--line)] bg-[var(--surface)] p-0.5" role="group" aria-label="Notes layout view">
-          <button type="button" id="notes-view-list" class="px-2.5 py-1 rounded-md text-xs font-medium bg-[var(--card)] text-[var(--ink)] shadow-xs cursor-pointer" aria-pressed="true" title="Editorial List View">☰ List</button>
-          <button type="button" id="notes-view-shelf" class="px-2.5 py-1 rounded-md text-xs font-medium text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer" aria-pressed="false" title="Visual Culture Shelf Grid (great for Movies & Books)">📚 Shelf</button>
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="inline-flex items-center rounded-lg border border-[var(--line)] bg-[var(--surface)] p-0.5 h-9 sm:h-8" role="group" aria-label="Notes layout view">
+          <button type="button" id="notes-view-list" class="inline-flex items-center gap-1.5 h-full px-2.5 rounded-md text-xs font-medium bg-[var(--card)] text-[var(--ink)] shadow-xs cursor-pointer whitespace-nowrap" aria-pressed="true" title="Editorial List View">
+            <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+            <span>List</span>
+          </button>
+          <button type="button" id="notes-view-shelf" class="inline-flex items-center gap-1.5 h-full px-2.5 rounded-md text-xs font-medium text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer whitespace-nowrap" aria-pressed="false" title="Visual Culture Shelf Grid (great for Movies & Books)">
+            <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+            <span>Shelf</span>
+          </button>
         </div>
-        <button type="button" data-open-palette="search" class="btn btn-secondary min-h-[2.4rem] py-1 px-3 text-xs">
-          ⌕ Search
+        <button type="button" data-open-palette="search" class="tool-btn h-9 sm:h-8 px-2.5">
+          <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <span>Search</span>
         </button>
-        <a href="/studio/?action=new-note" id="notes-new-btn" class="hidden btn btn-primary min-h-[2.4rem] py-1 px-3 text-xs">
-          + New Note
+        <a href="/studio/?action=new-note" id="notes-new-btn" class="hidden tool-btn tool-btn-primary h-9 sm:h-8 px-2.5">
+          <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span>New Note</span>
         </a>
       </div>
     </div>
     <div class="mt-4 grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 text-xs">
       <input
-        type="search"
+        type="text"
         id="notes-q"
+        enterkeyhint="search"
         placeholder="Filter title, summary, tags…"
         class="field-control col-span-2 sm:flex-1 min-w-0 sm:min-w-[170px]"
       />
@@ -123,7 +132,7 @@ function fmtDate(d: Date) {
       <select
         id="notes-sort"
         aria-label="Sort notes"
-        class="field-control"
+        class="field-control col-span-2 sm:col-span-1"
       >
         <option value="date-desc">Newest first</option>
         <option value="date-asc">Oldest first</option>
@@ -131,12 +140,9 @@ function fmtDate(d: Date) {
         <option value="title-asc">Title A → Z</option>
         <option value="title-desc">Title Z → A</option>
       </select>
-      <span id="notes-count" class="font-mono text-[11px] text-[var(--muted)] ml-auto">
+      <span id="notes-count" class="font-mono text-[11px] text-[var(--muted)] col-span-2 sm:col-span-1 sm:ml-auto text-left sm:text-right">
         {notes.length} {notes.length === 1 ? 'note' : 'notes'}
       </span>
-      <button type="button" id="notes-reset" class="hidden underline text-[11px] text-[var(--accent)] cursor-pointer">
-        Reset
-      </button>
     </div>
   </section>
 
@@ -239,7 +245,6 @@ function fmtDate(d: Date) {
   const tagSel = document.getElementById('notes-tag') as HTMLSelectElement | null;
   const sortSel = document.getElementById('notes-sort') as HTMLSelectElement | null;
   const countEl = document.getElementById('notes-count');
-  const resetBtn = document.getElementById('notes-reset');
   const emptyEl = document.getElementById('notes-empty');
   const viewListBtn = document.getElementById('notes-view-list');
   const viewShelfBtn = document.getElementById('notes-view-shelf');
@@ -259,13 +264,13 @@ function fmtDate(d: Date) {
     viewShelfBtn?.setAttribute('aria-pressed', String(mode === 'shelf'));
     if (viewListBtn) {
       viewListBtn.className = mode === 'list'
-        ? 'px-2.5 py-1 rounded-md text-xs font-medium bg-[var(--card)] text-[var(--ink)] shadow-xs cursor-pointer'
-        : 'px-2.5 py-1 rounded-md text-xs font-medium text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer';
+        ? 'inline-flex items-center gap-1.5 h-full px-2.5 rounded-md text-xs font-medium bg-[var(--card)] text-[var(--ink)] shadow-xs cursor-pointer whitespace-nowrap'
+        : 'inline-flex items-center gap-1.5 h-full px-2.5 rounded-md text-xs font-medium text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer whitespace-nowrap';
     }
     if (viewShelfBtn) {
       viewShelfBtn.className = mode === 'shelf'
-        ? 'px-2.5 py-1 rounded-md text-xs font-medium bg-[var(--card)] text-[var(--ink)] shadow-xs cursor-pointer'
-        : 'px-2.5 py-1 rounded-md text-xs font-medium text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer';
+        ? 'inline-flex items-center gap-1.5 h-full px-2.5 rounded-md text-xs font-medium bg-[var(--card)] text-[var(--ink)] shadow-xs cursor-pointer whitespace-nowrap'
+        : 'inline-flex items-center gap-1.5 h-full px-2.5 rounded-md text-xs font-medium text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer whitespace-nowrap';
     }
   }
 
@@ -305,8 +310,6 @@ function fmtDate(d: Date) {
 
     if (countEl) countEl.textContent = `${matched.length} ${matched.length === 1 ? 'note' : 'notes'}`;
     emptyEl?.classList.toggle('hidden', matched.length > 0);
-    const hasFilter = activeType !== 'all' || lang !== 'all' || tag !== 'all' || Boolean(q) || sort !== 'date-desc';
-    resetBtn?.classList.toggle('hidden', !hasFilter);
   }
 
   btns.forEach((btn) => {
@@ -327,19 +330,6 @@ function fmtDate(d: Date) {
   langSel?.addEventListener('change', applyNotesFilterSort);
   tagSel?.addEventListener('change', applyNotesFilterSort);
   sortSel?.addEventListener('change', applyNotesFilterSort);
-  resetBtn?.addEventListener('click', () => {
-    activeType = 'all';
-    if (qInput) qInput.value = '';
-    if (langSel) langSel.value = 'all';
-    if (tagSel) tagSel.value = 'all';
-    if (sortSel) sortSel.value = 'date-desc';
-    btns.forEach((b) => {
-      const active = b.dataset.noteFilter === 'all';
-      b.classList.toggle('is-active', active);
-      b.setAttribute('aria-pressed', String(active));
-    });
-    applyNotesFilterSort();
-  });
 
   fetch('/api/auth/status')
     .then((r) => (r.ok ? r.json() : null))

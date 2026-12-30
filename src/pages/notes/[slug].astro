@@ -2,10 +2,10 @@
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import LocalBacklinks from '../../components/LocalBacklinks.astro';
+import { publishedEntries } from '../../lib/publication.js';
 
 export async function getStaticPaths() {
-  const notes = (await getCollection('notes'))
-    .filter((n) => !n.data.draft)
+  const notes = publishedEntries(await getCollection('notes'))
     .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 
   return notes.map((note, idx) => {

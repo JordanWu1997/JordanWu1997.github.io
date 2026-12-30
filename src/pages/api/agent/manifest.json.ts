@@ -1,11 +1,12 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
 import { SITE } from '../../../data/site';
+import { publishedEntries } from '../../../lib/publication.js';
 
 export const GET: APIRoute = async () => {
   const [projects, notes, cats, sheets] = await Promise.all([
-    getCollection('projects'),
-    getCollection('notes'),
+    getCollection('projects').then(publishedEntries),
+    getCollection('notes').then(publishedEntries),
     getCollection('cats'),
     getCollection('sheets'),
   ]);
@@ -49,7 +50,7 @@ export const GET: APIRoute = async () => {
       },
       notes: {
         dir: 'src/content/notes/',
-        count: notes.filter((n) => !n.data.draft).length,
+        count: notes.length,
         routePrefix: '/notes/',
         types: ['engineering', 'build-log', 'movie', 'book', 'diary'],
       },

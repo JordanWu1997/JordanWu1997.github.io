@@ -24,31 +24,45 @@ MODE="${1:---dry-run}"
 rm -rf "${EXPORT_DIR}"
 mkdir -p "${EXPORT_DIR}"
 
+# Export the public code + static showcase from an explicit allowlist (zero personal content or secrets).
 rsync -a --delete \
-  --exclude='.git/' \
-  --exclude='node_modules/' \
-  --exclude='dist/' \
-  --exclude='.astro/' \
   --exclude='__pycache__/' \
-  --exclude='.env' \
-  --exclude='.studio_auth.json' \
-  --exclude='.llm_settings.json' \
-  --exclude='.contact_messages.json' \
-  --exclude='.site_telemetry.json' \
-  --exclude='material/' \
-  --exclude='legacy_public/' \
-  --exclude='editor_server.py' \
-  --exclude='PLAN.md' \
-  --exclude='docs/logs/screenshots/' \
-  --exclude='src/content/notes/*.md' \
-  --exclude='src/content/cats/*.md' \
-  --exclude='src/content/sheets/*.md' \
-  --exclude='public/images/cats/*' \
-  --exclude='public/images/sheets/*' \
-  --exclude='public/images/uploads/*' \
-  --exclude='src/data/sparks.json' \
-  --exclude='src/data/noir-memory.json' \
+  --include='/.github/' --include='/.github/workflows/' --include='/.github/workflows/deploy-pages.yml' \
+  --include='/package.json' --include='/package-lock.json' --include='/astro.config.mjs' \
+  --include='/tsconfig.json' --include='/.gitignore' --include='/README.md' \
+  --include='/DESIGN.md' --include='/KITTY_AGENT.md' --include='/AGENT_COWORK.md' \
+  --include='/server.py' --include='/agent_policy.py' --include='/vault_index.py' \
+  --include='/docs/' --include='/docs/ARCHITECTURE.md' --include='/docs/DEPLOYMENT_AND_BACKUP_GUIDE.md' \
+  --include='/docs/agent-platform-review.md' --include='/docs/agent-workflow-roadmap.md' \
+  --include='/docs/assets/***' --include='/docs/adr/***' --include='/docs/sop/***' --include='/docs/specs/***' \
+  --include='/scripts/' --include='/scripts/*.sh' --include='/scripts/*.mjs' --include='/scripts/*.service' --include='/scripts/*.timer' \
+  --include='/tests/' --include='/tests/*.py' --include='/tests/README.md' \
+  --include='/src/' --include='/src/content/' --include='/src/content/projects/' \
+  --include='/src/content/projects/*.md' --exclude='/src/content/**' \
+  --include='/src/data/' --include='/src/data/site.ts' --include='/src/data/profile.ts' --include='/src/data/site-copy.json' \
+  --include='/src/data/slideshow.json' --exclude='/src/data/**' \
+  --include='/src/components/***' --include='/src/pages/***' --include='/src/lib/***' \
+  --include='/src/layouts/***' --include='/src/styles/***' --include='/src/vendor/***' --include='/src/*.ts' \
+  --include='/public/' --include='/public/images/' --include='/public/images/*.jpg' \
+  --include='/public/images/*.svg' --include='/public/images/*.png' \
+  --include='/public/images/httyc/***' --include='/public/sounds/***' \
+  --include='/public/favicon.svg' --include='/public/manifest.webmanifest' \
+  --include='/public/robots.txt' --include='/public/sw.js' \
+  --exclude='*' \
   "${ROOT}/" "${EXPORT_DIR}/"
+
+# Strip any draft project markdown so unpublished drafts never enter the public export.
+python3 - "${EXPORT_DIR}/src/content/projects" <<'PY'
+import re, sys
+from pathlib import Path
+pdir = Path(sys.argv[1])
+if pdir.is_dir():
+    for md in pdir.glob('*.md'):
+        text = md.read_text(encoding='utf-8', errors='replace')
+        m = re.match(r'^---\s*\n([\s\S]*?)\n---', text)
+        if m and re.search(r'^draft\s*:\s*true\b', m.group(1), re.MULTILINE | re.IGNORECASE):
+            md.unlink()
+PY
 
 # Keep empty collection directories & clean empty sparks.json so public repo clones build out of the box
 mkdir -p "${EXPORT_DIR}/src/content/notes" "${EXPORT_DIR}/src/content/cats" "${EXPORT_DIR}/src/content/sheets"
@@ -63,7 +77,7 @@ printf '[]\n' > "${EXPORT_DIR}/src/data/sparks.json"
 
 # Hard safety assertions — abort immediately if ANY personal file or secret slipped through!
 LEAKED=0
-for check in ".env" ".studio_auth.json" ".llm_settings.json" ".contact_messages.json" ".site_telemetry.json" "material" "src/data/noir-memory.json"; do
+for check in ".env" ".studio_auth.json" ".llm_settings.json" ".agent_security.json" ".agent_audit.jsonl" ".vault_index.sqlite" ".contact_messages.json" ".site_telemetry.json" "material" "src/data/noir-memory.json"; do
   if [ -e "${EXPORT_DIR}/${check}" ]; then
     echo "ERROR: Private path leaked into export: ${check}" >&2
     LEAKED=1

@@ -13,3 +13,8 @@ docs/logs/screenshots/
 *.bak
 __pycache__/
 *.pyc
+.publish-*/
+.agent_security.json
+.agent_audit.jsonl
+.vault_index.sqlite
+.vault_index.sqlite-*

@@ -1,0 +1,47 @@
+{
+  "$schema": "../../schema/character.schema.json",
+  "id": "noir",
+  "name": "Noir",
+  "version": "1.0.0",
+  "archetype": "Toothless-inspired — curious, clever, fiercely loyal, playfully mischievous, gently independent",
+  "coats": {
+    "light": {
+      "label": "Atelier Paper Calico",
+      "primary": "#fffaf0",
+      "secondary": "#262422",
+      "accent": "#c9673b",
+      "eyeColor": "#eab02d"
+    },
+    "dark": {
+      "label": "Observatory Night Obsidian",
+      "primary": "#171616",
+      "secondary": "#3b3732",
+      "accent": "#131212",
+      "eyeColor": "#f9cf4a"
+    }
+  },
+  "personality": {
+    "curiosity": 0.82,
+    "courage": 0.72,
+    "sociability": 0.65,
+    "independence": 0.68,
+    "playfulness": 0.78,
+    "laziness": 0.42,
+    "mischievousness": 0.74,
+    "sensitivity": 0.50
+  },
+  "physics": {
+    "gravityPxS2": 1650,
+    "massKg": 4.2,
+    "maxJumpHeightPx": 270
+  },
+  "sizePresets": [
+    { "label": "S", "h": 54 },
+    { "label": "M", "h": 74 },
+    { "label": "L", "h": 98 },
+    { "label": "XL", "h": 124 },
+    { "label": "2XL", "h": 156 },
+    { "label": "3XL", "h": 196 },
+    { "label": "MEGA", "h": 244 }
+  ]
+}

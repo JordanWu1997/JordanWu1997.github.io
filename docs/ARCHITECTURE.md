@@ -1,51 +1,63 @@
 # System Architecture Blueprint
 
-**Platform:** Kuan-Hsien Wu — Agent-Native Personal Portfolio & Co-Work Studio  
-**Public Entrypoint:** Tailscale Funnel HTTPS → `127.0.0.1:8000` (`server.py`)  
-**Updated:** 2026-12-25
+**Platform:** Purrfolio — Kuan-Hsien Wu’s Agent-Native Personal Observatory, Portfolio & Second Brain  
+**Public Entrypoint:** Cloudflare Tunnel + Cloudflare Access RS256 Dual-Auth (`https://www.jordankhwu.dev`) → `127.0.0.1:8000` (`server.py` / `khw-web.service`)  
+**Version:** `v6.0` · **Updated:** 2026-12-30
 
 ---
 
 ## 1. High-Level System Topology
 
 ```
-                        ┌──────────────────────────────────────────────┐
-                        │        Visitor / Owner Browser (PC & Phone)  │
-                        │  • Static Astro Pages + Pagefind Search      │
-                        │  • Nyx AI Hub (Floating / Overlay / Tile /   │
-                        │    Fullscreen + 60 FPS GPU Companion)        │
-                        │  • Knowledge Graph (Canvas + Yarn Physics)   │
-                        │  • Studio CMS & Sparks Inbox (/studio/)      │
-                        └──────────────────────┬───────────────────────┘
-                                               │ HTTPS (Single Port)
-                                               ▼
-                        ┌──────────────────────────────────────────────┐
-                        │           Tailscale Funnel (TLS Edge)        │
-                        └──────────────────────┬───────────────────────┘
-                                               │ HTTP 127.0.0.1:8000
-                                               ▼
-┌──────────────────────────────────────────────────────────────────────────────┐
-│                     Python Sidecar Server (server.py)                        │
-│                                                                              │
-│  ┌───────────────────────────┐   ┌────────────────────────────────────────┐  │
-│  │ Static File Server        │   │ Dynamic API Router                     │  │
-│  │ • Serves dist/ (36+ pages)│   │ • GET  /api/health                     │  │
-│  │ • /pagefind/* search idx  │   │ • POST /api/chat (Public RAG + JD)     │  │
-│  │ • /llms.txt, /resume.md   │   │ • POST /api/auth/* (TOTP + Passphrase) │  │
-│  │ • /api/graph.json         │   │ • CRUD /api/edit/* (Auth-gated)        │  │
-│  └─────────────┬─────────────┘   │ • POST /api/edit/agent-cowork (Tools)  │  │
-│                │                 │ • POST /api/edit/agent-approve (Gate)  │  │
-│                │                 └──────────────┬───────────────┬─────────┘  │
-└────────────────┼────────────────────────────────┼───────────────┼────────────┘
-                 │                                │               │
-                 ▼                                ▼               ▼
-   ┌──────────────────────────┐    ┌────────────────────────┐   ┌─────────────────────────┐
-   │ Build Output (dist/)     │    │ Git-Friendly Source    │   │ Private Tailscale LLM   │
-   │ • Astro 5 SSG + Tailwind │    │ • src/content/{notes,  │   │ 100.78.147.70:18080/v1  │
-   │   CSS v4                 │    │   projects,cats,sheets}│   │ OpenAI-compatible SSE   │
-   │ • Pagefind offline index │    │ • src/data/sparks.json │   │ (Local GPU Inference)   │
-   └──────────────────────────┘    │ • public/uploads/*     │   └─────────────────────────┘
-                                   └────────────────────────┘
+                  ┌──────────────────────────────────────────────────┐
+                  │      Visitor / Owner Browser (PC & Phone PWA)    │
+                  │  • Astro 5 SSG + Tailwind v4 + Pagefind Offline  │
+                  │  • Noir AI Hub (⌘K): Ask / Co-Work / Call Mode   │
+                  │  • 1-Thumb Phone Docks · Cat ON/OFF · KB Guards  │
+                  │  • Studio CMS (/studio/): Quick Capture / Queue  │
+                  │  • Knowledge Graph (Canvas + Node Perching)      │
+                  └────────────────────────┬─────────────────────────┘
+                                           │ HTTPS (Full SSL)
+                                           ▼
+                  ┌──────────────────────────────────────────────────┐
+                  │      Cloudflare Edge (www.jordankhwu.dev)        │
+                  │  • cloudflared QUIC Tunnel (zero open ports)     │
+                  │  • Cloudflare Access: /studio & /api/edit (302)  │
+                  └────────────────────────┬─────────────────────────┘
+                                           │ HTTP 127.0.0.1:8000
+                                           ▼
+┌──────────────────────────────────────────────────────────────────────────────────┐
+│           Tier 1 · Python Sidecar (server.py · khw-web.service)                  │
+│                                                                                  │
+│  ┌─────────────────────────┐  ┌───────────────────────┐  ┌────────────────────┐  │
+│  │ Static & Agent Routes   │  │ agent_policy.py       │  │ vault_index.py     │  │
+│  │ • dist/ (85+ pages)     │  │ • .agent_security.json│  │ • SQLite FTS5      │  │
+│  │ • /pagefind/* index     │  │ • Audience isolation  │  │ • EN + CJK bigrams │  │
+│  │ • /api/mcp (JSON-RPC)   │  │ • Injection screening │  │ • SQL visibility   │  │
+│  │ • /api/rag/inspect      │  │ • Zero shell tools    │  │   ='public' filter │  │
+│  │ • /llms.txt, /resume.md │  │ • Per-tool block list │  │ • Links/Resurface  │  │
+│  └────────────┬────────────┘  └───────────┬───────────┘  └─────────┬──────────┘  │
+│               │                           │                        │             │
+│  ┌────────────┴───────────────────────────┴────────────────────────┴──────────┐  │
+│  │ Dynamic APIs & Dual-Auth (CF Access RS256 JWKS + Local TOTP Fallback)      │  │
+│  │ • Public: /api/chat (Ask), /api/text-assist, /api/agent/evals, /api/contact│  │
+│  │ • Owner:  /api/edit/* (CRUD, atomic archiveSparkIds, pending/revert, audit,│  │
+│  │           clip-url SSRF-safe, suggest-links, resurface, agent-cowork SSE)  │  │
+│  │ • Builds: staged atomic run_site_build() (preserves live dist/ on failure) │  │
+│  └───────────────────────┬─────────────────────────┬──────────────────────────┘  │
+└──────────────────────────┼─────────────────────────┼─────────────────────────────┘
+                           │                         │
+         ┌─────────────────┴───────┐      ┌──────────┴──────────────────────┐
+         ▼                         ▼      ▼                                 ▼
+┌─────────────────────┐  ┌────────────────────────┐  ┌──────────────────────────────┐
+│ Git-Native Store    │  │ 5-Layer LLM Ontology   │  │ Tier 2 & Tier 3 Ops          │
+│ • src/content/*     │  │ (OpenAI-Compatible /v1)│  │ • Tier 2: sync-public-github │
+│ • src/data/*.json   │  │ 01 Vision / VLM Bridge │  │   → Purrfolio + github.io    │
+│ • public/uploads/*  │  │ 02 Audio STT (Whisper) │  │   (Work/Resume/System ONLY)  │
+│ • .vault_index.     │  │ 03 Audio TTS+TalkBack  │  │ • Tier 3: backup-gdrive.sh   │
+│   sqlite (derived)  │  │ 04 Core LLM (Tailscale)│  │   → 03:30 mirror + 30d tars  │
+└─────────────────────┘  │ 05 Firecrawl Web API   │  │   (+ optional gdrive-crypt:) │
+                         └────────────────────────┘  └──────────────────────────────┘
 ```
 
 ---
@@ -54,27 +66,33 @@
 
 | Subsystem | Primary Files | Responsibility |
 |---|---|---|
-| **Static Site & Layouts** | `src/layouts/BaseLayout.astro`, `src/styles/global.css`, `src/pages/*` | Responsive editorial portfolio (Atelier Paper Light / Observatory Night Dark), Tailwind CSS v4 with layered `@layer components`, and `interactive-widget=resizes-content` mobile viewport contract. |
-| **Typed Content Store** | `src/content.config.ts`, `src/content/{projects,notes,cats,sheets}/`, `src/data/` | Zod-validated Markdown collections for Case Studies, Engineering/Build Logs, Movie/Book/Diary notes, Cat Albums, Music Sheets, plus JSON stores for Sparks Inbox and Cover Slideshow. |
-| **Agent-Native Endpoints** | `src/pages/llms.txt.ts`, `src/pages/llms-full.txt.ts`, `src/pages/resume.md.ts`, `src/pages/api/agent/manifest.json.ts`, `src/pages/api/graph.json.ts` | Machine-readable portfolio discovery, full context corpus, structured resume, and knowledge-graph topology for external AI agents and crawlers. |
-| **Nyx All-in-One AI Hub** | `src/components/FloatingAgent.astro`, `src/components/QuickSpark.astro` | Unified `⌘K` workspace combining Public Q&A, Recruiter JD Match, offline Pagefind search, Owner Voice/NL CRUD, 4 desktop window modes (`Float`, `Overlay`, `Tile`, `Full`), and 60 FPS GPU-composited kitty companion. |
-| **Co-Work Studio CMS** | `src/pages/studio.astro`, `src/components/InlineEditor.astro` | Owner-only browser IDE with 4 workspaces (`📝 Content`, `⚡ Sparks`, `🖼️ Media`, `🏠 Hero`), Jupyter-like Markdown cells, multi-image uploader, autocomplete, and on-page Notion-style click-to-edit. |
-| **Knowledge Graph** | `src/components/KnowledgeGraph.astro`, `src/pages/graph.astro` | Force-directed interactive graph linking projects, notes, tags, and collections, with `ResizeObserver` tiling support and interactive Kitty Yarn Ball physics. |
-| **Sidecar API & Auth** | `server.py` | Single-port server hosting static `dist/` plus SSE LLM streaming, TOTP + passphrase authentication (with optional trusted-device cookie), file/media/spark CRUD, rebuild orchestration, and server-enforced deletion approval. |
-| **Automated Dev Pipeline** | `scripts/verify-pipeline.mjs`, `package.json`, `docs/sop/` | 5-gate verification suite (Schema/Privacy → Build/Pagefind → CSS/Endpoints → PC+Mobile VM JS Runtime → Live Server/Security Contract) producing traceable reports. |
+| **Static Site & Layouts** | `src/layouts/BaseLayout.astro`, `src/styles/global.css`, `src/lib/publication.js`, `src/data/profile.ts`, `DESIGN.md` | Pre-rendered **85+ page** portfolio (Atelier Paper / Observatory Night), `@layer components < @layer utilities` discipline, build-time `draft: true` stripping, `interactive-widget=resizes-content` contract, `html.kb-open` popup keyboard guards, and right-handed **Phone Viewer Bottom Dock** (`[Home \| Work \| Ask/Search \| Notes \| More]`). |
+| **Noir All-in-One AI Hub & Voice** | `src/components/FloatingAgent.astro`, `src/lib/agentHistory.ts`, `src/lib/voiceInput.ts`, `src/lib/kitty/*`, `KITTY_AGENT.md` | Unified `⌘K` workspace with **separate Visitor Ask vs Owner Co-Work histories**, **Hands-Free Call Mode** (voice barge-in + 1:1 sentence-chunked live karaoke highlights), chat-native **Crystallize**, toggleable daily **Sparks**, full-history **Draft Note**, safe `navigate_to_page`, URL-clip pill, persistent **`🐱 Cat: ON/OFF`** toggle, and 2.5D physics Noir with graph node perching & 2-row corner care dock. |
+| **Co-Work Studio CMS** | `src/pages/studio.astro`, `src/components/InlineEditor.astro`, `src/lib/quickCapture.ts`, `src/lib/markdownPreview.ts` | Icon-first workspace tabs + **5-Layer LLM Ontology** (`/studio/?view=llm`: VLM Bridge, STT, TTS, Core LLM, Firecrawl, RAG/Memory, Rate Limits, Diagnostics), **Agent Security** view (`/studio/?view=security`), Phone Studio **1-thumb Bottom Dock** + **Quick Capture** bottom sheet (Thought / URL / Photo), **Publish Queue & Audit** modal with per-file Revert, **`🔗 Suggest Links`**, **`🕰 Resurface & Reflect`**, and Git history/restore. |
+| **Security & Audience Isolation** | `agent_policy.py`, `.agent_security.json`, `server.py` | Fail-closed **Cloudflare Access RS256 JWKS + TOTP Dual-Auth**, independent Visitor Ask & Public MCP allowlists, Owner global stop & per-tool blocks, EN/繁中 prompt-injection screening (`standard` / `strict`), zero shell tools, SSRF-safe URL clipping, and sliding-window rate limiting (`CF-Connecting-IP` aware). |
+| **SQLite FTS5 PKM Vault** | `vault_index.py`, `.vault_index.sqlite`, `.agent_audit.jsonl`, `src/data/noir-memory.json` | Local rebuildable SQLite `FTS5` index with English + CJK bigrams and strict SQL `WHERE visibility = 'public'` isolation, `suggest_wikilinks()`, `resurface_items()`, atomic `archiveSparkIds` changesets, **Typed Memory** (`pinned`, `sourcePath`, 30-day `goal` expiry), and append-only mutation audit log. |
+| **Knowledge Graph & Agent Endpoints** | `src/components/KnowledgeGraph.astro`, `src/pages/llms.txt.ts`, `src/pages/api/graph.json.ts` | Force-directed interactive graph (with Noir node perching & yarn-ball physics) plus `/llms.txt`, `/llms-full.txt`, `/resume.md`, `/api/agent/manifest.json`, `/api/agent/tools.json`, `/api/rag/inspect`, and JSON-RPC 2.0 `/api/mcp`. |
+| **3-Tier Ops & Verification Suite** | `scripts/sync-public-github.sh`, `scripts/backup-gdrive.sh`, `scripts/verify-pipeline.mjs`, `tests/test_*.py` | Public GitHub showcase + `github.io` static fallback (`PUBLIC_SHOWCASE_ONLY=1`), daily 03:30 `rclone` Google Drive backups, **35 Python unit tests** (`security`, `agent`, `viewer_ask`, `vault_pkm`), publication tests (`scripts/test-publication.mjs`), and **6-gate Dual-Track PC + Phone verification pipeline**. |
 
 ---
 
 ## 3. Security & Privacy Boundaries
 
-1. **Private Host-Only Files (Never Served or Built into `dist/`):**
+1. **Private Host-Only Files (Never Served, Built into `dist/`, or Exported to Public GitHub):**
    - `material/` — Private source assets & raw documents.
-   - `.env` — Owner passphrase & runtime secrets.
-   - `.studio_auth.json` — TOTP secret, password hashes, and active trusted-device records.
-2. **Authentication Model:**
-   - Every `/api/edit/*` route requires an authenticated `HttpOnly` session cookie obtained via **Passphrase + 6-digit TOTP** (or a verified trusted-browser token + 6-digit TOTP).
-3. **Human-in-the-Loop Deletion Gate:**
-   - Destructive LLM tools (`delete_entry`, `delete_media`, `delete_spark`) NEVER execute immediately. `server.py` pauses the tool call, stores a pending approval token, emits an `approval_required` SSE card in Nyx, and executes only after an explicit `POST /api/edit/agent-approve` confirmation by the authenticated owner.
+   - `.env` — Passphrase, API keys, and Cloudflare Access RS256 config (`CF_ACCESS_TEAM_DOMAIN`, `CF_ACCESS_AUD`, `CF_ACCESS_ALLOWED_EMAIL`).
+   - `.studio_auth.json` — TOTP secret, salted passphrase hashes, and trusted-device records.
+   - `.llm_settings.json` — Live OpenAI-compatible `/v1` entrypoints, keys, VLM/STT/TTS/Firecrawl configs & rate limits.
+   - `.agent_security.json` — Server-enforced Visitor Ask, Public MCP, Owner Co-Work tool blocks & screening rules.
+   - `.agent_audit.jsonl` — Append-only owner & agent mutation audit log.
+   - `.vault_index.sqlite` — Derived local SQLite `FTS5` search & link index (contains both public and private entries locally; public queries enforce `WHERE visibility = 'public'` in SQL).
+   - `.contact_messages.json` & `.site_telemetry.json` — Private inquiry inbox & zero-cookie local counters.
+2. **Dual-Auth Model:**
+   - Every `/api/edit/*` route is blocked at Cloudflare's edge (`HTTP 302`) and requires either a verified Cloudflare Access RS256 JWT (`CF_Authorization` / `Cf-Access-Jwt-Assertion`) or a signed local `HttpOnly; SameSite=Strict` TOTP session cookie (`HTTP 401` otherwise).
+3. **Audience Isolation & Human-in-the-Loop Safety:**
+   - Public Ask (`POST /api/chat`) and MCP (`POST /api/mcp`) only see published content and explicitly permitted read tools; **no shell tool exists** for either audience.
+   - Destructive owner tools (`delete_entry`, `delete_media`, `delete_spark`, `delete_slideshow_slide`) pause in `server.py` and require explicit `POST /api/edit/agent-approve` confirmation after unified diff review.
+   - External URL clipping (`POST /api/edit/clip-url`) blocks private/loopback/metadata IP ranges (SSRF guard).
 
 ---
 
@@ -87,3 +105,17 @@
 | [ADR-003](./adr/ADR-003-mobile-viewport-and-css-layer-contract.md) | Mobile Virtual-Keyboard Viewport Contract & Tailwind v4 Layering | Accepted |
 | [ADR-004](./adr/ADR-004-page-native-element-interaction-and-composer.md) | Dedicated Settings Tab, Modern 2-Tier Composer & Page-Native Element Interaction | Accepted |
 | [ADR-005](./adr/ADR-005-observability-mcp-diffs-and-multimodal-cowork.md) | Agent Observability Traces, Public Read-Only MCP Endpoint, Unified Diffs & Multimodal Auto-Fill | Accepted |
+| [ADR-006](./adr/ADR-006-three-tier-ops-cloudflare-access-and-rclone.md) | 3-Tier Production Topology — Cloudflare Tunnel + Access Dual-Auth, Leak-Proof GitHub Showcase & Daily rclone Backup | Accepted |
+| [ADR-007](./adr/ADR-007-audience-isolation-policy-and-sqlite-pkm-vault.md) | Audience Isolation Policy Engine & SQLite FTS5 PKM Vault | Accepted |
+
+---
+
+## 5. Planned Next Evolution: Agent Memory Palace (`v6.1+`)
+
+*Not yet implemented — documented here for roadmap continuity.*
+
+Built directly atop `vault_index.py` (`.vault_index.sqlite`), the proposed **Agent Memory Palace** organizes long-term owner and agent knowledge spatially using the classical Method of Loci:
+1. **Rooms / Loci / Corridors Schema:** Add typed spatial tables (`palace_rooms`, `palace_loci`, `palace_corridors`) separating **Working** (active turn/session), **Episodic** (Sparks, diaries, audit events), and **Semantic** (curated evergreen notes & typed memories) tiers.
+2. **Palace-RAG Retrieval:** Retrieve relevant rooms first, then walk linked loci and corridors before falling back to global `FTS5` + RRF search — preserving `WHERE visibility = 'public'` isolation.
+3. **Sleep Consolidation:** Periodic owner-reviewed job promoting recurring Sparks and episodic logs into durable semantic loci, expiring stale goals, and proposing `[[wikilink]]` corridors.
+4. **Visual `/graph/` Palace Mode:** Interactive room-clustered view inside `/graph/` where **Noir** can patrol rooms, nap in favorite loci, and highlight active retrieval paths.

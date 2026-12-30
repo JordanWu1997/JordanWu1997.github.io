@@ -2,8 +2,9 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ArchitectureDiagram from '../../components/ArchitectureDiagram.astro';
+import { publishedEntries } from '../../lib/publication.js';
 
-const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const projects = publishedEntries(await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
 
 const categories = [
   { id: 'all', label: 'All Work' },
@@ -57,8 +58,9 @@ function periodYear(period: string): number {
     </div>
     <div class="mt-4 grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 text-xs">
       <input
-        type="search"
+        type="text"
         id="work-q"
+        enterkeyhint="search"
         placeholder="Filter projects, tech stack, org…"
         class="field-control col-span-2 sm:flex-1 min-w-0 sm:min-w-[180px]"
       />
@@ -83,7 +85,7 @@ function periodYear(period: string): number {
         <option value="title-asc">Title A → Z</option>
         <option value="title-desc">Title Z → A</option>
       </select>
-      <span id="work-count" class="font-mono text-[11px] text-[var(--muted)] ml-auto">
+      <span id="work-count" class="font-mono text-[11px] text-[var(--muted)] col-span-2 sm:col-span-1 sm:ml-auto text-left sm:text-right">
         {projects.length} {projects.length === 1 ? 'project' : 'projects'}
       </span>
     </div>

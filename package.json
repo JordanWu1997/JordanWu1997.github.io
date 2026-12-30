@@ -6,11 +6,15 @@
   "private": true,
   "scripts": {
     "dev": "astro dev --host 127.0.0.1 --port 4321",
-    "build": "astro build && npx pagefind --site dist",
+    "build": "astro build && pagefind --site \"${PORTFOLIO_BUILD_DIR:-dist}\"",
     "preview": "astro preview --host 127.0.0.1 --port 4321",
+    "test:release": "python3 -B tests/release.py",
+    "test:agent": "python3 -B -m unittest discover -s tests && node scripts/test-publication.mjs",
+    "test:browser": "python3 -B tests/browser_agent.py",
     "test:pc": "node scripts/verify-pipeline.mjs --pc",
     "test:phone": "node scripts/verify-pipeline.mjs --phone",
     "test:visual": "node scripts/visual-check.mjs",
+    "sync:httyc": "node scripts/sync-httyc.mjs",
     "verify": "node scripts/verify-pipeline.mjs",
     "new:log": "node scripts/new-log.mjs"
   },

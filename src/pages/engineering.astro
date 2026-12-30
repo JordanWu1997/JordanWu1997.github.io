@@ -3,17 +3,28 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { publishedEntries } from '../lib/publication.js';
 
 const ROOT = process.cwd();
 
 // 1. Collect all website-building notes & build logs (chronological, newest first)
-const allNotes = (await getCollection('notes'))
-  .filter((n) => !n.data.draft)
+const allNotes = publishedEntries(await getCollection('notes'))
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 
-const buildLogs = allNotes.filter(
-  (n) => n.data.type === 'build-log' || n.id === 'building-an-agent-native-portfolio'
-);
+function extractBuildLogNum(title: string): number {
+  const m = title.match(/Build Log #(\d+)/i);
+  return m ? parseInt(m[1], 10) : 0;
+}
+
+const buildLogs = allNotes
+  .filter(
+    (n) => n.data.type === 'build-log' || n.id === 'building-an-agent-native-portfolio'
+  )
+  .sort((a, b) => {
+    const dt = b.data.date.getTime() - a.data.date.getTime();
+    if (dt !== 0) return dt;
+    return extractBuildLogNum(b.data.title) - extractBuildLogNum(a.data.title);
+  });
 
 const renderedLogs = await Promise.all(
   buildLogs.map(async (entry) => ({
@@ -127,51 +138,57 @@ const templates = [
 const subsystems = [
   {
     name: 'Static Astro 5 + Tailwind v4 Frontend',
-    files: 'src/layouts/BaseLayout.astro, src/styles/global.css, src/data/site.ts, DESIGN.md',
-    role: 'Pre-rendered 42+ page portfolio with narrative nav (About → Work → Resume → Notes → Collections → Graph → System → Contact), Atelier Paper / Observatory Night themes, @layer components CSS cascade discipline, and interactive-widget=resizes-content mobile viewport contract.',
-    invariant: '@layer components < @layer utilities; 0 contrast or privacy leaks',
+    files: 'src/layouts/BaseLayout.astro, src/styles/global.css, src/lib/publication.js, DESIGN.md',
+    role: 'Pre-rendered 85+ page portfolio with narrative nav, right-handed Phone Viewer bottom dock ([Home | Work | Ask/Search | Notes | More]), Quick Navigate sheet, Atelier Paper / Observatory Night themes, draft stripping, @layer components CSS discipline, and popup keyboard guards (html.kb-open).',
+    invariant: '@layer components < @layer utilities; 0 contrast or draft/privacy leaks',
   },
   {
-    name: 'Noir All-in-One AI Hub & Page Context',
-    files: 'src/components/FloatingAgent.astro, src/components/PageAgentContext.astro, src/lib/voiceInput.ts',
-    role: 'Unified ⌘K workspace for Public Q&A, cited Recruiter JD Match (with MD/PDF export), offline Pagefind Search, 🎯 Pick-any-element & text-selection context, long-press continuous voice dictation, collapsible Settings, 4 desktop layouts (Float / Overlay / True Tile / Full), and 60 FPS GPU companion physics.',
-    invariant: 'Zero TDZ crashes; true tile-mode header containment; 0px Android kb gap',
+    name: 'Noir All-in-One AI Hub & Voice Call Mode',
+    files: 'src/components/FloatingAgent.astro, src/lib/agentHistory.ts, src/lib/voiceInput.ts',
+    role: 'Unified ⌘K workspace with isolated Visitor Ask vs Owner Co-Work histories, Hands-Free Call Mode (barge-in + 1:1 synced karaoke highlights), chat-native Crystallize, toggleable daily Sparks, Draft Note, safe navigate_to_page, URL-clip pill, and persistent 🐱 Cat ON/OFF toggle.',
+    invariant: 'Zero TDZ crashes; isolated Ask/Co-Work state; all website-mutating LLM actions stay in Purrfolio',
   },
   {
-    name: 'Single-Port Python Sidecar & MCP Server',
-    files: 'server.py, scripts/khw-web.service, scripts/install-service.sh',
-    role: 'Hosts static dist/ alongside /api/* behind Cloudflare Tunnel (127.0.0.1:8000): Dual-Auth (Cloudflare Access RS256 JWKS verification + TOTP local fallback), SSE LLM proxy with Trace telemetry & unified diffs, JSON-RPC 2.0 MCP (/api/mcp), 5-case Live RAG Evals, VLM Vision Suggest, Git auto-commit/history/restore, and Astro rebuild orchestration.',
-    invariant: 'All /api/edit/* blocked at Cloudflare edge (302) & origin (401); deletion approval gate',
+    name: 'Standalone HTTYC Companion SDK (2.5D + Lazy 3D)',
+    files: 'src/pages/kitty.astro, src/vendor/httyc/*, public/sounds/httyc/meow.mp3, public/images/httyc/stickers/*, scripts/sync-httyc.mjs',
+    role: 'Independent companion project (JordanWu1997/HTTYC, apiVersion = 1) mounted on /kitty/: 58 anatomically audited behaviors, Volumetric 2.5D + lazy Three.js 3D switcher, decoupled Calico/Obsidian coat, Behavior Test Loop, Kitty Talkback, extensible meow.mp3 audio, OOP CatAction / ActionRegistry LINE-Sticker Studio (per-action sound/text/keyword/auto-roam tuner, pose cloning, JSON pack export/import), pluggable World Objects, and 60fps zero-reflow physics.',
+    invariant: 'Zero per-frame layout reflows; core 2.5D zero-dependency; optional /v1/* gateway disabled by default',
+  },
+  {
+    name: 'Single-Port Python Sidecar, Policy & SQLite Vault',
+    files: 'server.py, agent_policy.py, vault_index.py, scripts/khw-web.service',
+    role: 'Hosts dist/ alongside /api/* behind Cloudflare Tunnel (127.0.0.1:8000): Dual-Auth (Cloudflare Access RS256 + TOTP), 5-Layer OpenAI-compatible LLM Ontology (VLM/STT/TTS/Core/Firecrawl), server-enforced agent_policy.py screening, local SQLite FTS5 EN+CJK vault (WHERE visibility = "public"), atomic archiveSparkIds, Pending Publish Queue/Revert, SSRF-safe URL clipper, and staged atomic run_site_build().',
+    invariant: 'Edge 302 & origin 401 on /api/edit/*; zero shell tools; SQL public isolation',
   },
   {
     name: '3-Tier Production Ops & Disaster Recovery',
     files: 'scripts/sync-public-github.sh, scripts/backup-gdrive.sh, scripts/purrfolio-backup.timer, docs/DEPLOYMENT_AND_BACKUP_GUIDE.md',
-    role: 'Separates Tier 1 live self-hosted observatory (www.jordankhwu.dev via cloudflared + Cloudflare Access), Tier 2 leak-proof public GitHub showcase & 24/7 static fallback (Purrfolio + JordanWu1997.github.io), and Tier 3 nightly 03:30 rclone Google Drive mirror + 30-day rolling snapshots.',
-    invariant: '0 personal files/secrets in public GitHub; daily verified offsite snapshots',
+    role: 'Separates Tier 1 live self-hosted observatory (www.jordankhwu.dev via cloudflared + Cloudflare Access), Tier 2 leak-proof public GitHub showcase & 24/7 static fallback (Purrfolio + JordanWu1997.github.io), and Tier 3 nightly 03:30 rclone Google Drive mirror + 30-day rolling snapshots (warns cleanly if gdrive-crypt: unset).',
+    invariant: '0 personal/draft files or secrets in public GitHub; daily verified offsite snapshots',
   },
   {
-    name: 'Co-Work Studio CMS & Inline Notion Editor',
-    files: 'src/pages/studio.astro, src/components/InlineEditor.astro, src/lib/markdownPreview.ts, src/data/sparks.json',
-    role: 'Icon-first flat 7-tab Studio (Notes, Sparks, Work, Cats, Sheets, Media, Hero) with + progressive disclosure, Notion preview-to-edit flow, 2-mode ordered YAML frontmatter questionnaire ↔ raw YAML, sticky subsection controls, fence-safe micromark GFM + [[wikilink]] rendering, ⌘K switcher, Git diff/restore, and on-page click-to-edit.',
-    invariant: 'sparks.json preserved across builds; zero native dialogs; Git snapshot safety',
+    name: 'Co-Work Studio CMS & Lazy 1-Thumb Phone UX',
+    files: 'src/pages/studio.astro, src/components/InlineEditor.astro, src/lib/quickCapture.ts, src/data/sparks.json',
+    role: 'Icon-first Studio with 5-Layer LLM Ontology (/studio/?view=llm), Agent Security governance (/studio/?view=security), Phone 1-thumb bottom dock + Quick Capture sheet (Thought/URL/Photo), Publish Queue & Audit modal, in-editor 🔗 Suggest Links, Sparks 🕰 Resurface & Reflect, and Git diff/restore.',
+    invariant: 'sparks.json atomic archiving; zero native dialogs; Git snapshot safety',
   },
   {
     name: 'Knowledge Graph & Agent Endpoints',
     files: 'src/components/KnowledgeGraph.astro, src/pages/llms.txt.ts, src/pages/api/graph.json.ts',
-    role: 'Force-directed topic graph (with kitty yarn-ball physics & ResizeObserver tiling) plus machine-readable /llms.txt, /llms-full.txt, /resume.md, /api/agent/manifest.json, /api/agent/tools.json, and /api/mcp.',
+    role: 'Force-directed topic graph (with Noir node perching, yarn-ball physics & ResizeObserver tiling) plus machine-readable /llms.txt, /llms-full.txt, /resume.md, /api/agent/manifest.json, /api/agent/tools.json, /api/rag/inspect, and /api/mcp.',
     invariant: 'Valid JSON/Markdown & JSON-RPC 2.0 contracts verified every release',
   },
   {
-    name: 'Dual-Track Verification Pipeline',
-    files: 'scripts/verify-pipeline.mjs, scripts/new-log.mjs, docs/sop/*',
-    role: '6-gate automated suite splitting Track A (PC 1280×800) and Track B (Phone 390×844 Android + iOS), executing real compiled JS bundles in a Node VM harness plus DESIGN.md contrast, CSS layer, MCP, Eval & 401 auth assertions.',
-    invariant: '6/6 gates PASS before release; signed traceable build logs',
+    name: 'Dual-Track Verification & Unit Test Suite',
+    files: 'scripts/verify-pipeline.mjs, scripts/test-publication.mjs, tests/test_*.py, docs/sop/*',
+    role: '52 Python unit tests (security, agent, viewer_ask, vault_pkm, /v1 gateway, writing assistant), publication draft-leak checks, plus 6-gate automated suite splitting Track A (PC 1280×800) and Track B (Phone 390×844 Android + iOS) with Node VM bundle checks.',
+    invariant: '52/52 Python tests + 6/6 gates PASS before release; signed traceable build logs',
   },
 ];
 
 const agentTools = [
   { name: 'list_entries / read_entry / get_site_copy', scope: 'Read', desc: 'Inspect Markdown entries, site-copy JSON, Hero slideshow, or Media library to ground every edit in exact live file state.' },
-  { name: 'create_or_update_entry / update_site_copy / update_slideshow', scope: 'Write', desc: 'Create or edit Markdown frontmatter/body, page copy, or Hero slides with automatic Git snapshot commits, inline unified diffs, and Astro + Pagefind publish.' },
+  { name: 'create_or_update_entry / patch_entry / update_site_copy / update_slideshow', scope: 'Approval-Gated', desc: 'Preview a diff for a Markdown, site copy or slideshow change. The owner can cancel, save to source or publish all saved changes from Studio.' },
   { name: 'list_sparks / add_spark / mark_sparks_grouped', scope: 'Sparks', desc: 'Capture instant thoughts to sparks.json (zero rebuild) and cluster daily/weekly sparks into bilingual Markdown notes while archiving originals safely.' },
   { name: 'delete_entry / delete_media / delete_spark / delete_slideshow_slide', scope: 'Approval-Gated', desc: 'Intercepted by server.py — NEVER executes automatically. Emits an approval_required card with a GitHub-style unified diff awaiting explicit owner confirmation.' },
 ];
@@ -287,6 +304,72 @@ const roadmap = [
       'Tier 3 Offsite Backup & Rebuild Runbook: ARM64 rclone Google Drive live mirror + 30-day rolling .tar.gz snapshots scheduled daily at 03:30 via purrfolio-backup.timer + bare-metal recovery guide',
     ],
   },
+  {
+    phase: 'shipped',
+    badge: 'Shipped ✓ (v5.3)',
+    title: '5-Layer LLM Ontology, Hands-Free Call Mode & Chat-Native PKM',
+    items: [
+      'Modular 5-layer OpenAI-compatible ontology in /studio/?view=llm (Vision/VLM Bridge with vlmImageMaxDim, split Audio STT & TTS + Talk Back, Core LLM, Firecrawl Web Search + debugger, RAG/Memory, Rate Limits, Diagnostics) plus global LLM ON/OFF kill-switch',
+      'Hands-Free Call Mode with auto-silence submit, talk-back playback, voice barge-in interruption & 1:1 sentence-chunked live karaoke speech highlights',
+      'Chat-native 💎 Crystallize (user + agent turns), toggleable daily 🔖 Sparks tray, full-history 📝 Draft Note, latest-only Regenerate, user Listen & safe navigate_to_page',
+      'Noir 2.5D upgrades: vivid yarn-ball play, knowledge-graph node perching/jumping, compact 2-row corner care dock & 4×2 Phone Studio tab grid',
+    ],
+  },
+  {
+    phase: 'shipped',
+    badge: 'Shipped ✓ (v5.4)',
+    title: 'Audience Isolation, Security Governance (agent_policy.py) & Tool Reliability',
+    items: [
+      'Fixed Studio delete auto-rebuild (DELETE /api/edit/file -> 404 verified) and reasoning-off Co-Work tool-call stalls on Muse-Glimmer-1.5-30B (+ compacted list_entries)',
+      'Separated Visitor Ask vs Owner Co-Work histories (src/lib/agentHistory.ts), build-time draft stripping (src/lib/publication.js) & centralized profile facts (src/data/profile.ts)',
+      'Added server-enforced agent_policy.py (.agent_security.json): per-tool blocks, prompt-injection screening, zero shell tools, Studio Overview ↔ Agent Security panel & staged atomic run_site_build() (ADR-007)',
+      'Post-refactor P0/P1 audit: non-blocking gdrive-crypt: fallback in backup-gdrive.sh, restored public GitHub allowlist, fixed Tailwind v4 .inline-flex/.hidden cascade, system-prompt ask_evidence & succeeded_tool guard',
+    ],
+  },
+  {
+    phase: 'shipped',
+    badge: 'Shipped ✓ (v6.0)',
+    title: 'SQLite FTS5 PKM Vault, Lazy 1-Thumb Phone Docks & Right-Handed Ergonomics',
+    items: [
+      'Built vault_index.py (.vault_index.sqlite): SQLite FTS5 EN+CJK bigram search with strict SQL WHERE visibility = "public" isolation, suggest_wikilinks() & resurface_items()',
+      'Atomic archiveSparkIds inside create_or_update_entry, Typed Memory (pinned, sourcePath, 30d goal expiry), .agent_audit.jsonl, Pending Publish Queue + per-file Revert & SSRF-safe POST /api/edit/clip-url',
+      'Lazy 1-thumb Phone Viewer dock ([Home | Work | Ask/Search | Notes | More] + Quick Navigate sheet) & Phone Studio dock + Quick Capture bottom sheet (Thought/URL/Photo) + Publish Queue/Audit modal',
+      'Consistent button text alignment, persistent 1-tap 🐱 Cat ON/OFF toggle (+ html.modal-open auto-hide), right-handed phone layout (data-handedness="right"), html.kb-open popup keyboard guards & enterkeyhint (35/35 Python tests)',
+    ],
+  },
+  {
+    phase: 'shipped',
+    badge: 'Shipped ✓ (v6.1)',
+    title: 'Standalone HTTYC Companion SDK, Volumetric 2.5D & Three.js 3D Renderers & 60fps Perf',
+    items: [
+      'Extracted Noir into independent repo JordanWu1997/HTTYC (apiVersion = 1) with clean /kitty/ integration, decoupled chatbot UI, and optional disabled-by-default read-only /v1/* OpenAI gateway (ADR-008)',
+      'Added pluggable Care Station & Toy World Objects (Instant vs World Objects mode, draggable Paper Box/Yarn/Catnip/Care Bowls with gravity & dock clearance) plus toggleable Trace Mouse mode',
+      'Audited all 58 behaviors frame-by-frame into Volumetric 2.5D + lazy-loaded Three.js 3D WebGL renderer (httyc/3d) with consistent light-mode showcase GIFs & live 2.5D <-> 3D switcher',
+      'Decoupled Calico/Obsidian coat from website Light/Dark mode, added Behavior Test Loop, Kitty Talkback textbox, real meow.mp3 extensible sound engine & 60fps zero-reflow optimizations',
+      'Refactored all 58 actions into OOP CatAction instances in ActionRegistry with a LINE-Sticker-style visual browser, inline ⚙ StickerInspector (sound/text/keywords/duration/auto-roam), pose cloning & JSON Sticker Pack Export/Import',
+    ],
+  },
+  {
+    phase: 'next',
+    badge: 'Next · v6.2+',
+    title: 'Agent Memory Palace (Spatial Long-Term Memory & /graph/ Palace Mode)',
+    items: [
+      'Phase 1 — Spatial Schema: Add Rooms, Loci & Corridors tables on top of vault_index.py spanning Working, Episodic (Sparks/diaries) & Semantic tiers',
+      'Phase 2 — Palace-RAG: Room-first retrieval walking linked loci and corridors before global FTS5 + RRF search (preserving SQL public isolation)',
+      'Phase 3 — Sleep Consolidation: Owner-reviewed periodic pass promoting recurring Sparks & logs into durable semantic loci and pruning stale goals',
+      'Phase 4 — Visual /graph/ Palace Mode: Interactive room-clustered view where Noir patrols rooms, rests in favorite loci & highlights active recall paths',
+    ],
+  },
+  {
+    phase: 'planned',
+    badge: 'Planned · v6.2+',
+    title: 'Routing Gateway & Adaptive Mobile Ergonomics',
+    items: [
+      'Decision-model routing gateway with shadow-mode evaluation (simple lookup -> search, summary -> small model, complex edit -> strong model)',
+      'Optional Left-Handed mobile layout mirror (data-handedness="left") complementing the right-handed default',
+      'Physical iPhone & Android voice Call Mode soak testing across Bluetooth, microphone denial, network loss & screen lock',
+    ],
+  },
 ];
 
 const passCount = verifyRows.filter((r) => r.result === 'PASS').length;
@@ -372,7 +455,7 @@ function fmtDate(d: Date) {
         <p class="eyebrow">01 · System Topology</p>
         <h2 class="text-2xl sm:text-3xl text-[var(--ink)] mt-1">System Architecture Blueprint</h2>
       </div>
-      <span class="font-mono text-xs text-[var(--muted)]">Zero-DB · Git-Native · 3-Tier Cloudflare Tunnel + Access + rclone</span>
+      <span class="font-mono text-xs text-[var(--muted)]">SQLite FTS5 + Git-Native · 3-Tier Cloudflare Tunnel + Access + rclone</span>
     </div>
 
     <!-- Crisp Theme-Adaptive Inline SVG Architecture Diagram -->
@@ -415,16 +498,16 @@ function fmtDate(d: Date) {
         <text x="36" y="171" font-size="11" font-weight="700" fill="var(--accent)" font-family="var(--font-mono)">EDGE &amp; SIDECAR LAYER · server.py (khw-web.service · HTTP + SSE)</text>
 
         <rect x="36" y="184" width="196" height="52" rx="9" fill="var(--surface)" stroke="var(--line)" />
-        <text x="134" y="205" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">Static, MCP &amp; Evals</text>
-        <text x="134" y="222" text-anchor="middle" font-size="10" fill="var(--muted)">dist/ · /api/mcp · /api/agent/evals</text>
+        <text x="134" y="205" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">Static, MCP &amp; Vault</text>
+        <text x="134" y="222" text-anchor="middle" font-size="10" fill="var(--muted)">dist/ · /api/mcp · vault_index.py</text>
 
         <rect x="248" y="184" width="206" height="52" rx="9" fill="var(--surface)" stroke="var(--line)" />
-        <text x="351" y="205" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">Dual-Auth &amp; Git Safety</text>
-        <text x="351" y="222" text-anchor="middle" font-size="10" fill="var(--muted)">CF Access RS256 + TOTP · Auto-Commit</text>
+        <text x="351" y="205" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">Dual-Auth &amp; Policy</text>
+        <text x="351" y="222" text-anchor="middle" font-size="10" fill="var(--muted)">CF RS256 + TOTP · agent_policy.py</text>
 
         <rect x="470" y="184" width="206" height="52" rx="9" fill="var(--accent-tint)" stroke="var(--accent)" />
         <text x="573" y="205" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">Agentic Tool Loop</text>
-        <text x="573" y="222" text-anchor="middle" font-size="10" fill="var(--muted)">SSE Trace · VLM · Unified Diffs</text>
+        <text x="573" y="222" text-anchor="middle" font-size="10" fill="var(--muted)">5-Layer LLM · Diffs · Atomic Build</text>
 
         <rect x="692" y="184" width="192" height="52" rx="9" fill="var(--ok-tint)" stroke="var(--ok)" />
         <text x="788" y="205" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">Deletion Approval Gate</text>

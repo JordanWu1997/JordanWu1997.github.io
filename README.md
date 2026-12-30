@@ -51,7 +51,17 @@
     </td>
     <td width="50%" valign="top">
       <img src="./docs/assets/demo-engineering.png" alt="System Engineering Hub — Architecture Blueprint, ADRs, Dual-Track SOP & Build Logs" />
-      <p align="center"><strong>Live System Engineering Hub (<code>/engineering/</code>)</strong><br/>SVG topology, 5 ADRs, Dual-Track PC+Phone SOP &amp; signed AI build logs</p>
+      <p align="center"><strong>Live System Engineering Hub (<code>/engineering/</code>)</strong><br/>SVG topology, 8 ADRs, Dual-Track PC+Phone SOP &amp; signed AI build logs</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="./docs/assets/demo-httyc-stickers.png" alt="OOP Cat Actions & LINE-Sticker Studio on /kitty/ — 58 animated stickers and inline StickerInspector tuner" />
+      <p align="center"><strong>OOP Cat Actions &amp; LINE-Sticker Studio (<code>/kitty/</code>)</strong><br/><code>CatAction</code> + <code>ActionRegistry</code>, per-action sound/text/keyword/auto-roam tuner, pose cloning &amp; JSON packs</p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="./docs/assets/demo-httyc-3d-light.png" alt="Decoupled 2.5D and Three.js 3D Companion on /kitty/ — Obsidian coat running on a light-mode page" />
+      <p align="center"><strong>Decoupled 2.5D ↔ Three.js 3D Companion (<code>/kitty/</code>)</strong><br/>Obsidian coat on light-mode page, 360° orbit, <code>🧪 Test Loop</code> &amp; Kitty Talkback</p>
     </td>
   </tr>
 </table>
@@ -138,23 +148,26 @@ flowchart TD
 - **Dynamic Per-Page Social Cards & Live GitHub Badges:** Build-time `1200×630` SVG OpenGraph preview cards (`/og/work/<slug>.svg`, `/og/notes/<slug>.svg`) + 6-hour cached live GitHub star/update badges on `/work/`.
 
 ### 2. Noir AI Hub & Human-in-the-Loop Co-Work
-- **Unified `⌘K` Assistant (PC & Phone):** 4 desktop layouts (`Float`, `Overlay`, `True Tiling Sidebar`, `Fullscreen`), zero-gap Android/iOS virtual keyboard docking (`interactive-widget=resizes-content`), and graceful offline fallback to **Pagefind** search if the LLM is asleep.
-- **Voice-First Everywhere:** Short-tap quick dictation + long-press continuous recording (`REC ∞`), bilingual **EN / 繁體中文** toggle, local Whisper `/api/voice/transcribe` fallback, Web Speech **🔊 Listen** playback, and 1-tap **✓ Fix Typos** / **✨ Summarize** draft cleanup.
-- **Human-in-the-Loop Thought Crystallizer:** Speak or jot rough thoughts → Noir organizes, rephrases, inserts real `[[wikilinks]]`, extracts smart Movie/Book fields (`creator`, `year`, `rating`, `status`), lets you refine/undo iteratively, and only saves/publishes after explicit approval.
-- **Approval-Gated Agent CRUD:** Noir can read, search, patch (`patch_entry`), and author content with automatic Git snapshot commits and inline unified diffs — **every destructive deletion is strictly paused by `server.py` until explicit owner confirmation**.
-- **Agent LLM Control Center (`/studio/?view=llm`):** Switch any OpenAI-compatible `/v1` entrypoint, run a live **7-capability probe** (Chat, Streaming, 1×1 PNG Vision, Tools, Reasoning, Embeddings, Whisper), toggle **Reasoning ON/OFF** + effort (`Low`/`Medium`/`High`), tune temperature/top-p/tokens/timeout/steps, and monitor/tune live **per-IP & global GPU rate limits**.
-- **Persistent Noir Memory (`noir-memory.json`):** Transparent, owner-editable preferences injected into Co-Work, AI Assist, and Crystallizer prompts.
+- **Unified `⌘K` Assistant (PC & Phone):** 4 desktop layouts (`Float`, `Overlay`, `True Tiling Sidebar`, `Fullscreen`), isolated Visitor Ask vs Owner Co-Work histories (`src/lib/agentHistory.ts`), right-handed **Phone Viewer bottom dock** (`[Home | Work | Ask/Search | Notes | More]`), persistent **`🐱 Cat: ON/OFF`** toggle, popup keyboard guards (`html.kb-open`), and graceful offline fallback to **Pagefind** search if the LLM is asleep.
+- **Voice-First & Hands-Free Call Mode:** Short-tap quick dictation + long-press continuous recording (`REC ∞`), bilingual **EN / 繁體中文** toggle, split **Audio STT (Whisper)** & **OpenAI TTS + Talk Back**, **Hands-Free Call Mode** with voice barge-in & **1:1 sentence-chunked live karaoke highlights**, and 1-tap **✓ Fix Typos** / **✨ Summarize** draft cleanup.
+- **Human-in-the-Loop Thought Crystallizer & Chat-Native PKM:** Speak or jot rough thoughts → **💎 Crystallize** directly on both user and agent messages, bookmark toggleable daily **🔖 Sparks**, collect full conversations into **📝 Draft Note**, or let Noir safely navigate via `navigate_to_page`.
+- **Approval-Gated Agent CRUD & Audience Isolation:** Server-enforced capability policies in `agent_policy.py` (`.agent_security.json`, per-tool blocks, prompt-injection screening, zero shell tools), atomic `archiveSparkIds` changesets, **Pending Publish Queue + per-file Revert**, staged atomic `run_site_build()`, and deletion pauses requiring explicit owner confirmation.
+- **5-Layer Agent LLM Ontology (`/studio/?view=llm`):** Uniform OpenAI-compatible `/v1` controls across **Vision/VLM Bridge** (`vlmImageMaxDim`), **Audio STT**, **Audio TTS & Talk Back**, **Core LLM** (probe + Reasoning ON/OFF + effort), **Web Search / Firecrawl** (+ debugger), **RAG & Memory**, **Rate Limits**, and **Agent Security** (`/studio/?view=security`).
+- **Persistent Typed Memory (`noir-memory.json`):** Transparent, owner-editable preferences (`pinned`, `sourcePath`, 30-day `goal` expiry) injected into Co-Work, AI Assist, and Crystallizer prompts.
 
 ### 3. Second Brain, Studio CMS & Daily Collections
-- **Icon-First Co-Work Studio (`/studio/`):** Flat workspace tabs (`Notes`, `Sparks`, `Work`, `Cats`, `Sheets`, `Media`, `Hero`, `🤖 LLM`), Notion preview-to-edit flow, 2-mode ordered YAML questionnaire ↔ raw YAML, Jupyter-style collapsible Markdown cells with `/` slash AI & Phone thumb-sheet, live LCS diffs, Git history/restore, and unified Unsaved Diff + Undo.
+- **Icon-First Co-Work Studio (`/studio/`):** Flat workspace tabs (`Notes`, `Sparks`, `Work`, `Cats`, `Sheets`, `Media`, `Hero`, `LLM`), **Phone 1-thumb dock + Quick Capture sheet** (Thought / URL / Photo), **Publish Queue & Audit** modal with per-file Revert, in-editor **`🔗 Suggest Links`**, Sparks **`🕰 Resurface & Reflect`**, Notion preview-to-edit flow, 2-mode ordered YAML questionnaire ↔ raw YAML, Jupyter-style collapsible Markdown cells with `/` slash AI & live LCS diffs, and Git history/restore.
+- **Local SQLite FTS5 PKM Vault (`vault_index.py`):** Rebuildable `.vault_index.sqlite` index with English + CJK bigrams and strict SQL-level `WHERE visibility = 'public'` isolation powering fast public/private search, wikilink suggestions, and resurfacing.
 - **NotebookLM-Style Multi-Note Synthesis & Site Gardener:** Select 2–6 notes (`☑ Synthesize`) or trigger **🗓 Weekly Journal Digest** to synthesize Sparks + notes into a new cited entry; run **🌿 AI Site Gardener** to catch broken `[[wikilinks]]`, orphans, stale sparks, and unused media.
 - **Offline-First Phone PWA (`manifest.webmanifest` + `sw.js`):** Installable on Android/iOS with home-screen shortcuts (`Voice Ask`, `Quick Spark`, `Studio`) and an auto-syncing offline Spark queue (`src/lib/offlineSparks.ts`).
 - **Long-Note Archive & Knowledge Graph (`/notes/`, `/graph/`):** 54+ bilingual notes (including 34 archived Notion pages with original 2020–2022 `created_time` timestamps preserved), Visual Culture Shelves (`List` / `Shelf`), Memory Lane, Reading Time, collapsible TOC, progressive KaTeX math rendering, Related Notes, and an interactive 124-node force-directed graph.
 - **Smart Importer & Zero-Lock-In Backup:** CLI (`scripts/import-kb.mjs`) + browser `📥 Import .md` dropzone preserving creation dates & `[[wikilinks]]`, plus 1-click **📦 Export Full Backup (`.zip`)** in Studio.
 - **Cat Albums & Sheet Music Practice Mode:** Drag-and-drop multi-photo cat upload with zero-dependency JPEG EXIF date parsing; music sheet viewer with 2-page spread, warm/night filters, **touch-swipe page turns**, **hands-free auto-scroll**, **Web Audio BPM metronome**, and per-song saved tempo.
 
-### 4. 2.5D Autonomous Kitty Playground (`KITTY_AGENT.md`)
-- Modular 60Hz fixed-timestep physics (`PhysicsEngine.ts` — downward gravity, momentum, friction, ballistic jump reachability solver, solid DOM card collisions), limited-FOV perception, circadian time-of-day needs (`dawn`/`day`/`dusk`/`night`), persistent personality & favorite resting spots, 25+ feline behaviors, draggable physics yarn ball & laser toys, and a pinned resizable observation stage inside Noir's hub.
+### 4. Standalone HTTYC Companion SDK & LINE-Sticker Studio (`/kitty/`)
+- Extracted Noir into the independent [JordanWu1997/HTTYC](https://github.com/JordanWu1997/HTTYC) SDK (`apiVersion = 1`), synced via `npm run sync:httyc` and cleanly decoupled from the AI chatbot — all website-mutating LLM tools stay strictly inside Purrfolio, with an optional disabled-by-default read-only `/v1/*` OpenAI gateway in Studio.
+- Dedicated **`/kitty/`** page featuring 58 anatomically audited behaviors, Volumetric 2.5D + lazy-loaded **Three.js 3D switcher** (`httyc/3d`), decoupled Calico/Obsidian coat, **`🧪 Test Loop`**, Kitty Talkback textbox, bundled real `meow.mp3` audio, pluggable Care Station & Toy World Objects (`Instant` vs. `World Objects` + optional `Trace Mouse`), and 60fps zero-reflow physics.
+- **OOP `CatAction` & LINE-Sticker Studio:** Visual 58-sticker browser with animated lazy-loaded GIF previews (`public/images/httyc/stickers/`), inline `⚙` `StickerInspector` (per-action sound URL/upload/pitch/volume/clip max, emotes, talkback reply & keywords, duration, auto-roam weight), **`✨ Clone as New Sticker`**, and portable JSON Sticker Pack Export/Import.
 
 ---
 
@@ -313,7 +326,10 @@ Runtime secrets and private data live strictly in `0600` gitignored dotfiles (ne
 | `.env` (`SITE_URL`, `LLM_BASE_URL`, `LLM_API_KEY`, `STUDIO_PASSPHRASE`, `WHISPER_API_BASE`) | Base site & Tailscale LLM defaults |
 | `.env` (`CF_ACCESS_TEAM_DOMAIN`, `CF_ACCESS_AUD`, `CF_ACCESS_ALLOWED_EMAIL`) | Fail-closed Cloudflare Access RS256 JWKS Dual-Auth |
 | `.studio_auth.json` | Salted passphrase hash, TOTP secret, session & trusted-device keys (local fallback) |
-| `.llm_settings.json` | Live OpenAI-compatible `/v1` entrypoint, reasoning, sampling & rate-limit settings |
+| `.llm_settings.json` | Live OpenAI-compatible `/v1` entrypoint, VLM/STT/TTS/Firecrawl configs, reasoning & rate-limit settings |
+| `.agent_security.json` | Server-enforced Visitor Ask, Public MCP, Owner Co-Work tool blocks & screening rules |
+| `.agent_audit.jsonl` | Append-only owner & agent mutation audit trail |
+| `.vault_index.sqlite` | Derived local SQLite `FTS5` EN+CJK search & link index |
 | `.contact_messages.json` | Private `/contact/` inquiry inbox (owner-only via Studio) |
 | `.site_telemetry.json` | Zero-cookie, zero-PII local page/feature counters (owner-only via Studio) |
 
@@ -331,6 +347,7 @@ Runtime secrets and private data live strictly in `0600` gitignored dotfiles (ne
 - `/notes/` — Bilingual Notes & 2020–2026 Notion Archive, Culture Shelves, Memory Lane, TOC & KaTeX Math
 - `/collections/cats/` & `/collections/sheets/` — Swipeable Cat Albums & Music Sheet Practice Viewer
 - `/graph/` — Interactive 124-node Knowledge Graph with kitty yarn-ball physics
+- `/kitty/` — Standalone HTTYC Companion Playground, LINE-Sticker Studio, World Objects & 2.5D/3D Switcher
 - `/engineering/` — Transparent Architecture Blueprint, Agentic Loop, ADRs, Dual-Track SOP, Build Logs & Roadmap
 - `/studio/` — TOTP-Protected Co-Work Studio CMS, Sparks Inbox & `/studio/?view=llm` Control Center
 - `/contact/` — Direct inquiry form, copy email, LinkedIn, GitHub & feeds
@@ -349,6 +366,8 @@ Runtime secrets and private data live strictly in `0600` gitignored dotfiles (ne
 Every change is verified across **6 automated Core gates + PC (`1280×800`) + Phone (`390×844` Android & iOS) + Headless Visual E2E**:
 
 ```bash
+python3 -m unittest discover -s tests -p "test_*.py" -v  # 52 unit tests (security, agent, viewer Ask, SQLite PKM vault, /v1 gateway, writing assistant)
+node scripts/test-publication.mjs                       # Build-time draft & private isolation checks
 npm run verify       # All 6 gates (Schema/Privacy, Astro+Pagefind, DESIGN.md/CSS Layers, PC VM, Phone VM, Live API/401/MCP)
 npm run test:pc      # Track A: Desktop 1280x800 runtime, layouts & Studio checks
 npm run test:phone   # Track B: Mobile 390x844 Android + iOS keyboard, voice & RWD checks
@@ -364,15 +383,19 @@ npm run new:log      # Scaffold a standardized signed Build Log entry
 ├── src/
 │   ├── components/         # FloatingAgent, LiveRagPlayground, KnowledgeGraph, SheetViewer, QuickSpark, InlineEditor...
 │   ├── content/            # Git-native Markdown collections: projects/, notes/, cats/, sheets/
-│   ├── data/               # site.ts, site-copy.json, slideshow.json, sparks.json, noir-memory.json
-│   ├── layouts/            # BaseLayout.astro (dual-theme, PWA, SW registration, zero-cookie telemetry)
-│   ├── lib/                # kitty/ (2.5D simulator), voiceInput.ts, crystallizeCard.ts, offlineSparks.ts, changeTracker.ts...
-│   ├── pages/              # Astro routes, /studio/, /engineering/, /og/[...slug].svg.ts, /llms.txt.ts
-│   └── styles/global.css   # Tailwind v4 + DESIGN.md tokens (@layer components < @layer utilities)
-├── public/                 # manifest.webmanifest, sw.js, favicon.svg, images/
-├── scripts/                # verify-pipeline.mjs, visual-check.mjs, sync-public-github.sh, backup-gdrive.sh, install-service.sh
-├── docs/                   # ARCHITECTURE.md, DEPLOYMENT_AND_BACKUP_GUIDE.md, adr/ADR-001..006, sop/, logs/
-├── server.py               # Single-port Python 3 server, Cloudflare Access + TOTP Dual-Auth, RAG/MCP/LLM proxy & Studio API
+│   ├── data/               # site.ts, profile.ts, site-copy.json, slideshow.json, sparks.json, noir-memory.json
+│   ├── layouts/            # BaseLayout.astro (dual-theme, Phone dock, cat toggle, kb-open guards, PWA, SW)
+│   ├── lib/                # agentHistory.ts, quickCapture.ts, publication.js, voiceInput.ts...
+│   ├── pages/              # Astro routes, /kitty/, /studio/, /engineering/, /og/[...slug].svg.ts, /llms.txt.ts
+│   ├── styles/global.css   # Tailwind v4 + DESIGN.md tokens (@layer components < @layer utilities)
+│   └── vendor/httyc/       # Synced standalone HTTYC SDK (httyc.es.js, httyc-3d.es.js, httyc.css, index.d.ts)
+├── public/                 # manifest.webmanifest, sw.js, favicon.svg, images/httyc/stickers/, sounds/httyc/
+├── scripts/                # sync-httyc.mjs, verify-pipeline.mjs, test-publication.mjs, sync-public-github.sh, backup-gdrive.sh...
+├── tests/                  # test_security.py, test_agent.py, test_viewer_ask.py, test_vault_pkm.py, test_openai_gateway.py, test_writing_assistant.py...
+├── docs/                   # ARCHITECTURE.md, DEPLOYMENT_AND_BACKUP_GUIDE.md, adr/ADR-001..008, sop/, logs/
+├── server.py               # Single-port Python 3 server, Dual-Auth, 5-layer LLM proxy, atomic builds & Studio API
+├── agent_policy.py         # Server-enforced audience isolation, tool blocks & prompt-injection screening
+├── vault_index.py          # Local SQLite FTS5 EN+CJK PKM index with SQL public-visibility isolation
 ├── DESIGN.md               # Canonical UI Design System Guide (Atelier Paper & Observatory Night)
 ├── KITTY_AGENT.md          # 2.5D Autonomous Kitty Simulator Architecture Specification
 ├── AGENT_COWORK.md         # Guidelines for AI co-workers authoring signed logs & content
@@ -381,4 +404,4 @@ npm run new:log      # Scaffold a standardized signed Build Log entry
 
 ---
 
-*Co-built by **Kuan-Hsien Wu** and AI co-workers · Architecture decisions (`ADR-001`–`006`), rebuild runbook & 14 chronological build logs live at `/engineering/`.*
+*Co-built by **Kuan-Hsien Wu** and AI co-workers · Architecture decisions (`ADR-001`–`008`), rebuild runbook & 18 chronological build logs live at `/engineering/`.*

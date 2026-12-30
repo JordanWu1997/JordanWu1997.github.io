@@ -35,33 +35,78 @@ function assert(cond, msg) {
   if (!cond) throw new Error(msg);
 }
 
+function currentSourceRevision() {
+  try {
+    const revision = execSync('git rev-parse --short=12 HEAD', { cwd: ROOT, encoding: 'utf8' }).trim();
+    const dirty = execSync('git status --porcelain', { cwd: ROOT, encoding: 'utf8' }).trim().length > 0;
+    return dirty ? `${revision} + uncommitted worktree` : revision;
+  } catch {
+    return 'unavailable';
+  }
+}
+
+function evalEvidence(data) {
+  const fixtures = Array.isArray(data?.cases) ? data.cases : [];
+  const latest = data?.latest;
+  const sourceRevision = currentSourceRevision();
+  const verifiedAt = new Date().toISOString();
+  const fixturePart = `Eval fixtures available=${fixtures.length}`;
+
+  if (!latest || !Array.isArray(latest.cases) || !Number.isFinite(latest.passed) || !Number.isFinite(latest.total)) {
+    return `${fixturePart}; cached model result=unavailable; verification revision=${sourceRevision}, date=${verifiedAt}`;
+  }
+
+  const passRate = Number.isFinite(latest.passRate) ? `${latest.passRate}%` : 'rate unavailable';
+  const evalDate = typeof latest.timestamp === 'string' ? latest.timestamp : 'date unavailable';
+  const model = typeof latest.model === 'string' && latest.model ? latest.model : 'model unavailable';
+  return `${fixturePart}; cached model result=${model}, ${latest.passed}/${latest.total} passed (${passRate}), date=${evalDate}, eval context revision=${latest.contextRevision || 'not recorded'}; verification revision=${sourceRevision}, date=${verifiedAt}`;
+}
+
 // ---------------------------------------------------------------------------
 // Minimal DOM + Browser VM Harness for Real Client Bundle Execution
 // ---------------------------------------------------------------------------
 function loadBundledScriptWithImports(astroDir, entryFile) {
-  const raw = fs.readFileSync(path.join(astroDir, entryFile), 'utf8');
   let depIdx = 0;
-  return raw.replace(/import\s*\{([^}]+)\}\s*from\s*["']\.\/([^"']+)["'];?/g, (_, imports, depFile) => {
-    const modVar = `__dep_${depIdx++}`;
-    let depCode = fs.readFileSync(path.join(astroDir, depFile), 'utf8');
-    const expEntries = [];
-    depCode = depCode.replace(/export\s*\{([^}]+)\};?/g, (__, exps) => {
-      exps.split(',').forEach((pair) => {
-        const parts = pair.trim().split(/\s+as\s+/);
-        if (parts.length === 2) expEntries.push(`${parts[1].trim()}: ${parts[0].trim()}`);
-        else if (parts[0]) expEntries.push(`${parts[0].trim()}: ${parts[0].trim()}`);
-      });
-      return '';
+  const loaded = new Map();
+  function inlineDeps(code) {
+    let out = code.replace(/import\s*\{([^}]+)\}\s*from\s*["']\.\/([^"']+)["'];?/g, (_, imports, depFile) => {
+      let modVar = loaded.get(depFile);
+      let decl = '';
+      if (!modVar) {
+        modVar = `__dep_${depIdx++}`;
+        loaded.set(depFile, modVar);
+        let depCode = inlineDeps(fs.readFileSync(path.join(astroDir, depFile), 'utf8'));
+        const expEntries = [];
+        depCode = depCode.replace(/export\s*\{([^}]+)\};?/g, (__, exps) => {
+          exps.split(',').forEach((pair) => {
+            const parts = pair.trim().split(/\s+as\s+/);
+            if (parts.length === 2) expEntries.push(`${parts[1].trim()}: ${parts[0].trim()}`);
+            else if (parts[0]) expEntries.push(`${parts[0].trim()}: ${parts[0].trim()}`);
+          });
+          return '';
+        });
+        decl = `const ${modVar} = (() => {\n${depCode}\nreturn { ${expEntries.join(', ')} };\n})();\n`;
+      }
+      const destruct = imports
+        .split(',')
+        .map((pair) => {
+          const parts = pair.trim().split(/\s+as\s+/);
+          return parts.length === 2 ? `${parts[0].trim()}: ${parts[1].trim()}` : parts[0].trim();
+        })
+        .join(', ');
+      return `${decl}const { ${destruct} } = ${modVar};\n`;
     });
-    const destruct = imports
-      .split(',')
-      .map((pair) => {
-        const parts = pair.trim().split(/\s+as\s+/);
-        return parts.length === 2 ? `${parts[0].trim()}: ${parts[1].trim()}` : parts[0].trim();
-      })
-      .join(', ');
-    return `const ${modVar} = (() => {\n${depCode}\nreturn { ${expEntries.join(', ')} };\n})();\nconst { ${destruct} } = ${modVar};\n`;
-  });
+    out = out.replace(/import\s*["']\.\/([^"']+)["'];?/g, (_, depFile) => {
+      if (loaded.has(depFile)) return '';
+      const modVar = `__dep_${depIdx++}`;
+      loaded.set(depFile, modVar);
+      let depCode = inlineDeps(fs.readFileSync(path.join(astroDir, depFile), 'utf8'));
+      depCode = depCode.replace(/export\s*\{[^}]+\};?/g, '');
+      return `const ${modVar} = (() => {\n${depCode}\n})();\n`;
+    });
+    return out;
+  }
+  return inlineDeps(fs.readFileSync(path.join(astroDir, entryFile), 'utf8'));
 }
 
 function executeFloatingAgentInVM({ width, height, mode, kbHeight }) {
@@ -100,6 +145,7 @@ function executeFloatingAgentInVM({ width, height, mode, kbHeight }) {
       scrollHeight: 40,
       scrollTop: 0,
       childElementCount: 0,
+      children: [],
       setAttribute(k, v) { attrs[k] = String(v); },
       getAttribute(k) { return attrs[k] ?? null; },
       addEventListener(ev, fn) {
@@ -226,23 +272,14 @@ function executeFloatingAgentInVM({ width, height, mode, kbHeight }) {
         height: getEl('fa-window').style.height,
       };
     }
-    // Reset to float, verify shared pinned observation region across ALL tabs (Search, Links, Settings, Chat) & Original <-> Compact toggle
+    // Reset to float, verify all 4 tabs (Search, Links, Settings, Chat) open cleanly in the decoupled chatbot
     (listeners.get('lay_float:click') || []).forEach((fn) => fn());
-    let sharedStageAcrossAllTabs = true;
     for (const tId of ['tab_search', 'tab_actions', 'tab_settings', 'tab_chat']) {
       (listeners.get(`${tId}:click`) || []).forEach((fn) => fn({ stopPropagation() {} }));
-      if (getEl('fa-docked-stage').classList.contains('hidden') || !getEl('fa-window').classList.contains('fa-big-cat')) {
-        sharedStageAcrossAllTabs = false;
-      }
       if (tId === 'tab_settings') {
         settingsTabOpened = !getEl('fa-panel-settings').classList.contains('hidden');
       }
     }
-    layoutStates._sharedStageAcrossAllTabs = sharedStageAcrossAllTabs;
-    (listeners.get('fa-big-cat-btn:click') || []).forEach((fn) => fn());
-    const toggledToCompact = !getEl('fa-window').classList.contains('fa-big-cat');
-    (listeners.get('fa-big-cat-btn:click') || []).forEach((fn) => fn());
-    layoutStates._bigCatToggled = toggledToCompact && getEl('fa-window').classList.contains('fa-big-cat');
   } else if (mode === 'android-kb') {
     // Android Chrome/Brave with interactive-widget=resizes-content shrinks BOTH innerHeight and vv.height
     winObj.innerHeight = kbHeight;
@@ -343,8 +380,11 @@ function runCoreGate3() {
     // Enforce DESIGN.md + KITTY_AGENT.md contracts: guides exist, canonical primitives compiled, physics invariants intact
     assert(fs.existsSync(path.join(ROOT, 'DESIGN.md')), 'Root DESIGN.md design guide is missing');
     assert(fs.existsSync(path.join(ROOT, 'KITTY_AGENT.md')), 'Root KITTY_AGENT.md simulator guide is missing');
-    const physSrc = fs.readFileSync(path.join(ROOT, 'src', 'lib', 'kitty', 'PhysicsEngine.ts'), 'utf8');
-    assert(physSrc.includes('FIXED_DT: 1 / 60') && physSrc.includes('GRAVITY: 1650') && physSrc.includes('solveJumpTrajectory'), 'PhysicsEngine.ts must enforce fixed 60Hz timestep, downward gravity, and reachability solver');
+    const httycPhysPath = path.resolve(ROOT, '../HTTYC/packages/core/PhysicsEngine.ts');
+    const physSrc = fs.existsSync(httycPhysPath)
+      ? fs.readFileSync(httycPhysPath, 'utf8')
+      : fs.readFileSync(path.join(ROOT, 'src', 'vendor', 'httyc', 'httyc.es.js'), 'utf8');
+    assert(physSrc.includes('GRAVITY') && physSrc.includes('1650') && physSrc.includes('solveJumpTrajectory'), 'HTTYC PhysicsEngine must enforce downward gravity (1650) and reachability solver');
     assert(css.includes('.page-hero') && css.includes('.field-control') && css.includes('.surface-panel'), 'Canonical DESIGN.md CSS primitives missing from bundle');
 
     const srcWalk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((d) =>
@@ -403,32 +443,33 @@ function runTrackAPC() {
   try {
     const res = executeFloatingAgentInVM({ width: 1280, height: 800, mode: 'pc' });
     assert(!res.winEl.classList.contains('hidden') && res.winEl.classList.contains('flex'), 'AI hub failed to open on PC');
-    assert(res.winEl.classList.contains('fa-big-cat') && res.layoutStates._bigCatToggled === true, 'Original Playground default + Compact toggle check failed on PC');
-    assert(res.careToggleEl.getAttribute('aria-pressed') === 'true', 'Care Dock must be ON by default on PC');
     assert(res.layoutStates.tile.tiled === true, 'Tile layout failed to set body.nyx-tiled on PC');
     assert(res.layoutStates.full.width === '100vw', 'Fullscreen layout failed to expand to 100vw on PC');
     assert(res.layoutStates.sidebar.height === '100vh', 'Overlay sidebar failed to span 100vh on PC');
     assert(res.settingsTabOpened === true, 'Dedicated Settings tab (#fa-panel-settings) failed to open on PC');
-    assert(res.layoutStates._sharedStageAcrossAllTabs === true, 'Pinned kitty observation stage failed to stay shared across Chat/Search/Links/Settings tabs');
 
-    // Verify modern composer, Settings tab, PageAgentContext, Studio & /engineering/ hub
+    // Verify decoupled chatbot (no embedded kitty stage/config in chat) + dedicated /kitty/ HTTYC integration page
     const indexHtml = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8');
-    const stagePos = indexHtml.indexOf('id="fa-docked-stage"');
-    const resizePos = indexHtml.indexOf('id="fa-arena-resize-handle"');
-    const modeBarPos = indexHtml.indexOf('id="fa-mode-bar"');
     assert(
-      stagePos > 0 && resizePos > stagePos && modeBarPos > resizePos,
-      'Kitty observation region (#fa-docked-stage + #fa-arena-resize-handle) must be pinned ABOVE #fa-mode-bar'
+      !indexHtml.includes('id="fa-docked-stage"') && !indexHtml.includes('id="httyc-settings-mount"'),
+      'Chatbot should remain cleanly decoupled from HTTYC kitty stage and config panels'
+    );
+    const kittyHtml = fs.readFileSync(path.join(DIST, 'kitty', 'index.html'), 'utf8');
+    assert(
+      kittyHtml.includes('id="httyc-playground-arena-mount"') && kittyHtml.includes('id="httyc-page-config-mount"'),
+      'Dedicated /kitty/ page must mount HTTYC PlaygroundArena and ConfigPanel'
     );
     assert(
       indexHtml.includes('id="fa-panel-settings"') &&
       indexHtml.includes('id="fa-ctx-strip"') &&
       indexHtml.includes('id="hero-voice-btn"') &&
-      indexHtml.includes('data-open-nyx="voice"') &&
+      fs.readFileSync(path.join(ROOT, 'src/pages/index.astro'), 'utf8').includes("mode: 'visitor-voice'") &&
       indexHtml.includes('id="fa-draft-assist"') &&
       indexHtml.includes('id="fa-assist-retry"') &&
       indexHtml.includes('id="fa-assist-crystallize"') &&
-      !indexHtml.includes('id="fa-cowork-toggle"') &&
+      indexHtml.includes('id="fa-cowork-toggle" class="hidden ') &&
+      indexHtml.includes('id="hero-ask-input"') &&
+      indexHtml.includes('aria-pressed="false">Visitor preview · Switch to editing'),
       indexHtml.includes('id="fa-page-starters"') &&
       indexHtml.includes('id="qs-draft-assist"') &&
       indexHtml.includes('id="qs-assist-retry"') &&
@@ -445,6 +486,7 @@ function runTrackAPC() {
     const studioHtml = fs.readFileSync(path.join(DIST, 'studio', 'index.html'), 'utf8');
     assert(studioHtml.includes('id="studio-context-new"') && studioHtml.includes('id="studio-create-btn"'), 'Studio primary + create buttons missing');
     assert(studioHtml.includes('id="new-entry-note-kinds"'), 'Direct New Note type switcher missing in Studio modal');
+    assert(studioHtml.includes('id="studio-request"') && studioHtml.includes('id="studio-review-publish"'), 'Studio request or publish control missing');
     assert(studioHtml.includes('id="studio-entry-preview-modal"') && studioHtml.includes('id="ep-open-editor"'), 'Studio entry quick-preview popup modal missing (PC)');
     assert(
       studioHtml.includes('id="studio-history-modal"') &&
@@ -550,7 +592,7 @@ function runTrackAPC() {
       'Track A (PC)',
       'Gate 4A — Desktop 1280x800 Runtime, 4 Layouts, Settings Tab & Page Picker',
       true,
-      `${res.faFile}: 0 errors, BigCat=ON, CareDock=ON, SettingsTab=OK, PageAgentContext=OK, /engineering/=OK`
+      `${res.faFile}: 0 errors, DecoupledChat=OK, /kitty/=OK, SettingsTab=OK, PageAgentContext=OK, /engineering/=OK`
     );
   } catch (err) {
     record('Track A (PC)', 'Gate 4A — Desktop 1280x800 Runtime, 4 Layouts & Studio', false, err.message);
@@ -585,13 +627,10 @@ function runTrackBPhone() {
     // 2. Android Chrome/Brave (resizes-content) keyboard open test
     const android = executeFloatingAgentInVM({ width: 390, height: 844, mode: 'android-kb', kbHeight: 460 });
     assert(!android.winEl.classList.contains('hidden'), 'Nyx hub failed to open on Android phone');
-    assert(!android.winEl.classList.contains('fa-big-cat'), 'Big Cat mode must default to Compact (OFF) on Phone');
-    assert(android.careToggleEl.getAttribute('aria-pressed') === 'false', 'Care Dock must default to OFF on Phone');
     assert(
       android.winEl.style.top === '0px' && android.winEl.style.bottom === '0px' && android.winEl.style.height === 'auto',
       `Android keyboard mode must pin top:0/bottom:0/height:auto (got top=${android.winEl.style.top}, bottom=${android.winEl.style.bottom}, height=${android.winEl.style.height})`
     );
-    assert(android.stageEl.classList.contains('hidden'), 'Docked cat stage must auto-hide when Android keyboard opens');
     assert(android.formEl.style.paddingBottom === '0.5rem', `Safe-area bottom gap not cleared on keyboard open (got ${android.formEl.style.paddingBottom})`);
 
     // 3. iOS Safari (resizes-visual) keyboard open test
@@ -600,11 +639,11 @@ function runTrackBPhone() {
       ios.winEl.style.top === '24px' && ios.winEl.style.height === '450px' && ios.winEl.style.bottom === 'auto',
       `iOS visualViewport sync failed (got top=${ios.winEl.style.top}, height=${ios.winEl.style.height}, bottom=${ios.winEl.style.bottom})`
     );
-    assert(ios.stageEl.classList.contains('hidden'), 'Docked cat stage must auto-hide when iOS keyboard opens');
 
     // 4. Mobile Studio flat title-row tab strip, progressive "+" disclosure & Entries/Editor switcher + Entry Quick-Preview Popup
     const studioHtml = fs.readFileSync(path.join(DIST, 'studio', 'index.html'), 'utf8');
     assert(studioHtml.includes('id="studio-flat-tabs"') && studioHtml.includes('id="studio-add-menu"') && studioHtml.includes('id="studio-mobile-switcher"'), 'Studio flat tabs, progressive + menu, or pane switcher missing');
+    assert(studioHtml.includes('id="studio-request"') && studioHtml.includes('id="studio-review-publish"'), 'Studio request or publish control missing');
     assert(studioHtml.includes('id="studio-entry-preview-modal"') && studioHtml.includes('id="studio-back-to-list"'), 'Studio entry preview popup or mobile back-to-list button missing (Phone)');
     assert(
       studioHtml.includes('id="studio-ai-sheet"') &&
@@ -618,11 +657,13 @@ function runTrackBPhone() {
     );
     assert(
       indexHtml.includes('id="hero-voice-btn"') &&
-      indexHtml.includes('data-open-nyx="voice"') &&
+      fs.readFileSync(path.join(ROOT, 'src/pages/index.astro'), 'utf8').includes("mode: 'visitor-voice'") &&
       indexHtml.includes('data-pa-act="listen"') &&
       indexHtml.includes('id="fa-assist-retry"') &&
       indexHtml.includes('id="fa-assist-crystallize"') &&
-      !indexHtml.includes('id="fa-cowork-toggle"') &&
+      indexHtml.includes('id="fa-cowork-toggle" class="hidden ') &&
+      indexHtml.includes('id="hero-ask-input"') &&
+      indexHtml.includes('aria-pressed="false">Visitor preview · Switch to editing'),
       indexHtml.includes('id="ie-unsaved-pill"') &&
       indexHtml.includes('id="ie-banner-undo"') &&
       indexHtml.includes('h-11 w-11 sm:h-9 sm:w-9'),
@@ -701,7 +742,7 @@ async function runLiveContract() {
     });
     assert(crysUnauthRes.status === 401, `Unauthenticated /api/edit/crystallize must return 401 (got ${crysUnauthRes.status})`);
 
-    for (const protectedGet of ['/api/edit/memory', '/api/edit/weekly-digest', '/api/edit/export-backup', '/api/edit/llm-settings', '/api/edit/llm-rate-stats', '/api/edit/messages', '/api/edit/telemetry']) {
+    for (const protectedGet of ['/api/edit/memory', '/api/edit/weekly-digest', '/api/edit/export-backup', '/api/edit/llm-settings', '/api/edit/agent-security', '/api/edit/llm-rate-stats', '/api/edit/messages', '/api/edit/telemetry']) {
       const r = await fetch(`http://127.0.0.1:8000${protectedGet}`);
       assert(r.status === 401, `Unauthenticated ${protectedGet} must return 401 (got ${r.status})`);
     }
@@ -771,7 +812,9 @@ async function runLiveContract() {
     const evalsRes = await fetch('http://127.0.0.1:8000/api/agent/evals');
     assert(evalsRes.status === 200, `/api/agent/evals returned HTTP ${evalsRes.status}`);
     const evalsData = await evalsRes.json();
-    assert((evalsData?.cases || []).length === 5, 'Expected 5 curated eval cases at /api/agent/evals');
+    const evalFixtures = Array.isArray(evalsData?.cases) ? evalsData.cases : [];
+    assert(evalFixtures.length === 5, 'Expected 5 curated eval fixtures at /api/agent/evals');
+    const evalSummary = evalEvidence(evalsData);
 
     const toolsSpecRes = await fetch('http://127.0.0.1:8000/api/agent/tools.json');
     assert(toolsSpecRes.status === 200, `/api/agent/tools.json returned HTTP ${toolsSpecRes.status}`);
@@ -793,7 +836,7 @@ async function runLiveContract() {
       'Core',
       'Gate 6 — Live Server, MCP, Evals & Security Contract',
       true,
-      `Live ${faFile}, LLM=${health.llm_online ? health.model : 'offline'}, MCP=4 tools OK, Evals=5 cases OK, unauth=401`
+      `Live ${faFile}, LLM=${health.llm_online ? health.model : 'offline'}, MCP=4 tools OK, ${evalSummary}, unauth=401`
     );
   } catch (err) {
     record('Core', 'Gate 6 — Live Server & Security Contract', false, err.message);

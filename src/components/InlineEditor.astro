@@ -1,35 +1,37 @@
 <!-- True Notion-Style Page Editor (works across Home, About, Resume, Contact, Work, Notes & Cat Albums) -->
 <div
   id="inline-edit-banner"
-  class="hidden fixed top-[61px] sm:top-[57px] inset-x-0 z-30 bg-[var(--surface-elevated)]/95 backdrop-blur-md text-[var(--ink)] border-b-2 border-[var(--accent)]/60 px-4 py-2 text-xs sm:text-sm shadow-[var(--shadow-md)] no-print"
+  class="hidden fixed top-[57px] inset-x-0 z-30 bg-[var(--surface-elevated)]/95 backdrop-blur-md text-[var(--ink)] border-b-2 border-[var(--accent)]/60 px-3 py-1.5 sm:px-4 sm:py-2 text-xs sm:text-sm shadow-[var(--shadow-md)] no-print"
 >
-  <div class="container-editorial flex flex-wrap items-center justify-between gap-2.5">
-    <div class="flex items-center gap-2.5 min-w-0">
-      <span class="inline-block h-2.5 w-2.5 rounded-full bg-[var(--accent)] animate-pulse shrink-0"></span>
-      <span class="leading-snug">
-        <strong class="font-semibold text-[var(--ink)]">Quick Page Edit</strong>
-        <span class="text-[var(--text)]"> — Tap any dashed text (<span id="ie-block-count" class="font-mono font-semibold text-[var(--accent)]">0</span> editable). <span class="hidden sm:inline text-[var(--muted)]">Full writing, media &amp; sparks live in Studio ↗</span></span>
+  <div class="container-editorial flex flex-nowrap sm:flex-wrap items-center justify-between gap-2 min-w-0">
+    <div class="flex items-center gap-2 min-w-0 shrink">
+      <span class="inline-block h-2 w-2 rounded-full bg-[var(--accent)] animate-pulse shrink-0"></span>
+      <span class="leading-snug truncate">
+        <strong class="font-semibold text-[var(--ink)] sm:hidden">Edit</strong>
+        <strong class="hidden sm:inline font-semibold text-[var(--ink)]">Quick Page Edit</strong>
+        <span class="hidden sm:inline text-[var(--text)]"> — Tap any dashed text (<span id="ie-block-count" class="font-mono font-semibold text-[var(--accent)]">0</span> editable). <span class="text-[var(--muted)]">Full writing, media &amp; sparks live in Studio ↗</span></span>
         <kbd class="hidden md:inline font-mono text-xs border border-[var(--line-strong)] bg-[var(--card)] text-[var(--muted)] px-1.5 py-0.5 rounded ml-1">⌘/Ctrl+S</kbd>
       </span>
     </div>
-    <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+    <div class="flex items-center gap-1.5 shrink-0">
       <button type="button" id="ie-unsaved-pill" class="hidden unsaved-pill" title="Inspect unsaved changes diff or revert">
-        <span class="h-2 w-2 rounded-full bg-[var(--accent)] animate-pulse shrink-0" aria-hidden="true"></span>
-        <span id="ie-unsaved-label">0 unsaved · ± Diff</span>
+        <span class="h-1.5 w-1.5 rounded-full bg-[var(--accent)] animate-pulse shrink-0" aria-hidden="true"></span>
+        <span id="ie-unsaved-label">0 unsaved</span>
       </button>
-      <button type="button" id="ie-banner-undo" class="hidden btn btn-secondary min-h-[2.6rem] sm:min-h-[2.15rem] py-1 px-3 text-xs sm:text-sm" title="Undo last edit (Ctrl/Cmd+Z)">
-        ↩ Undo
+      <button type="button" id="ie-banner-undo" class="hidden tool-btn w-[2.35rem] px-0 sm:w-auto sm:px-2.5" title="Undo last edit (Ctrl/Cmd+Z)" aria-label="Undo last edit">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+        <span id="ie-banner-undo-label" class="hidden sm:inline">Undo</span>
       </button>
-      <span id="ie-banner-status" class="text-xs font-medium text-[var(--accent)]"></span>
-      <button type="button" id="ie-banner-help" class="btn btn-secondary min-h-[2.6rem] sm:min-h-[2.15rem] py-1 px-2.5 text-xs sm:text-sm" title="Show Edit Mode Quick Guide">
+      <span id="ie-banner-status" class="hidden sm:inline text-xs font-medium text-[var(--accent)]"></span>
+      <button type="button" id="ie-banner-help" class="hidden sm:inline-flex tool-btn" title="Show Edit Mode Quick Guide">
         ? Guide
       </button>
-      <a id="ie-banner-studio" href="/studio/" class="btn btn-secondary min-h-[2.6rem] sm:min-h-[2.15rem] py-1 px-2.5 text-xs sm:text-sm">Studio ↗</a>
-      <button type="button" id="ie-banner-save" class="hidden btn btn-primary min-h-[2.6rem] sm:min-h-[2.15rem] py-1 px-3 text-xs sm:text-sm">
-        Save &amp; Publish
+      <a id="ie-banner-studio" href="/studio/" class="hidden sm:inline-flex tool-btn">Studio ↗</a>
+      <button type="button" id="ie-banner-done" class="tool-btn">
+        Done
       </button>
-      <button type="button" id="ie-banner-done" class="btn btn-secondary min-h-[2.6rem] sm:min-h-[2.15rem] py-1 px-3 text-xs sm:text-sm">
-        Done (Esc)
+      <button type="button" id="ie-banner-save" class="hidden tool-btn tool-btn-primary">
+        Save
       </button>
     </div>
   </div>
@@ -57,62 +59,124 @@
   </div>
 </div>
 
-<!-- Floating Voice + AI Cleanup Bar for Focused Editable Page Copy (44px Phone Thumb-Zone!) -->
+<!-- Universal Keyboard-Row AI Bar on Phone (icon-only SVG) / Floating Bar on PC (icon + label) for Focused Page Copy -->
 <div
   id="ie-copy-ai-bar"
-  class="hidden fixed left-1/2 -translate-x-1/2 z-40 max-w-[94vw] rounded-2xl border border-[var(--accent-soft)] bg-[var(--card)]/96 backdrop-blur-md shadow-[var(--shadow-lg)] px-2.5 py-2 flex-wrap items-center gap-1.5 text-xs no-print"
-  style="bottom: max(0.75rem, env(safe-area-inset-bottom));"
+  class="hidden fixed inset-x-0 sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 z-40 sm:max-w-[94vw] sm:rounded-xl border-t sm:border border-[var(--line-strong)] bg-[var(--card)]/97 backdrop-blur-md shadow-[var(--shadow-md)] sm:shadow-[var(--shadow-lg)] px-2 py-1.5 sm:px-2.5 sm:py-1.5 flex-nowrap sm:flex-wrap overflow-x-auto no-scrollbar items-center gap-1.5 text-xs no-print"
   role="toolbar"
   aria-label="Inline block voice and AI cleanup"
 >
   <button
     type="button"
     id="ie-copy-mic"
-    class="min-h-[2.75rem] sm:min-h-[1.9rem] px-3 sm:px-2.5 py-1 rounded-full border border-[var(--line-strong)] bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--accent)] font-medium cursor-pointer transition-colors"
+    class="tool-btn h-9 w-9 px-0 sm:h-8 sm:w-auto sm:px-2.5"
     title="Tap: quick voice · Hold 0.5s: continuous voice into this block"
+    aria-label="Speak into this block"
   >
-    🎤 Speak
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+    <span class="hidden sm:inline">Speak</span>
   </button>
   <button
     type="button"
     data-ie-copy-ai="fix_typos"
-    class="min-h-[2.75rem] sm:min-h-[1.9rem] px-3 sm:px-2.5 py-1 rounded-full border border-[var(--accent-soft)] bg-[var(--accent-tint)]/80 text-[var(--ink)] hover:border-[var(--accent)] font-semibold cursor-pointer transition-colors"
+    class="tool-btn h-9 w-9 px-0 sm:h-8 sm:w-auto sm:px-2.5"
     title="Fix typing or voice transcription typos in this block"
+    aria-label="Fix Typos"
   >
-    ✓ Fix Typos
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+    <span class="hidden sm:inline">Fix Typos</span>
   </button>
   <button
     type="button"
     data-ie-copy-ai="summarize"
-    class="min-h-[2.75rem] sm:min-h-[1.9rem] px-3 sm:px-2.5 py-1 rounded-full border border-[var(--line-strong)] bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--accent)] font-medium cursor-pointer transition-colors"
+    class="tool-btn h-9 w-9 px-0 sm:h-8 sm:w-auto sm:px-2.5"
     title="Summarize this block concisely"
+    aria-label="Summarize"
   >
-    ✨ Summarize
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="16" y2="12"/><line x1="4" y1="18" x2="12" y2="18"/></svg>
+    <span class="hidden sm:inline">Summarize</span>
+  </button>
+  <button
+    type="button"
+    id="ie-copy-btw"
+    class="tool-btn h-9 w-9 px-0 sm:h-8 sm:w-auto sm:px-2.5"
+    title="Quick /btw side discussion about this block"
+    aria-label="Quick BTW discussion"
+  >
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    <span class="hidden sm:inline">BTW</span>
+  </button>
+  <button
+    type="button"
+    id="ie-copy-more-ai"
+    data-llm-only
+    class="tool-btn h-9 w-9 px-0 sm:h-8 sm:w-auto sm:px-2.5 text-[var(--accent)]"
+    title="All writing assistant tools (shows proposal block without overwriting)"
+    aria-label="All AI tools"
+  >
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.3L19 10l-5.1 1.7L12 17l-1.9-5.3L5 10l5.1-1.7L12 3z"/></svg>
+    <span class="hidden sm:inline">AI</span>
+  </button>
+  <button
+    type="button"
+    id="ie-copy-image"
+    data-llm-only
+    class="tool-btn h-9 w-9 px-0 sm:h-8 sm:w-auto sm:px-2.5 text-[var(--text)]"
+    title="Write from Image using LLM Settings Vision Pipeline"
+    aria-label="Write from Image"
+  >
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+    <span class="hidden sm:inline">Image</span>
   </button>
   <button
     type="button"
     id="ie-copy-retry"
-    class="hidden min-h-[2.75rem] sm:min-h-[1.9rem] px-3 sm:px-2.5 py-1 rounded-full bg-[var(--accent)] text-white dark:text-[#141413] font-semibold cursor-pointer"
+    class="hidden tool-btn h-9 w-9 px-0 sm:h-8 sm:w-auto sm:px-2.5"
     title="Retry last failed AI cleanup"
+    aria-label="Retry"
   >
-    ↻ Retry
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+    <span class="hidden sm:inline">Retry</span>
   </button>
   <button
     type="button"
     id="ie-copy-undo"
-    class="hidden min-h-[2.75rem] sm:min-h-[1.9rem] px-3 sm:px-2 py-1 rounded-full border border-[var(--line-strong)] bg-[var(--card)] text-[var(--ink)] hover:border-[var(--accent)] font-medium cursor-pointer"
+    class="hidden tool-btn h-9 w-9 px-0 sm:h-8 sm:w-auto sm:px-2.5"
     title="Undo AI change on this block"
+    aria-label="Undo"
   >
-    ↩ Undo
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+    <span class="hidden sm:inline">Undo</span>
   </button>
-  <span id="ie-copy-ai-msg" class="text-[11px] text-[var(--muted)] truncate max-w-[140px]"></span>
+  <button
+    type="button"
+    id="ie-copy-save"
+    class="hidden tool-btn tool-btn-primary h-9 w-9 px-0 sm:h-8 sm:w-auto sm:px-2.5"
+    title="Save & publish changes"
+    aria-label="Save changes"
+  >
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+    <span class="hidden sm:inline">Save</span>
+  </button>
+  <span id="ie-copy-ai-msg" class="shrink-0 text-[11px] text-[var(--muted)] truncate max-w-[120px]"></span>
+  <button
+    type="button"
+    id="ie-copy-kb-dismiss"
+    class="sm:hidden shrink-0 ml-auto h-9 w-9 rounded-lg border border-[var(--line)] bg-[var(--bg)] text-[var(--muted)] inline-flex items-center justify-center cursor-pointer"
+    title="Hide keyboard"
+    aria-label="Hide keyboard"
+  >
+    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="12" rx="2"/><path d="m8 20 4 3 4-3"/></svg>
+  </button>
 </div>
 
 <script>
   import { renderStudioMarkdown, splitBodyIntoCells } from '../lib/markdownPreview';
   import { attachVoiceController } from '../lib/voiceInput';
-  import { runTextAssist, type TextAssistAction } from '../lib/textAssist';
-  import { CELL_AI_OPTIONS, runInlineCellDiff, type CellAiAction } from '../lib/cellAiHelper';
+  import { CELL_AI_OPTIONS, runInlineCellDiff, openWritingSheetModal, type CellAiAction } from '../lib/cellAiHelper';
+  import { openBtwPanel } from '../lib/btwPanel';
+  import { openImageWriteModal } from '../lib/imageWriteModal';
+  import { registerMobileKeyboardTarget, openMobileKbAiTray } from '../lib/mobileKeyboardBar';
   import { ChangeHistory, openChangesReviewModal, type ReviewDiffItem } from '../lib/changeTracker';
 
   if (!window.location.pathname.startsWith('/studio')) {
@@ -236,14 +300,17 @@
     function refreshDirtyUI() {
       const n = totalDirty();
       bannerSaveBtn?.classList.toggle('hidden', n === 0);
+      document.getElementById('ie-copy-save')?.classList.toggle('hidden', n === 0);
       ieUnsavedPill?.classList.toggle('hidden', n === 0);
       if (ieUnsavedLabel && n > 0) {
-        ieUnsavedLabel.textContent = `${n} unsaved · ± Diff`;
+        ieUnsavedLabel.textContent = window.innerWidth < 640 ? `${n} edited` : `${n} unsaved · ± Diff`;
       }
       if (ieBannerUndoBtn) {
         const uCount = ieHistory.undoCount();
         ieBannerUndoBtn.classList.toggle('hidden', uCount === 0);
-        ieBannerUndoBtn.textContent = uCount > 1 ? `↩ Undo (${uCount})` : '↩ Undo';
+        const uLbl = document.getElementById('ie-banner-undo-label');
+        if (uLbl) uLbl.textContent = uCount > 1 ? `Undo (${uCount})` : 'Undo';
+        ieBannerUndoBtn.title = uCount > 1 ? `Undo last edit (${uCount} steps · Ctrl/Cmd+Z)` : 'Undo last edit (Ctrl/Cmd+Z)';
       }
       if (n === 0) setStatus('');
     }
@@ -305,7 +372,7 @@
           (cell.editing && !isCollapsed ? 'border-[var(--accent)] ring-1 ring-[var(--accent)]/35' : 'border-dashed border-[var(--accent-soft)]');
         const head = document.createElement('div');
         head.className =
-          'flex items-center justify-between gap-2 px-3 py-1.5 bg-[var(--surface)] text-[11px] font-mono text-[var(--muted)] ' +
+          'flex items-center justify-between gap-2 px-2.5 py-1 sm:px-3 sm:py-1.5 bg-[var(--surface)] text-[11px] font-mono text-[var(--muted)] ' +
           (isCollapsed ? 'cursor-pointer hover:bg-[var(--surface-elevated)]' : 'border-b border-[var(--line)]');
 
         // Left: Clean block identity + unified ● Edited indicator when modified!
@@ -331,7 +398,7 @@
           b.innerHTML = svg;
           b.title = title;
           b.setAttribute('aria-label', title);
-          b.className = `h-10 w-10 sm:h-7 sm:w-7 rounded-lg sm:rounded-md grid place-items-center text-[var(--muted)] hover:bg-[var(--card)] hover:text-[var(--ink)] cursor-pointer transition-colors ${extra}`;
+          b.className = `h-8 w-8 sm:h-7 sm:w-7 rounded-lg sm:rounded-md grid place-items-center text-[var(--muted)] hover:bg-[var(--card)] hover:text-[var(--ink)] cursor-pointer transition-colors ${extra}`;
           b.addEventListener('click', (e) => { e.stopPropagation(); fn(); });
           return b;
         };
@@ -347,7 +414,13 @@
                   cell.collapsed = false;
                   cell.editing = true;
                   paintInlineMdCells();
-                }, 'hover:text-[var(--accent)]'),
+                  if (window.innerWidth < 768) {
+                    setTimeout(() => {
+                      const nextTa = mdInlineContainer?.querySelectorAll('textarea')[idx] as HTMLTextAreaElement | undefined;
+                      if (nextTa) openMobileKbAiTray(nextTa);
+                    }, 30);
+                  }
+                }, 'hidden sm:grid hover:text-[var(--accent)]'),
               ]
             : []),
           mk(ICONS.plus, 'Add block below', () => { mdCells.splice(idx + 1, 0, { text: '', editing: true, collapsed: false }); mdBodyDirty = true; refreshDirtyUI(); paintInlineMdCells(); }),
@@ -369,7 +442,7 @@
           const ta = document.createElement('textarea');
           ta.value = cell.text;
           ta.rows = Math.max(4, Math.min(18, cell.text.split('\n').length + 1));
-          ta.className = 'w-full font-mono text-sm p-4 bg-[var(--card)] text-[var(--ink)] focus:outline-none resize-y';
+          ta.className = 'w-full font-mono text-base sm:text-sm p-4 bg-[var(--card)] text-[var(--ink)] focus:outline-none resize-y';
           ta.addEventListener('input', () => {
             cell.text = ta.value;
             mdBodyDirty = true;
@@ -383,15 +456,15 @@
             }
           });
 
-          // Built-in Voice + 1-Tap In-Block AI Bar (44px Phone targets!) with Non-Destructive Diff Preview!
+          // Desktop inline toolbar; on Phone (< 768px) the unified Keyboard Accessory Bar owns all editing tools!
           const aiBar = document.createElement('div');
-          aiBar.className = 'flex flex-wrap items-center gap-1.5 px-3 py-1.5 border-b border-[var(--line)] bg-[var(--bg)] text-xs sm:text-[11px]';
+          aiBar.className = 'hidden sm:flex studio-cell-qbar flex-wrap items-center gap-1.5 px-3 py-1.5 border-b border-[var(--line)] bg-[var(--bg)] text-xs sm:text-[11px]';
           const micBtn = document.createElement('button');
           micBtn.type = 'button';
           micBtn.textContent = '🎤 Speak';
           micBtn.title = 'Tap: quick voice · Hold 0.5s: continuous voice recording';
           micBtn.className = 'min-h-[2.6rem] sm:min-h-[1.65rem] px-3 sm:px-2.5 py-1 sm:py-0.5 rounded-full border border-[var(--line-strong)] bg-[var(--card)] text-[var(--ink)] hover:border-[var(--accent)] font-medium cursor-pointer transition-colors';
-          attachVoiceController({
+          const ieVoiceCtrl = attachVoiceController({
             micBtn,
             input: ta,
             storageKey: 'floating_agent_voice_lang',
@@ -404,35 +477,160 @@
           });
           aiBar.append(micBtn);
 
-          for (const opt of CELL_AI_OPTIONS.slice(0, 4)) {
-            const ab = document.createElement('button');
-            ab.type = 'button';
-            ab.textContent = `${opt.icon} ${opt.label}`;
-            ab.title = opt.shortDesc;
-            ab.className =
-              opt.action === 'fix_typos'
-                ? 'min-h-[2.6rem] sm:min-h-[1.65rem] px-3 sm:px-2.5 py-1 sm:py-0.5 rounded-full border border-[var(--accent-soft)] bg-[var(--accent-tint)]/75 text-[var(--ink)] hover:border-[var(--accent)] font-medium cursor-pointer transition-colors'
-                : 'min-h-[2.6rem] sm:min-h-[1.65rem] px-3 sm:px-2.5 py-1 sm:py-0.5 rounded-full border border-[var(--line-strong)] bg-[var(--card)] text-[var(--ink)] hover:border-[var(--accent)] font-medium cursor-pointer transition-colors';
-            ab.addEventListener('click', () => {
-              runInlineCellDiff({
-                hostEl: card,
-                action: opt.action as CellAiAction,
-                actionLabel: `${opt.icon} ${opt.label}`,
-                beforeText: cell.text,
-                currentPath: mdArticlePath,
-                currentContent: mdCells.map((c) => c.text).join('\n\n'),
-                onAccept: (nextTxt) => {
-                  cell.text = nextTxt;
-                  ta.value = nextTxt;
-                  mdBodyDirty = true;
-                  pushIeHistory(`${opt.label} #${idx + 1}`, 0);
-                  paintInlineMdCells();
-                  setStatus(`✓ Applied ${opt.label}`);
-                },
-              });
+          const getSel = () => {
+            const s = ta.selectionStart ?? 0;
+            const e = ta.selectionEnd ?? 0;
+            if (e > s && ta.value.slice(s, e).trim()) return { start: s, end: e, text: ta.value.slice(s, e) };
+            return null;
+          };
+          const applyReplace = (nextTxt: string, label: string, sel: ReturnType<typeof getSel>) => {
+            if (sel) cell.text = cell.text.slice(0, sel.start) + nextTxt + cell.text.slice(sel.end);
+            else cell.text = nextTxt;
+            ta.value = cell.text;
+            mdBodyDirty = true;
+            pushIeHistory(`${label} #${idx + 1}`, 0);
+            paintInlineMdCells();
+            setStatus(`✓ Replaced with ${label}`);
+          };
+          const applyAppend = (nextTxt: string, label: string, sel: ReturnType<typeof getSel>) => {
+            if (sel) cell.text = cell.text.slice(0, sel.end) + '\n\n' + nextTxt + cell.text.slice(sel.end);
+            else cell.text = cell.text.trim() ? `${cell.text.trim()}\n\n${nextTxt}` : nextTxt;
+            ta.value = cell.text;
+            mdBodyDirty = true;
+            pushIeHistory(`Append ${label} #${idx + 1}`, 0);
+            paintInlineMdCells();
+            setStatus(`✓ Appended ${label}`);
+          };
+          const applyNewCell = (nextTxt: string, label: string) => {
+            mdCells.splice(idx + 1, 0, { text: nextTxt, editing: false, collapsed: false });
+            mdBodyDirty = true;
+            pushIeHistory(`New Block ${label}`, 0);
+            paintInlineMdCells();
+            setStatus(`✓ Inserted ${label} as new block`);
+          };
+          const runCellAction = (act: CellAiAction, label: string, instruction = '') => {
+            const sel = getSel();
+            runInlineCellDiff({
+              hostEl: card,
+              action: act,
+              actionLabel: label,
+              beforeText: cell.text,
+              currentPath: mdArticlePath,
+              currentContent: mdCells.map((c) => c.text).join('\n\n'),
+              selectedText: sel?.text || '',
+              instruction,
+              onReplace: (t) => applyReplace(t, label, sel),
+              onAppend: (t) => applyAppend(t, label, sel),
+              onInsertCellBelow: (t) => applyNewCell(t, label),
             });
-            aiBar.append(ab);
-          }
+          };
+          const openCellBtw = () => {
+            const sel = getSel();
+            openBtwPanel({
+              label: `Block #${idx + 1}`,
+              currentPath: mdArticlePath,
+              currentContent: mdCells.map((c) => c.text).join('\n\n'),
+              selectedCell: cell.text,
+              selectedText: sel?.text || '',
+              onReplace: (t) => applyReplace(t, '/btw', sel),
+              onAppend: (t) => applyAppend(t, '/btw', sel),
+              onInsertCellBelow: (t) => applyNewCell(t, '/btw'),
+              onStatus: (m) => setStatus(m),
+            });
+          };
+          const uploadInlineImage = async (file: File): Promise<string> => {
+            const fd = new FormData();
+            fd.append('file', file);
+            fd.append('folder', mdArticlePath.includes('/cats/') ? 'cats' : mdArticlePath.includes('/sheets/') ? 'sheets' : 'uploads');
+            const r = await fetch('/api/edit/upload', { method: 'POST', body: fd });
+            const d = await r.json().catch(() => ({}));
+            if (!r.ok || !d?.url) throw new Error(d?.error || 'Upload failed');
+            return String(d.url);
+          };
+          const openCellImage = () => {
+            const sel = getSel();
+            openImageWriteModal({
+              currentPath: mdArticlePath,
+              currentContent: mdCells.map((c) => c.text).join('\n\n'),
+              onUploadFile: uploadInlineImage,
+              onAppend: (md) => applyAppend(md, 'Image AI', sel),
+              onInsertCellBelow: (md) => applyNewCell(md, 'Image AI'),
+              onReplace: (md) => applyReplace(md, 'Image AI', sel),
+              onStatus: (m) => setStatus(m),
+            });
+          };
+
+          const pillCls = 'min-h-[2.6rem] sm:min-h-[1.65rem] px-3 sm:px-2.5 py-1 sm:py-0.5 rounded-full border border-[var(--line-strong)] bg-[var(--card)] text-[var(--ink)] hover:border-[var(--accent)] font-medium cursor-pointer transition-colors';
+          const fixBtn = document.createElement('button');
+          fixBtn.type = 'button';
+          fixBtn.textContent = '✓ Fix';
+          fixBtn.className = 'min-h-[2.6rem] sm:min-h-[1.65rem] px-3 sm:px-2.5 py-1 sm:py-0.5 rounded-full border border-[var(--accent-soft)] bg-[var(--accent-tint)]/75 text-[var(--ink)] hover:border-[var(--accent)] font-medium cursor-pointer transition-colors';
+          fixBtn.addEventListener('click', () => runCellAction('fix_typos', '✓ Fix Typos'));
+
+          const btwBtn = document.createElement('button');
+          btwBtn.type = 'button';
+          btwBtn.textContent = '💬 BTW';
+          btwBtn.className = pillCls;
+          btwBtn.addEventListener('click', openCellBtw);
+
+          const imgBtn = document.createElement('button');
+          imgBtn.type = 'button';
+          imgBtn.textContent = '📷 Image AI';
+          imgBtn.className = pillCls;
+          imgBtn.addEventListener('click', openCellImage);
+
+          const moreBtn = document.createElement('button');
+          moreBtn.type = 'button';
+          moreBtn.textContent = '✦ AI…';
+          moreBtn.className = 'min-h-[2.6rem] sm:min-h-[1.65rem] px-3 sm:px-2.5 py-1 sm:py-0.5 rounded-full border border-[var(--line-strong)] bg-[var(--card)] text-[var(--accent)] hover:border-[var(--accent)] font-semibold cursor-pointer transition-colors';
+          moreBtn.addEventListener('click', () => {
+            const sel = getSel();
+            openWritingSheetModal({
+              title: `Block #${idx + 1} Writing Assistant`,
+              selectionLabel: sel ? `✂ Selection (${sel.text.length} chars)` : undefined,
+              onAction: (act, lbl, inst) => runCellAction(act, lbl, inst),
+              onOpenBtw: openCellBtw,
+              onOpenImage: openCellImage,
+              onSpeakHere: () => {
+                ta.focus();
+                if (ieVoiceCtrl.isListening()) ieVoiceCtrl.stop();
+                else ieVoiceCtrl.start(false);
+              },
+            });
+          });
+
+          aiBar.append(fixBtn, btwBtn, imgBtn, moreBtn);
+
+          registerMobileKeyboardTarget(ta, {
+            onFix: () => runCellAction('fix_typos', '✓ Fix Typos'),
+            onBtw: openCellBtw,
+            onImage: openCellImage,
+            onRunAiAction: (act, lbl, inst) => runCellAction(act, lbl, inst),
+            onUndo: () => {
+              const prev = ieHistory.undo();
+              if (prev) {
+                applyPageSnap(prev.state);
+                setStatus(`↩ Undid (${prev.label})`);
+              }
+            },
+            onSave: () => {
+              saveAndPublishAll();
+            },
+            onVoiceToggle: () => {
+              if (ieVoiceCtrl.isListening()) ieVoiceCtrl.stop();
+              else ieVoiceCtrl.start(false);
+            },
+            onInsertSnippet: (snip) => {
+              const pos = ta.selectionStart ?? ta.value.length;
+              const prefix = ta.value && !ta.value.slice(0, pos).endsWith('\n') && snip.startsWith('#') ? '\n' : '';
+              ta.value = ta.value.slice(0, pos) + prefix + snip + ta.value.slice(pos);
+              cell.text = ta.value;
+              mdBodyDirty = true;
+              pushIeHistory(`Format #${idx + 1}`, 400);
+              const nextCaret = pos + prefix.length + snip.length;
+              ta.setSelectionRange(nextCaret, nextCaret);
+            },
+          });
 
           card.append(aiBar, ta);
           setTimeout(() => ta.focus(), 10);
@@ -460,7 +658,7 @@
       mdInlineContainer.append(topBar, list, addBtn);
     }
 
-    async function mountArticleBodyEditor() {
+    async function mountArticleBodyEditor(initialIdx?: number) {
       const article = document.querySelector<HTMLElement>('[data-notion-md-file]');
       const bodyEl = document.querySelector<HTMLElement>('[data-notion-md-body]');
       if (!article || !bodyEl) return;
@@ -475,7 +673,14 @@
       mdArticleFm = end !== -1 ? raw.slice(3, end).trim() : '';
       const body = end !== -1 ? raw.slice(end + 4).trim() : raw.trim();
       const parts = splitBodyIntoCells(body);
-      mdCells = (parts.length ? parts : ['']).map((text) => ({ text, editing: false }));
+      const listParts = parts.length ? parts : [''];
+      const autoIdx =
+        typeof initialIdx === 'number' && initialIdx >= 0 && initialIdx < listParts.length
+          ? initialIdx
+          : window.innerWidth < 768 && listParts.length === 1
+            ? 0
+            : -1;
+      mdCells = listParts.map((text, i) => ({ text, editing: i === autoIdx }));
       origMdCells = mdCells.map((c) => c.text);
 
       if (!mdInlineContainer) {
@@ -540,7 +745,7 @@
       if (on) {
         mobileNav?.classList.add('hidden');
         mobileMenuToggle?.setAttribute('aria-expanded', 'false');
-        if (localStorage.getItem(EDIT_GUIDE_KEY) !== '1') {
+        if (window.innerWidth >= 640 && localStorage.getItem(EDIT_GUIDE_KEY) !== '1') {
           guideCard?.classList.remove('hidden');
         }
       } else {
@@ -597,8 +802,7 @@
     const copyAiBtns = document.querySelectorAll<HTMLButtonElement>('[data-ie-copy-ai]');
     let activeCopyEl: HTMLElement | null = null;
     let activeCopyPrev: string | null = null;
-    let copyLastFailedAct: TextAssistAction | null = null;
-    let copyAiBusy = false;
+    let copyLastFailedAct: CellAiAction | null = null;
 
     const voiceBridgeInput = document.createElement('textarea');
     const copyVoiceCtrl = attachVoiceController({
@@ -626,8 +830,22 @@
       copyAiBar.classList.add('flex');
     }
 
+    function cleanupCopyDiffHosts() {
+      document.querySelectorAll('.ie-copy-diff-host').forEach((n) => n.remove());
+    }
+
+    function mountCopyDiffHost(el: HTMLElement): HTMLElement {
+      cleanupCopyDiffHosts();
+      const host = document.createElement('div');
+      host.className = 'ie-copy-diff-host my-2.5 no-print';
+      const anchor = el.closest('p, h1, h2, h3, h4, li, div, blockquote') || el;
+      anchor.insertAdjacentElement('afterend', host);
+      return host;
+    }
+
     function hideCopyAiBar() {
       if (copyVoiceCtrl.isListening()) copyVoiceCtrl.stop();
+      cleanupCopyDiffHosts();
       activeCopyEl = null;
       activeCopyPrev = null;
       copyLastFailedAct = null;
@@ -635,38 +853,162 @@
       copyAiBar?.classList.remove('flex');
     }
 
-    async function runCopyAiAction(act: TextAssistAction) {
-      if (copyAiBusy || !activeCopyEl) return;
+    function runCopyAiAction(act: CellAiAction, label?: string, instruction = '') {
+      if (!activeCopyEl) return;
       if (copyVoiceCtrl.isListening()) copyVoiceCtrl.stop();
-      const raw = (activeCopyEl.textContent || '').trim();
-      if (!raw) return;
-      copyAiBusy = true;
-      copyAiBtns.forEach((b) => (b.disabled = true));
+      const el = activeCopyEl;
+      const before = (el.textContent || '').trim();
+      if (!before && act !== 'draft' && act !== 'chat' && act !== 'continue') return;
+      const opt = CELL_AI_OPTIONS.find((o) => o.action === act);
+      const niceLabel = label || (opt ? `${opt.icon} ${opt.label}` : act);
+      const host = mountCopyDiffHost(el);
       copyRetryBtn?.classList.add('hidden');
-      if (copyAiMsg) copyAiMsg.textContent = act === 'summarize' ? '✨ Summarizing…' : '✓ Fixing typos…';
-      const res = await runTextAssist(act, raw);
-      copyAiBusy = false;
-      copyAiBtns.forEach((b) => (b.disabled = false));
-      if (res.ok && activeCopyEl) {
-        copyLastFailedAct = null;
-        activeCopyPrev = raw;
-        activeCopyEl.textContent = res.text;
-        voiceBridgeInput.value = res.text;
-        activeCopyEl.dispatchEvent(new Event('input', { bubbles: true }));
-        copyUndoBtn?.classList.remove('hidden');
-        if (copyAiMsg) copyAiMsg.textContent = act === 'summarize' ? '✓ Summarized' : '✓ Fixed';
-      } else {
-        copyLastFailedAct = act;
-        copyRetryBtn?.classList.remove('hidden');
-        if (copyAiMsg) copyAiMsg.textContent = res.error || 'AI offline';
-      }
+      if (copyAiMsg) copyAiMsg.textContent = 'Review below ↓';
+
+      runInlineCellDiff({
+        hostEl: host,
+        action: act,
+        actionLabel: niceLabel,
+        beforeText: before,
+        currentPath: mdArticlePath || window.location.pathname,
+        currentContent: before,
+        instruction,
+        onReplace: (nextTxt) => {
+          activeCopyPrev = before;
+          el.textContent = nextTxt;
+          voiceBridgeInput.value = nextTxt;
+          el.dispatchEvent(new Event('input', { bubbles: true }));
+          copyUndoBtn?.classList.remove('hidden');
+          if (copyAiMsg) copyAiMsg.textContent = '✓ Replaced';
+        },
+        onAppend: (nextTxt) => {
+          activeCopyPrev = before;
+          const sep = before.includes('\n') || nextTxt.includes('\n') ? '\n\n' : ' ';
+          const combined = before ? `${before}${sep}${nextTxt}` : nextTxt;
+          el.textContent = combined;
+          voiceBridgeInput.value = combined;
+          el.dispatchEvent(new Event('input', { bubbles: true }));
+          copyUndoBtn?.classList.remove('hidden');
+          if (copyAiMsg) copyAiMsg.textContent = '✓ Appended';
+        },
+        onClose: () => {
+          host.remove();
+        },
+      });
     }
 
     copyAiBtns.forEach((btn) => {
-      btn.addEventListener('click', () => runCopyAiAction((btn.dataset.ieCopyAi || 'fix_typos') as TextAssistAction));
+      btn.addEventListener('pointerdown', (e) => e.preventDefault());
+      btn.addEventListener('mousedown', (e) => e.preventDefault());
+      btn.addEventListener('click', () => runCopyAiAction((btn.dataset.ieCopyAi || 'fix_typos') as CellAiAction));
+    });
+    const copyMoreAiBtn = document.getElementById('ie-copy-more-ai');
+    copyMoreAiBtn?.addEventListener('pointerdown', (e) => e.preventDefault());
+    copyMoreAiBtn?.addEventListener('mousedown', (e) => e.preventDefault());
+    copyMoreAiBtn?.addEventListener('click', () => {
+      if (!activeCopyEl) return;
+      const el = activeCopyEl;
+      const lbl = el.dataset.copyPath || el.dataset.mdField || 'Page Copy';
+      openWritingSheetModal({
+        title: lbl,
+        isEmpty: !(el.textContent || '').trim(),
+        onAction: (act, actionLabel, inst) => runCopyAiAction(act, actionLabel, inst),
+        onOpenBtw: () => {
+          document.getElementById('ie-copy-btw')?.click();
+        },
+        onOpenImage: () => {
+          document.getElementById('ie-copy-image')?.click();
+        },
+        onSpeakHere: () => {
+          el.focus();
+          if (copyVoiceCtrl.isListening()) copyVoiceCtrl.stop();
+          else copyVoiceCtrl.start(false);
+        },
+      });
+    });
+    const copyImageBtn = document.getElementById('ie-copy-image');
+    copyImageBtn?.addEventListener('pointerdown', (e) => e.preventDefault());
+    copyImageBtn?.addEventListener('mousedown', (e) => e.preventDefault());
+    copyImageBtn?.addEventListener('click', () => {
+      if (!activeCopyEl) return;
+      const el = activeCopyEl;
+      openImageWriteModal({
+        currentPath: mdArticlePath || window.location.pathname,
+        currentContent: (el.textContent || '').trim(),
+        onReplace: (md) => {
+          activeCopyPrev = (el.textContent || '').trim();
+          el.textContent = md;
+          voiceBridgeInput.value = md;
+          el.dispatchEvent(new Event('input', { bubbles: true }));
+          copyUndoBtn?.classList.remove('hidden');
+          if (copyAiMsg) copyAiMsg.textContent = '✓ Replaced from Image';
+        },
+        onAppend: (md) => {
+          const cur = (el.textContent || '').trim();
+          activeCopyPrev = cur;
+          const next = cur ? `${cur}\n\n${md}` : md;
+          el.textContent = next;
+          voiceBridgeInput.value = next;
+          el.dispatchEvent(new Event('input', { bubbles: true }));
+          copyUndoBtn?.classList.remove('hidden');
+          if (copyAiMsg) copyAiMsg.textContent = '✓ Appended from Image';
+        },
+        onStatus: (m) => { if (copyAiMsg) copyAiMsg.textContent = m; },
+      });
+    });
+    document.getElementById('ie-copy-kb-dismiss')?.addEventListener('click', () => {
+      activeCopyEl?.blur();
+      hideCopyAiBar();
+    });
+    const copySaveBtn = document.getElementById('ie-copy-save');
+    copySaveBtn?.addEventListener('pointerdown', (e) => e.preventDefault());
+    copySaveBtn?.addEventListener('mousedown', (e) => e.preventDefault());
+    copySaveBtn?.addEventListener('click', () => saveAndPublishAll());
+
+    // Owner-only double-tap shortcut: double-tap any editable block or article body to start editing immediately!
+    document.addEventListener('dblclick', (e) => {
+      if (!authenticated || editOn) return;
+      const target = e.target as HTMLElement | null;
+      if (!target || target.closest('a, button, input, textarea, #floating-agent-root, header.site-header')) return;
+      const directEl = target.closest<HTMLElement>('[data-copy-path], [data-md-file]');
+      const mdBody = target.closest<HTMLElement>('[data-notion-md-body]');
+      if (!directEl && !mdBody) return;
+      e.preventDefault();
+      applyEditMode(true).then(() => {
+        if (directEl) {
+          directEl.focus();
+        } else if (mdBody && mdCells.length) {
+          mdCells[0].editing = true;
+          paintInlineMdCells();
+        }
+      });
     });
     copyRetryBtn?.addEventListener('click', () => {
       if (copyLastFailedAct) runCopyAiAction(copyLastFailedAct);
+    });
+    document.getElementById('ie-copy-btw')?.addEventListener('click', () => {
+      if (!activeCopyEl) return;
+      const el = activeCopyEl;
+      const label = el.dataset.copyPath || el.dataset.mdField || 'Page Copy';
+      openBtwPanel({
+        label,
+        currentPath: mdArticlePath || window.location.pathname,
+        currentContent: (el.textContent || '').trim(),
+        selectedCell: (el.textContent || '').trim(),
+        onReplace: (txt) => {
+          el.textContent = txt;
+          voiceBridgeInput.value = txt;
+          el.dispatchEvent(new Event('input', { bubbles: true }));
+        },
+        onAppend: (txt) => {
+          const cur = (el.textContent || '').trim();
+          const next = cur ? `${cur} ${txt}` : txt;
+          el.textContent = next;
+          voiceBridgeInput.value = next;
+          el.dispatchEvent(new Event('input', { bubbles: true }));
+        },
+        onStatus: (m) => { if (copyAiMsg) copyAiMsg.textContent = m; },
+      });
     });
 
     copyUndoBtn?.addEventListener('click', () => {

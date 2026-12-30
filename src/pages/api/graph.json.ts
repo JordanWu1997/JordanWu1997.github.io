@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
+import { publishedEntries } from '../../lib/publication.js';
 
 interface GraphNode {
   id: string;
@@ -20,8 +21,8 @@ interface GraphEdge {
 
 export const GET: APIRoute = async () => {
   const [projects, notes, cats, sheets] = await Promise.all([
-    getCollection('projects'),
-    getCollection('notes'),
+    getCollection('projects').then(publishedEntries),
+    getCollection('notes').then(publishedEntries),
     getCollection('cats'),
     getCollection('sheets'),
   ]);
@@ -74,8 +75,7 @@ export const GET: APIRoute = async () => {
   }
 
   // 2. Notes
-  const pubNotes = notes.filter((n) => !n.data.draft);
-  for (const n of pubNotes) {
+  for (const n of notes) {
     const id = `note:${n.id}`;
     addNode({
       id,
@@ -144,7 +144,7 @@ export const GET: APIRoute = async () => {
   };
 
   for (const p of projects) extractLinks(`work:${p.id}`, p.body || '');
-  for (const n of pubNotes) extractLinks(`note:${n.id}`, n.body || '');
+  for (const n of notes) extractLinks(`note:${n.id}`, n.body || '');
   for (const s of sheets) extractLinks(`sheet:${s.id}`, s.body || '');
 
   // Connect System Engineering Hub node to all build logs & flagship AI architecture
@@ -157,7 +157,7 @@ export const GET: APIRoute = async () => {
     tags: ['Architecture', 'SOP', 'Agentic AI', 'Pipeline'],
   });
   registerTags('hub:engineering', ['Architecture', 'SOP', 'Agentic AI', 'Pipeline']);
-  for (const n of pubNotes) {
+  for (const n of notes) {
     if (n.data.type === 'build-log' || n.id === 'building-an-agent-native-portfolio') {
       addEdge('hub:engineering', `note:${n.id}`, 'link');
     }

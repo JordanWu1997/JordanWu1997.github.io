@@ -3,7 +3,7 @@
  * - Cache-first for immutable /_astro/* hashed bundles, /pagefind/* offline search, icons & static images
  */
 
-const CACHE_NAME = 'khw-studio-v5';
+const CACHE_NAME = 'khw-studio-v6';
 const CORE_PRECACHE = ['/', '/notes/', '/work/', '/resume/', '/manifest.webmanifest', '/favicon.svg'];
 
 self.addEventListener('install', (event) => {
@@ -30,6 +30,8 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith('/api/')) return; // Always live network for APIs & auth
+
+  if (url.pathname === '/studio' || url.pathname.startsWith('/studio/')) return;
 
   // Cache-first for immutable hashed build assets & Pagefind chunks
   if (url.pathname.startsWith('/_astro/') || url.pathname.startsWith('/pagefind/') || url.pathname === '/favicon.svg') {
