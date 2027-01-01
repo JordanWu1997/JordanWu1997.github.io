@@ -53,22 +53,22 @@ function fmtDate(d: Date) {
 
     <a
       href="/engineering/"
-      class="mt-5 surface-panel card-hover p-4 border-[var(--line-strong)] flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+      class="mt-4 surface-panel card-hover p-3 sm:p-4 border-[var(--line-strong)] flex items-center justify-between gap-3"
     >
       <div class="min-w-0">
         <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
           <span class="font-mono text-[11px] font-semibold text-[var(--accent)] uppercase tracking-wider whitespace-nowrap">Platform Engineering Hub</span>
           <span class="chip font-mono text-[10px]">{platformLogsCount} Build Logs + ADRs + SOP</span>
         </div>
-        <p class="text-xs sm:text-sm text-[var(--text)] mt-1">
+        <p class="hidden sm:block text-xs sm:text-sm text-[var(--text)] mt-1">
           All website architecture blueprints, AI agentic loop docs, Dual-Track PC &amp; Phone SOP, signed build logs, and roadmap live on <strong>/engineering/</strong>.
         </p>
       </div>
-      <span class="btn btn-secondary min-h-[2.1rem] py-1 px-3 text-xs shrink-0 self-start sm:self-center">Explore System →</span>
+      <span class="btn btn-secondary min-h-[2.1rem] py-1 px-3 text-xs shrink-0 whitespace-nowrap">System →</span>
     </a>
 
     <div class="mt-7 flex flex-wrap items-center justify-between gap-3">
-      <div class="tab-strip w-full sm:w-auto" role="group" aria-label="Filter notes by type">
+      <div class="flex flex-wrap items-center gap-1.5 w-full sm:w-auto" role="group" aria-label="Filter notes by type">
         {types.map((t, idx) => (
           <button
             type="button"
@@ -101,20 +101,20 @@ function fmtDate(d: Date) {
         </a>
       </div>
     </div>
-    <div class="mt-4 grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 text-xs">
+    <div class="mt-3.5 grid grid-cols-3 sm:flex sm:flex-wrap items-center gap-1.5 sm:gap-2 text-xs">
       <input
         type="text"
         id="notes-q"
         enterkeyhint="search"
         placeholder="Filter title, summary, tags…"
-        class="field-control col-span-2 sm:flex-1 min-w-0 sm:min-w-[170px]"
+        class="field-control col-span-3 sm:flex-1 min-w-0 sm:min-w-[170px]"
       />
       <select
         id="notes-lang"
         aria-label="Filter notes by language"
-        class="field-control"
+        class="field-control text-[11px] sm:text-xs px-2 py-2 sm:py-1.5 min-w-0"
       >
-        <option value="all">All Languages</option>
+        <option value="all">Lang: All</option>
         <option value="en">English</option>
         <option value="zh-Hant">繁體中文</option>
         <option value="bilingual">Bilingual</option>
@@ -122,9 +122,9 @@ function fmtDate(d: Date) {
       <select
         id="notes-tag"
         aria-label="Filter notes by tag"
-        class="field-control"
+        class="field-control text-[11px] sm:text-xs px-2 py-2 sm:py-1.5 min-w-0"
       >
-        <option value="all">All Tags</option>
+        <option value="all">Tag: All</option>
         {allTags.map((tag) => (
           <option value={tag.toLowerCase()}>#{tag}</option>
         ))}
@@ -132,15 +132,15 @@ function fmtDate(d: Date) {
       <select
         id="notes-sort"
         aria-label="Sort notes"
-        class="field-control col-span-2 sm:col-span-1"
+        class="field-control text-[11px] sm:text-xs px-2 py-2 sm:py-1.5 min-w-0"
       >
-        <option value="date-desc">Newest first</option>
-        <option value="date-asc">Oldest first</option>
-        <option value="rating-desc">Highest rated</option>
-        <option value="title-asc">Title A → Z</option>
-        <option value="title-desc">Title Z → A</option>
+        <option value="date-desc">Newest</option>
+        <option value="date-asc">Oldest</option>
+        <option value="rating-desc">Top rated</option>
+        <option value="title-asc">A → Z</option>
+        <option value="title-desc">Z → A</option>
       </select>
-      <span id="notes-count" class="font-mono text-[11px] text-[var(--muted)] col-span-2 sm:col-span-1 sm:ml-auto text-left sm:text-right">
+      <span id="notes-count" class="font-mono text-[11px] text-[var(--muted)] col-span-3 sm:col-span-1 sm:ml-auto text-left sm:text-right">
         {notes.length} {notes.length === 1 ? 'note' : 'notes'}
       </span>
     </div>
@@ -148,15 +148,15 @@ function fmtDate(d: Date) {
 
   <section class="container-editorial pb-16 max-w-4xl">
     {memoryLane.length > 0 && (
-      <div id="notes-memory-lane" class="mb-6 rounded-2xl border border-[var(--line-strong)] bg-[var(--surface)]/75 p-4">
-        <div class="flex items-center justify-between gap-2 mb-2.5">
-          <div class="flex items-center gap-2">
-            <span class="text-sm" aria-hidden="true">📅</span>
-            <p class="text-xs font-semibold uppercase tracking-wider text-[var(--accent)] font-mono">Memory Lane · From the Archive</p>
+      <details id="notes-memory-lane" class="mb-5 rounded-2xl border border-[var(--line-strong)] bg-[var(--surface)]/75 overflow-hidden">
+        <summary class="px-4 py-2.5 cursor-pointer list-none flex items-center justify-between gap-2 hover:bg-[var(--surface)]">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="text-sm shrink-0" aria-hidden="true">📅</span>
+            <p class="text-xs font-semibold uppercase tracking-wider text-[var(--accent)] font-mono truncate">Memory Lane · Archive</p>
           </div>
-          <span class="text-[11px] font-mono text-[var(--muted)]">{archiveNotes.length} preserved notes (2020–2022)</span>
-        </div>
-        <div class="grid gap-2.5 sm:grid-cols-3">
+          <span class="text-[11px] font-mono text-[var(--muted)] shrink-0">{archiveNotes.length} notes ▾</span>
+        </summary>
+        <div class="px-4 pb-4 pt-2 border-t border-[var(--line)] grid gap-2.5 sm:grid-cols-3">
           {memoryLane.map((m) => (
             <a href={`/notes/${m.id}/`} class="rounded-xl border border-[var(--line)] bg-[var(--card)] p-3 hover:border-[var(--accent)] transition-colors block">
               <div class="flex items-center justify-between gap-1 text-[10px] font-mono text-[var(--muted)]">
@@ -167,7 +167,7 @@ function fmtDate(d: Date) {
             </a>
           ))}
         </div>
-      </div>
+      </details>
     )}
 
     <div id="notes-list" class="space-y-4">

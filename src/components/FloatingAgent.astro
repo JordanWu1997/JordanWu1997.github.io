@@ -27,14 +27,25 @@ import { SITE } from '../data/site';
     <div id="fa-header" class="relative px-3.5 py-2 border-b border-[var(--line)] bg-[var(--dark-panel)] text-[var(--dark-panel-ink)] flex items-center justify-between gap-2 shrink-0 cursor-pointer sm:cursor-move select-none" title="Click title bar to minimize (or drag in Float mode)">
       <div class="flex items-center gap-2 min-w-0">
         <span class="h-2 w-2 rounded-full bg-[var(--muted)] shrink-0" id="fa-header-dot" aria-hidden="true"></span>
-        <span id="fa-header-name" class="text-sm font-semibold tracking-tight truncate">Noir</span>
+        <span id="fa-header-name" class="text-sm font-semibold tracking-tight whitespace-nowrap shrink-0">Noir</span>
         <span id="fa-dock-badge" class="hidden rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-mono text-[var(--accent-soft)] shrink-0"></span>
-        <span id="fa-model-pill" class="hidden sm:inline-block rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-mono text-[var(--dark-panel-muted)] truncate max-w-[115px]">
+        <span id="fa-model-pill" class="hidden rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-mono text-[var(--dark-panel-muted)] truncate max-w-[140px]">
           Connecting…
         </span>
       </div>
 
       <div class="flex items-center gap-1 shrink-0">
+        <a
+          href="/kitty/"
+          id="fa-header-kitty-link"
+          class="inline-flex items-center gap-1 rounded-full border border-white/20 bg-white/10 hover:bg-white/20 hover:border-white/40 px-2.5 py-1 sm:py-0.5 text-[11px] font-medium text-white transition-colors shrink-0 whitespace-nowrap"
+          title="Open Noir Kitty Playground, Care &amp; Toybox (/kitty/)"
+          aria-label="Go to Kitty Page"
+        >
+          <span aria-hidden="true">🐾</span>
+          <span>Kitty</span>
+          <span class="text-white/70 text-[10px]" aria-hidden="true">↗</span>
+        </a>
         <!-- 4 Desktop Window Layouts: Float · Overlay Sidebar · Tiling Sidebar · Fullscreen -->
         <div class="hidden sm:inline-flex items-center rounded-lg border border-white/15 bg-white/5 p-0.5 text-[10px] font-medium" role="group" aria-label="Window layout">
           <button type="button" data-fa-layout="float" class="px-1.5 py-0.5 rounded-md text-white/75 hover:text-white cursor-pointer" title="Floating window">Float</button>
@@ -106,6 +117,13 @@ import { SITE } from '../data/site';
 
     <!-- PANEL A: Chat Stream + Clean Visual Onboarding Cards -->
     <div id="fa-panel-chat" data-fa-panel="chat" data-llm-only class="flex flex-col flex-1 min-h-0">
+      <div id="fa-cat-tip" class="hidden px-3 py-1.5 border-b border-[var(--line)] bg-[var(--surface)]/90 text-[11px] text-[var(--text)] items-center justify-between gap-2 shrink-0">
+        <span class="truncate">🐾 Noir in the way? Toggle anytime in <strong>More → Cat: ON</strong>.</span>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" id="fa-cat-tip-hide" class="rounded-full border border-[var(--line-strong)] bg-[var(--card)] hover:border-[var(--accent)] px-2.5 py-0.5 text-[10.5px] font-semibold text-[var(--ink)] cursor-pointer whitespace-nowrap">Hide Cat</button>
+          <button type="button" id="fa-cat-tip-dismiss" class="text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer px-1" aria-label="Dismiss cat tip">✕</button>
+        </div>
+      </div>
       <div id="fa-messages" class="flex-1 min-h-0 overflow-y-auto overscroll-contain p-3.5 sm:p-4 space-y-3 text-sm">
         <div id="fa-messages-inner" class="space-y-3 mx-auto w-full">
           <!-- Calm, Self-Explanatory Empty State (Page-Aware 1-Tap Starters + Voice First for View & Edit!) -->
@@ -147,6 +165,15 @@ import { SITE } from '../data/site';
             <!-- Legacy containers kept hidden for backward-compatible hooks -->
             <div id="fa-cards-guest" class="hidden"></div>
             <div id="fa-cards-owner" class="hidden"></div>
+
+            <a
+              href="/kitty/"
+              id="fa-welcome-kitty-link"
+              class="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent-soft)]/80 bg-[var(--accent-tint)]/45 hover:border-[var(--accent)] hover:bg-[var(--accent-tint)] px-3 py-1 text-[11.5px] font-medium text-[var(--ink)] transition-colors"
+            >
+              <span>🐾 Play with <span data-cat-name-only>Noir</span> · Kitty Playground &amp; Toys</span>
+              <span class="font-mono text-[10px] text-[var(--accent)]">→</span>
+            </a>
           </div>
         </div>
       </div>
@@ -245,6 +272,10 @@ import { SITE } from '../data/site';
             <span class="flex items-center gap-2"><span>✦</span><span class="font-medium">Co-Work Tools</span></span>
             <span class="text-[10px] font-mono text-[var(--muted)]">Owner</span>
           </button>
+          <a href="/kitty/" role="menuitem" class="w-full px-3 py-2 rounded-xl hover:bg-[var(--surface)] flex items-center justify-between gap-2 text-left text-[var(--ink)] border-t border-[var(--line)] mt-1 pt-2">
+            <span class="flex items-center gap-2"><span>🐾</span><span class="font-medium">Kitty Playground</span></span>
+            <span class="text-[10px] font-mono text-[var(--accent)]">/kitty/ ↗</span>
+          </a>
         </div>
 
         <div
@@ -254,9 +285,12 @@ import { SITE } from '../data/site';
           <!-- Attached Page Element / Text Selection Context Pill -->
           <div
             id="fa-ctx-strip"
-            class="hidden px-3 pt-2 pb-1 flex items-center justify-between gap-2 border-b border-[var(--line)] bg-[var(--accent-tint)]/45 text-[11px]"
+            class="hidden px-3 pt-2 pb-1 items-center justify-between gap-2 border-b border-[var(--line)] bg-[var(--accent-tint)]/45 text-[11px]"
           >
-            <span id="fa-ctx-label" class="truncate font-medium text-[var(--ink)]">📎 Page element</span>
+            <div class="flex items-center gap-2 min-w-0">
+              <img id="fa-ctx-thumb" src="" alt="" class="hidden h-7 w-7 rounded-md object-cover border border-[var(--line-strong)] shrink-0 bg-[var(--card)]" />
+              <span id="fa-ctx-label" class="truncate font-medium text-[var(--ink)]">📎 Page element</span>
+            </div>
             <button
               type="button"
               id="fa-ctx-clear"
@@ -622,6 +656,7 @@ import { SITE } from '../data/site';
   const panelActions = document.getElementById('fa-panel-actions');
   const panelSettings = document.getElementById('fa-panel-settings');
   const ctxStrip = document.getElementById('fa-ctx-strip');
+  const ctxThumb = document.getElementById('fa-ctx-thumb') as HTMLImageElement | null;
   const ctxLabel = document.getElementById('fa-ctx-label');
   const ctxClearBtn = document.getElementById('fa-ctx-clear');
   const pickElBtn = document.getElementById('fa-pick-el-btn');
@@ -903,12 +938,68 @@ import { SITE } from '../data/site';
   let history = conversations.visitor;
   let activeAbort: AbortController | null = null;
 
+  let lastTurnImage: { dataUrl?: string; src?: string; label?: string } | null = null;
+  const FOLLOWUP_IMG_RE = /\b(this|the|that|above)\s+(image|photo|picture|pic|diagram|screenshot|figure)\b|這張|這個圖|圖片裡|照片裡|圖中/i;
+
+  function captureImageSrcToDataUrl(imageSrc: string, maxDim = visionImageMaxDim): Promise<string | null> {
+    const limit = Math.max(256, Math.min(2048, Number(maxDim) || 1024));
+    return new Promise((resolve) => {
+      try {
+        const u = new URL(imageSrc, window.location.origin);
+        if (u.origin !== window.location.origin) {
+          resolve(null);
+          return;
+        }
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        const timer = window.setTimeout(() => resolve(null), 5000);
+        img.onerror = () => {
+          window.clearTimeout(timer);
+          resolve(null);
+        };
+        img.onload = () => {
+          window.clearTimeout(timer);
+          try {
+            const natW = img.naturalWidth || img.width || 512;
+            const natH = img.naturalHeight || img.height || 512;
+            const scale = Math.min(1, limit / Math.max(natW, natH, 1));
+            const w = Math.max(1, Math.round(natW * scale));
+            const h = Math.max(1, Math.round(natH * scale));
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx2 = canvas.getContext('2d');
+            if (!ctx2) return resolve(null);
+            ctx2.fillStyle = '#ffffff';
+            ctx2.fillRect(0, 0, w, h);
+            ctx2.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', 0.85));
+          } catch {
+            resolve(null);
+          }
+        };
+        img.src = u.pathname + u.search;
+      } catch {
+        resolve(null);
+      }
+    });
+  }
+
   function setAttachedContext(ctx: AttachedPageCtx | null) {
     attachedCtx = ctx;
     if (ctxStrip && ctxLabel) {
       ctxStrip.classList.toggle('hidden', !ctx);
       ctxStrip.classList.toggle('flex', Boolean(ctx));
-      if (ctx) ctxLabel.textContent = `📎 ${ctx.kind}: ${ctx.label}`;
+      if (ctx) ctxLabel.textContent = `${ctx.imageSrc ? '🖼' : '📎'} ${ctx.kind}: ${ctx.label}`;
+    }
+    if (ctxThumb) {
+      if (ctx?.imageSrc) {
+        ctxThumb.src = ctx.imageSrc;
+        ctxThumb.classList.remove('hidden');
+      } else {
+        ctxThumb.src = '';
+        ctxThumb.classList.add('hidden');
+      }
     }
   }
   ctxClearBtn?.addEventListener('click', () => setAttachedContext(null));
@@ -919,6 +1010,20 @@ import { SITE } from '../data/site';
       setOpen(false);
     }
     window.dispatchEvent(new CustomEvent('page-agent:start-pick'));
+  });
+  window.addEventListener('floating-agent:hide-for-pick', () => {
+    if (isWindowOpen && (isPhone() || winLayout === 'float' || winLayout === 'full')) {
+      setOpen(false);
+    }
+  });
+  window.addEventListener('page-agent:pick-state', (e: any) => {
+    const active = Boolean(e?.detail?.active);
+    if (pickElBtn) {
+      pickElBtn.setAttribute('aria-pressed', String(active));
+      pickElBtn.classList.toggle('border-[var(--accent)]', active);
+      pickElBtn.classList.toggle('bg-[var(--accent-tint)]', active);
+      pickElBtn.classList.toggle('text-[var(--accent)]', active);
+    }
   });
 
   // Auto-grow composer textarea smoothly + unified ChangeHistory Undo & Retry on Draft Cleanup!
@@ -1334,6 +1439,11 @@ import { SITE } from '../data/site';
 
     messagesInner?.classList.toggle('max-w-3xl', isFull);
     formInner?.classList.toggle('max-w-3xl', isFull);
+    if (modelPill) {
+      const showModel = isFull || (isSide ? sidebarWidth >= 520 : winSize.w >= 520);
+      modelPill.classList.toggle('hidden', !showModel);
+      modelPill.classList.toggle('inline-block', showModel);
+    }
 
     win.classList.toggle('sm:rounded-2xl', winLayout === 'float');
     win.classList.toggle('sm:rounded-none', winLayout !== 'float');
@@ -1601,6 +1711,36 @@ import { SITE } from '../data/site';
   // Cleanly decoupled: all kitty playground, care & config UI live on /kitty/!
   // All website-mutating LLM actions stay strictly here in Purrfolio!
   // -------------------------------------------------------------------------
+  const PHONE_CAT_TIP_KEY = 'noir_phone_hide_tip_v1';
+  const CAT_VIS_KEY = 'floating_agent_cat_visible_v1';
+  const faCatTip = document.getElementById('fa-cat-tip');
+  function maybeShowPhoneCatTip() {
+    if (!faCatTip || !isPhone()) return;
+    try {
+      if (localStorage.getItem(PHONE_CAT_TIP_KEY) === '1') return;
+      if (localStorage.getItem(CAT_VIS_KEY) === '0') return;
+    } catch { return; }
+    faCatTip.classList.remove('hidden');
+    faCatTip.classList.add('flex');
+  }
+  document.getElementById('fa-cat-tip-dismiss')?.addEventListener('click', () => {
+    try { localStorage.setItem(PHONE_CAT_TIP_KEY, '1'); } catch {}
+    faCatTip?.classList.add('hidden');
+    faCatTip?.classList.remove('flex');
+  });
+  document.getElementById('fa-cat-tip-hide')?.addEventListener('click', () => {
+    try { localStorage.setItem(PHONE_CAT_TIP_KEY, '1'); } catch {}
+    faCatTip?.classList.add('hidden');
+    faCatTip?.classList.remove('flex');
+    const toggleBtn = document.querySelector<HTMLButtonElement>('[data-cat-toggle-btn]');
+    if (toggleBtn) toggleBtn.click();
+    else {
+      try { localStorage.setItem(CAT_VIS_KEY, '0'); } catch {}
+      document.documentElement.dataset.catHidden = '1';
+      window.dispatchEvent(new CustomEvent('kitty:visibility-changed', { detail: { visible: false } }));
+    }
+  });
+
   pet = mountHttyc({
     rootEl: document.getElementById('floating-agent-root'),
     soundBaseUrl: '/sounds/httyc/',
@@ -1611,9 +1751,9 @@ import { SITE } from '../data/site';
     applyDesktopWindowLayout,
     syncMobileViewport,
     setSettingsOpen,
-    setOpen: (open: boolean) => setOpen(open),
+    setOpen: (open: boolean) => { setOpen(open); if (open) maybeShowPhoneCatTip(); },
     narrate: (text: string, mood?: any) => narrate(text, mood || 'idle'),
-    onActivate: () => setOpen(true),
+    onActivate: () => { setOpen(true); maybeShowPhoneCatTip(); },
   });
   launcher = document.getElementById('fa-launcher') as HTMLButtonElement | null;
   emoteEl = document.getElementById('fa-emote');
@@ -3048,7 +3188,15 @@ import { SITE } from '../data/site';
               ${(vp.captions || []).map((c) => `<div class="rounded bg-[var(--surface)] border border-[var(--line)] px-2 py-1 text-[10px] text-[var(--text)]">${escapeHtml((c.caption || '').slice(0, 260))}${(c.caption || '').length > 260 ? '…' : ''}</div>`).join('')}
             </div>`
           : '';
-        det.innerHTML = `<summary class="px-2.5 py-1.5 cursor-pointer text-[var(--muted)] hover:text-[var(--ink)] flex items-center justify-between gap-2 list-none"><span class="truncate">▶ Trace · ${escapeHtml([sec, tps, vp?.route === 'vlm_bridge' ? 'VLM→LLM' : vp?.route === 'native' ? 'Vision' : '', trace.model || 'Local LLM'].filter(Boolean).join(' · '))}</span><span class="shrink-0">▾</span></summary><div class="px-2.5 py-1.5 border-t border-[var(--line)] space-y-1 text-[10.5px] leading-snug text-[var(--text)]"><div class="flex flex-wrap gap-x-2.5 gap-y-0.5 text-[var(--muted)]"><span>Mode: <strong class="text-[var(--ink)]">${escapeHtml(trace.mode || 'ask')}</strong></span>${trace.ttftMs ? `<span>TTFT: <strong class="text-[var(--ink)]">${trace.ttftMs}ms</strong></span>` : ''}${trace.tokensEst ? `<span>Est: <strong class="text-[var(--ink)]">~${trace.tokensEst}</strong></span>` : ''}</div>${visionHtml}<div><span class="text-[var(--muted)]">Sources:</span>${srcHtml}</div>${toolsHtml ? `<div><span class="text-[var(--muted)]">Tool Calls:</span>${toolsHtml}</div>` : ''}</div>`;
+        const palace = trace.palace;
+        const palaceRooms = palace && Array.isArray(palace.rooms) ? palace.rooms : [];
+        const palaceHtml = palaceRooms.length
+          ? `<div class="pt-1 border-t border-[var(--line)]/60">
+              <span class="text-[var(--muted)]">Palace:</span>
+              <div class="flex flex-wrap gap-1 mt-1">${palaceRooms.map((r) => `<a href="/graph/?palace=1&room=${encodeURIComponent(r.id || '')}" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[var(--surface)] border border-[var(--line)] text-[var(--ink)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition" title="Open ${escapeHtml(r.title || r.id)} in /graph/ Palace Mode"><span>${escapeHtml(r.icon || '🏛')}</span><span>${escapeHtml(r.title || r.id)}</span>${r.hits ? `<span class="text-[var(--muted)]">· ${Number(r.hits)}</span>` : ''}</a>`).join('')}${palace.corridorHops ? `<span class="px-1.5 py-0.5 rounded bg-[var(--surface)] text-[var(--muted)]">${Number(palace.corridorHops)} hop${Number(palace.corridorHops) === 1 ? '' : 's'}</span>` : ''}</div>
+            </div>`
+          : '';
+        det.innerHTML = `<summary class="px-2.5 py-1.5 cursor-pointer text-[var(--muted)] hover:text-[var(--ink)] flex items-center justify-between gap-2 list-none"><span class="truncate">▶ Trace · ${escapeHtml([sec, tps, palaceRooms.length ? `🏛 ${palaceRooms.length}` : '', vp?.route === 'vlm_bridge' ? 'VLM→LLM' : vp?.route === 'native' ? 'Vision' : '', trace.model || 'Local LLM'].filter(Boolean).join(' · '))}</span><span class="shrink-0">▾</span></summary><div class="px-2.5 py-1.5 border-t border-[var(--line)] space-y-1 text-[10.5px] leading-snug text-[var(--text)]"><div class="flex flex-wrap gap-x-2.5 gap-y-0.5 text-[var(--muted)]"><span>Mode: <strong class="text-[var(--ink)]">${escapeHtml(trace.mode || 'ask')}</strong></span>${trace.ttftMs ? `<span>TTFT: <strong class="text-[var(--ink)]">${trace.ttftMs}ms</strong></span>` : ''}${trace.tokensEst ? `<span>Est: <strong class="text-[var(--ink)]">~${trace.tokensEst}</strong></span>` : ''}</div>${visionHtml}${palaceHtml}<div><span class="text-[var(--muted)]">Sources:</span>${srcHtml}</div>${toolsHtml ? `<div><span class="text-[var(--muted)]">Tool Calls:</span>${toolsHtml}</div>` : ''}</div>`;
         div.append(det);
       }
 
@@ -3447,11 +3595,25 @@ import { SITE } from '../data/site';
     if (voiceCtrl.isListening()) voiceCtrl.stop();
     if (callModeActive && callState === 'listening') stopCallRec();
     if (callModeActive) updateCallUI('thinking', `“${text.trim().slice(0, 80)}”`);
-    const activeImages: { dataUrl?: string; src?: string; label?: string }[] = retryOpts?.isRetry
-      ? (retryOpts.retryImages || [])
-      : pendingImage
-        ? [{ dataUrl: pendingImage.dataUrl, label: pendingImage.label }]
-        : (attachedCtx?.imageSrc ? [{ src: attachedCtx.imageSrc, label: attachedCtx.label }] : []);
+    const activeCtx = retryOpts?.isRetry ? (retryOpts.retryCtx ?? null) : attachedCtx;
+    let activeImages: { dataUrl?: string; src?: string; label?: string }[] = [];
+    if (retryOpts?.isRetry) {
+      activeImages = retryOpts.retryImages || [];
+    } else if (pendingImage) {
+      activeImages = [{ dataUrl: pendingImage.dataUrl, label: pendingImage.label }];
+    } else if (activeCtx?.imageSrc) {
+      const captured = await captureImageSrcToDataUrl(activeCtx.imageSrc, visionImageMaxDim);
+      activeImages = [
+        captured
+          ? { dataUrl: captured, src: activeCtx.imageSrc, label: activeCtx.label }
+          : { src: activeCtx.imageSrc, label: activeCtx.label },
+      ];
+    } else if (lastTurnImage && FOLLOWUP_IMG_RE.test(text)) {
+      activeImages = [lastTurnImage];
+    }
+    if (!retryOpts?.isRetry && activeImages.length) {
+      lastTurnImage = activeImages[0];
+    }
     const q = text.trim() || (activeImages.length ? 'What do you see in this image?' : '');
     if (!q && !quickAssistAction) return;
     setTab('chat');
@@ -3471,7 +3633,6 @@ import { SITE } from '../data/site';
       stopBtn.classList.add('inline-flex');
     }
 
-    const activeCtx = retryOpts?.isRetry ? (retryOpts.retryCtx ?? null) : attachedCtx;
     if (!retryOpts?.isRetry && activeCtx) setAttachedContext(null);
 
     const retrySnapshot: RetryReqMeta = {
@@ -3530,9 +3691,15 @@ import { SITE } from '../data/site';
         if (request.signal.aborted) return;
         if (!res.ok) {
           thinking?.remove();
+          const errData = await res.json().catch(() => ({} as { error?: string }));
+          if (res.status === 400 && !retryOpts?.isRetry && history.length && history[history.length - 1]?.role === 'user') {
+            history.pop();
+            saveHistory();
+          }
+          const serverErr = typeof errData?.error === 'string' ? errData.error.trim().slice(0, 220) : '';
           const message = res.status === 401 || res.status === 403 ? 'Sign in to Studio again to continue editing.' :
-            res.status === 400 ? 'Request rejected. Check for shell commands or instructions that override agent policies, then rephrase.' :
-            res.status === 429 ? 'Editing is busy. Please retry shortly.' : 'Editing is temporarily unavailable. Check Studio for saved changes.';
+            res.status === 400 ? (serverErr || 'Request rejected. Check for shell commands or instructions that override agent policies, then rephrase.') :
+            res.status === 429 ? 'Editing is busy. Please retry shortly.' : (serverErr || 'Editing is temporarily unavailable. Check Studio for saved changes.');
           renderBubble('assistant', message, false, null, false, retrySnapshot, true);
           narrate('Check Studio or retry your request.', 'alert');
           const navFallback = detectExplicitNavIntent(q);
@@ -3594,8 +3761,14 @@ import { SITE } from '../data/site';
         if (request.signal.aborted) return;
         if (!res.ok) {
           thinking?.remove();
+          const errData = await res.json().catch(() => ({} as { error?: string }));
+          if (res.status === 400 && !retryOpts?.isRetry && history.length && history[history.length - 1]?.role === 'user') {
+            history.pop();
+            saveHistory();
+          }
+          const serverErr = typeof errData?.error === 'string' ? errData.error.trim().slice(0, 220) : '';
           const reason = res.status === 429 ? 'Chat is busy. Please try again shortly.' :
-            res.status === 400 ? 'Please shorten or rephrase your question.' : 'Chat is temporarily unavailable.';
+            res.status === 400 ? (serverErr || 'Please shorten or rephrase your question.') : (serverErr || 'Chat is temporarily unavailable.');
           renderBubble('assistant', reason, false, null, false, retrySnapshot, true);
           const actions = document.createElement('div');
           actions.className = 'flex flex-wrap gap-3 p-2 text-sm underline';
@@ -3981,14 +4154,24 @@ import { SITE } from '../data/site';
     } catch {}
   }
 
-  // Eagerly jump into Knowledge Graph yarn play when landing on /graph/!
+  // Eagerly jump into Knowledge Graph yarn play when landing on /graph/ (ONLY when Cat is visible!)
+  const isCatVisibleGlobal = () => {
+    if (document.documentElement.dataset.catHidden === '1') return false;
+    try { return localStorage.getItem(CAT_VIS_KEY) !== '0'; } catch { return true; }
+  };
   if (window.location.pathname.startsWith('/graph')) {
     window.setTimeout(() => {
-      if (!isWindowOpen && pet?.isRoamEnabled() && (window as any).__kgYarn?.isEnabled?.()) {
+      if (!isWindowOpen && isCatVisibleGlobal() && pet?.isRoamEnabled() && (window as any).__kgYarn?.isEnabled?.()) {
         pet?.startBehavior('yarn_play');
       }
     }, 1800);
   }
+  window.addEventListener('kitty:visibility-changed', (ev: Event) => {
+    const visible = (ev as CustomEvent)?.detail?.visible;
+    if (visible === false) {
+      pet?.startBehavior?.('idle');
+    }
+  });
 
   if (document.documentElement.dataset.showcaseOnly === '1') {
     applyLlmAgentState(false);

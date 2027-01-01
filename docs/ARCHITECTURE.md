@@ -2,7 +2,7 @@
 
 **Platform:** Purrfolio — Kuan-Hsien Wu’s Agent-Native Personal Observatory, Portfolio & Second Brain  
 **Public Entrypoint:** Cloudflare Tunnel + Cloudflare Access RS256 Dual-Auth (`https://www.jordankhwu.dev`) → `127.0.0.1:8000` (`server.py` / `khw-web.service`)  
-**Version:** `v6.0` · **Updated:** 2026-12-30
+**Version:** `v6.2` · **Updated:** 2026-12-31
 
 ---
 
@@ -107,15 +107,17 @@
 | [ADR-005](./adr/ADR-005-observability-mcp-diffs-and-multimodal-cowork.md) | Agent Observability Traces, Public Read-Only MCP Endpoint, Unified Diffs & Multimodal Auto-Fill | Accepted |
 | [ADR-006](./adr/ADR-006-three-tier-ops-cloudflare-access-and-rclone.md) | 3-Tier Production Topology — Cloudflare Tunnel + Access Dual-Auth, Leak-Proof GitHub Showcase & Daily rclone Backup | Accepted |
 | [ADR-007](./adr/ADR-007-audience-isolation-policy-and-sqlite-pkm-vault.md) | Audience Isolation Policy Engine & SQLite FTS5 PKM Vault | Accepted |
+| [ADR-008](./adr/ADR-008-modular-httyc-companion-25d-3d-and-perf.md) | Standalone HTTYC Companion Extraction, Dual 2.5D/3D Renderers & 60fps Zero-Reflow Runtime | Accepted |
+| [ADR-009](./adr/ADR-009-agent-memory-palace-spatial-sqlite-rag.md) | Spatial Agent Memory Palace on Rebuildable SQLite FTS5 & Human-Gated Sleep Consolidation | Accepted |
 
 ---
 
-## 5. Planned Next Evolution: Agent Memory Palace (`v6.1+`)
+## 5. Shipped Memory Palace (`v6.2` · ADR-009)
 
-*Not yet implemented — documented here for roadmap continuity.*
-
-Built directly atop `vault_index.py` (`.vault_index.sqlite`), the proposed **Agent Memory Palace** organizes long-term owner and agent knowledge spatially using the classical Method of Loci:
-1. **Rooms / Loci / Corridors Schema:** Add typed spatial tables (`palace_rooms`, `palace_loci`, `palace_corridors`) separating **Working** (active turn/session), **Episodic** (Sparks, diaries, audit events), and **Semantic** (curated evergreen notes & typed memories) tiers.
-2. **Palace-RAG Retrieval:** Retrieve relevant rooms first, then walk linked loci and corridors before falling back to global `FTS5` + RRF search — preserving `WHERE visibility = 'public'` isolation.
-3. **Sleep Consolidation:** Periodic owner-reviewed job promoting recurring Sparks and episodic logs into durable semantic loci, expiring stale goals, and proposing `[[wikilink]]` corridors.
+Built directly atop `vault_index.py` (`.vault_index.sqlite`), the **Agent Memory Palace** (`memory_palace.py` + `src/data/palace-rooms.json`) organizes long-term owner and agent knowledge spatially across **3 navigable layers (`Wing → Room → Shelf → Locus + Corridors`)** and **3 cognitive tiers** (Working, Episodic `21d`, Semantic `90d` / `pinned`):
+1. **Rooms / Shelves / Loci / Corridors Schema:** Rebuildable derived SQLite tables (`palace_rooms` with `shelves_json`, `palace_loci` with `shelf_id`, `palace_loci_fts`, `palace_corridors`, `palace_consolidation_queue`) with automatic `ALTER TABLE` migration guards.
+2. **4-Stage Explainable Palace-RAG (`recall(..., explain=True, reranker=...)`):** Room Router (+ `current_path` prior) → Shelf-grouped BM25 × salience/recency decay + 1-hop corridors (`weight >= 0.5`) → RRF (`k=60`) global `FTS5` fallback + optional Cross-Encoder Reranker API (`/v1/rerank`, disabled by default in Studio Stage 05) → audience-filtered context & `Palace:` trace chips. Exposed publicly (read-only, strictly `audience='public'` when unauthenticated) via `POST /api/palace/trace`.
+3. **Hard Visibility Invariant:** Corridors are `public` **only** when both endpoints are `public`; public `/api/graph.json` exports only `wing === 'public'` rooms + `shelves[]`, and owner private overlays load live via authenticated `GET /api/edit/palace`.
+4. **Interactive Floorplan & RAG Learning Lab (`/graph/?palace=1`):** Non-overlapping architectural blueprint chambers (`3×2` PC / `2×3` Phone) subdivided into **Shelves**, bundled doorway corridors, interactive Room Investigation Drawer, and a **4-stage animated RAG Trace stepper** (`1. Route → 2. Salience → 3. Corridors → 4. Prompt`). Full guide at `/notes/how-memory-palace-rag-works/`.
+5. **Manual 1-Tap Sleep Consolidation:** Studio's 3-tab `#studio-memory-modal` queues Spark clusters, expired unpinned goals (`>= 30d`), and missing `[[wikilink]]` corridors for explicit owner review (**Approve Memory**, **Save Draft Note**, or **Dismiss**).
 4. **Visual `/graph/` Palace Mode:** Interactive room-clustered view inside `/graph/` where **Noir** can patrol rooms, nap in favorite loci, and highlight active retrieval paths.

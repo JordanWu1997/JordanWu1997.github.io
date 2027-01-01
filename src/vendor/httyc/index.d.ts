@@ -219,6 +219,20 @@ export interface HttycHandle {
   destroy(): void;
 }
 export declare function mountHttyc(opts?: HttycMountOptions): HttycHandle;
+export interface CoatPaletteSpec {
+  readonly label: string;
+  readonly primary: string;
+  readonly secondary: string;
+  readonly accent: string;
+  readonly innerEar: string;
+  readonly eyeColor: string;
+  readonly closedLid: string;
+  readonly pawPad: string;
+  readonly cheekBlush: string;
+}
+export declare const HTTYC_COAT_PALETTE: Record<HttycCoat, CoatPaletteSpec>;
+export declare const HTTYC_PROP_PALETTE: Readonly<Record<string, string>>;
+export declare function resolveCoatPalette(coat: HttycCoat | 'light' | 'dark'): CoatPaletteSpec;
 export interface OpenAiChatMessage {
   role: 'system' | 'user' | 'assistant';
   content: string | Array<{ type: 'text'; text: string } | { type: 'image_url'; image_url: { url: string } }>;

@@ -325,6 +325,41 @@ class WritingAssistantTests(unittest.TestCase):
             self.assertEqual(res['visionRoute'], 'vision_disabled')
             self.assertIn('Vision is turned OFF', res['visionNote'])
 
+    def test_frontmatter_autogen_schema_and_sanitizer(self):
+        # Sanitizer strips code fences and --- delimiters cleanly
+        raw = '```yaml\n---\ntitle: "Clean Note"\ndate: 2026-12-31\ntags: ["AI", "Astro"]\n---\n```'
+        cleaned = server._clean_generated_frontmatter_yaml(raw)
+        self.assertEqual(cleaned, 'title: "Clean Note"\ndate: 2026-12-31\ntags: ["AI", "Astro"]')
+
+        # Each collection gets its exact Astro Zod schema rules in /api/edit/ai-assist action=frontmatter
+        cases = [
+            ('src/content/notes/2026-12-31.md', ['engineering', 'build-log', 'movie', 'book', 'diary', 'zh-Hant', 'bilingual', 'summary', 'tags', 'date', 'draft']),
+            ('src/content/projects/demo.md', ['applied-ai', 'side-project', 'astrophysics', 'coursework', 'period', 'highlights', 'diagram', 'featured', 'order']),
+            ('src/content/cats/nap.md', ['album', 'caption', 'image', 'catName', 'date', 'tags']),
+            ('src/content/sheets/prelude.md', ['composer', 'instrument', 'difficulty', 'pages', 'practiceNotes', 'dateAdded', 'tags']),
+        ]
+        for rel_path, expected_tokens in cases:
+            captured_msgs = []
+
+            def fake_call_llm(llm_base, messages, **kwargs):
+                captured_msgs.append(messages)
+                return ('```yaml\n---\ntitle: "Generated"\n---\n```', 'fixture-llm')
+
+            with mock.patch.object(server, 'call_llm', side_effect=fake_call_llm):
+                st, res = self._post('/api/edit/ai-assist', {
+                    'action': 'frontmatter',
+                    'currentPath': rel_path,
+                    'selectedCell': 'title: ""\ndraft: true',
+                    'currentContent': 'Body content describing the entry.',
+                    'stream': False,
+                })
+            self.assertEqual(st, 200, f'Expected 200 for {rel_path}')
+            self.assertTrue(res['ok'])
+            self.assertEqual(res['reply'], 'title: "Generated"')
+            user_prompt = captured_msgs[-1][-1]['content']
+            for tok in expected_tokens:
+                self.assertIn(tok, user_prompt, f'Expected schema token {tok!r} for {rel_path}')
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -136,6 +136,69 @@ flowchart TD
   Sidecar -.->|"backup-gdrive.sh (03:30)"| GD
 ```
 
+### Agent Interactions Flowchart
+
+```mermaid
+flowchart TD
+  subgraph Entry["01 · Entry & Input Surfaces (PC & Phone)"]
+    P["Universal Pick (Alt+P)\nImage / Card / Text · Canvas Resize"]
+    H["Noir AI Hub (⌘K)\nChat · STT Voice · Call Mode · Talk Back"]
+    S["Studio & Inline Editor\n10 AI Tools · /btw · Image Write"]
+    M["External Agents / MCP\n/api/mcp · /api/rag/inspect · /llms.txt"]
+  end
+
+  subgraph Gate["02 · Audience Isolation & Policy Gate (server.py + agent_policy.py)"]
+    PUB["Public Visitor Lane (Read-Only · 0 Shell)\n/api/chat · /api/text-assist · /api/mcp\nRate Limit → screen_agent_text → Public FTS5 + Web Search"]
+    OWN["Owner Auth Lane (CF RS256 + TOTP · 0 Shell)\n/api/edit/agent-cowork · ai-assist · btw · image-write\nFull Vault + noir-memory.json + Sparks + Opt. Firecrawl"]
+  end
+
+  subgraph Vision["03 · Modular Vision & Multimodal Router"]
+    CHK["Input & Modality Check\nlocal /images/ or dataUrl · checks input_modalities"]
+    NAT["Native Vision LLM\nimage_url + Visual Grounding prompt"]
+    BRG["VLM Caption Bridge\nAux VLM (LRU cache) → image_caption → Core LLM"]
+    DIAG["Instant Diagnostic\nnative_unsupported / off → /studio/?view=llm"]
+  end
+
+  subgraph Exec["04 · Execution & Human-in-the-Loop Gates"]
+    VSSE["Visitor SSE & Feedback\nTokens + Trace (TTFT, tok/s) · Safe Navigate · TTS · Spark"]
+    PROP["Writing Proposal & /btw\nInline Diff Block: Replace · Append · + Cell · Undo"]
+    TOOL["Owner Tool Loop & Approval\nWrites → Git + Queue · Deletes → Pause + Diff Confirm"]
+  end
+
+  subgraph Persist["05 · Persistence & Staged Atomic Publish"]
+    GIT["Git-Native Store & Pending Queue\nsrc/content/* · sparks.json · Revert · Audit Log"]
+    BLD["Staged Atomic run_site_build()\nAstro 5 + Pagefind + SQLite Vault (preserves dist/ on error)"]
+  end
+
+  P --> PUB
+  H --> PUB
+  H --> OWN
+  S --> OWN
+  M -.-> PUB
+
+  PUB --> CHK
+  OWN --> CHK
+
+  CHK -->|"Multimodal"| NAT
+  CHK -->|"Text-only + Aux VLM"| BRG
+  NAT -.->|"HTTP 400/500 fallback"| BRG
+  CHK -->|"No vision / disabled"| DIAG
+  BRG -.->|"VLM unreachable"| DIAG
+
+  NAT --> VSSE
+  BRG --> VSSE
+  DIAG --> VSSE
+  NAT --> PROP
+  BRG --> PROP
+  NAT --> TOOL
+  BRG --> TOOL
+
+  PROP --> GIT
+  TOOL --> GIT
+  TOOL --> BLD
+  GIT --> BLD
+```
+
 ---
 
 ## Core Capabilities

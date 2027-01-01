@@ -193,7 +193,7 @@
 .httyc-guide-ring { animation: httyc-ring-pulse 1.6s ease-in-out infinite; }
 
 
-/* Wandering Toothless Cat Mascot (Female Black Cat in Dark Mode / Calico in Light Mode) */
+/* Wandering Toothless Cat Mascot (Decoupled Obsidian & Calico Coats via [data-httyc-coat]) */
 @keyframes cat-tail-swish {
   0%, 100% { transform: rotate(-10deg); }
   50% { transform: rotate(12deg); }
@@ -1038,6 +1038,16 @@
   display: none;
 }
 
+@keyframes dock-float-puff {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-2.5px); }
+}
+
+@keyframes dock-think-dot {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}
+
 #fa-launcher.cat-thinking .cat-think-bubble {
   display: inline;
   animation: dock-float-puff 1.6s ease-in-out infinite;
@@ -1654,7 +1664,8 @@
   will-change: opacity;
 }
 
-html.dark .fa-paw-print {
+html.dark .fa-paw-print,
+[data-httyc-theme="dark"] .fa-paw-print {
   color: rgba(249, 207, 74, 0.55);
 }
 
@@ -1804,6 +1815,18 @@ html.dark .fa-paw-print {
 
 .care-needs-attn {
   animation: care-alert-pulse 1.15s ease-in-out infinite;
+}
+
+/* Respect OS reduced-motion preference */
+@media (prefers-reduced-motion: reduce) {
+  #fa-launcher *,
+  .fa-paw-print,
+  .fa-scratch-scar,
+  #fa-laser-dot .laser-core,
+  .httyc-guide-ring {
+    animation: none !important;
+    transition: none !important;
+  }
 }
 
 

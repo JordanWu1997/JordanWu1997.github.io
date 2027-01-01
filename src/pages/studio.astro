@@ -94,12 +94,12 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           <button type="button" id="studio-guide-close" class="icon-btn-sm border-0" aria-label="Close guide">✕</button>
         </div>
         <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-2 text-xs text-[var(--text)]">
+          <div class="rounded-lg border border-[var(--line)] bg-[var(--card)]/85 p-2.5"><strong>+ New &lt;Category&gt; vs ⋮ Studio Menu:</strong> The solid accent <strong>+ New</strong> button immediately creates an item in the active category. <strong>⋮ Studio Menu</strong> holds workspace tools, import, backup, guide, cat toggle, revoke browsers &amp; logout.</div>
+          <div class="rounded-lg border border-[var(--line)] bg-[var(--card)]/85 p-2.5"><strong>🎙 Quick Capture · 📚 Publish Queue:</strong> Capture voice/URL/photo anywhere with <strong>🎙</strong>; inspect pending edits &amp; audit logs inside <strong>📚 Queue</strong>.</div>
           <div class="rounded-lg border border-[var(--line)] bg-[var(--card)]/85 p-2.5"><strong>👁 / ⊞ / 📄 View Switch:</strong> Click any entry to preview Notion-style, then tap <strong>✎ / ⊞</strong> for block cells or <strong>📄</strong> for continuous Markdown.</div>
-          <div class="rounded-lg border border-[var(--line)] bg-[var(--card)]/85 p-2.5"><strong>✦ Kitty Assistant:</strong> Cycles AI co-worker through <em>Side-by-Side Tile → Fullscreen → Hidden</em> for distraction-free writing.</div>
-          <div class="rounded-lg border border-[var(--line)] bg-[var(--card)]/85 p-2.5"><strong>⛶ Focus &amp; ▴ Hide Tabs:</strong> Temporarily hides tabs &amp; sidebar so the writing canvas takes 100% width.</div>
-          <div class="rounded-lg border border-[var(--line)] bg-[var(--card)]/85 p-2.5"><strong>+ Add &amp; Custom Type:</strong> Discloses quick-create (Note, Today's Diary, Spark, Project, Cat, Sheet) and custom categories on demand.</div>
-          <div class="rounded-lg border border-[var(--line)] bg-[var(--card)]/85 p-2.5"><strong>Cell Right Actions:</strong> Edit, AI Co-Work, Add Block, Reorder, Delete, and <strong>▾/▸ Collapse</strong> are all aligned on the right edge.</div>
-          <div class="rounded-lg border border-[var(--line)] bg-[var(--card)]/85 p-2.5"><strong>🕒 History · 💾 Save · ↑ Publish:</strong> Autosaves every 1.5s with Git snapshots; click History to diff/restore, Publish to go live.</div>
+          <div class="rounded-lg border border-[var(--line)] bg-[var(--card)]/85 p-2.5"><strong>✦ Kitty Assistant &amp; ⛶ Focus:</strong> Cycle AI co-worker layout (Tile → Fullscreen → Hide) or expand the writing canvas to 100% width.</div>
+          <div class="rounded-lg border border-[var(--line)] bg-[var(--card)]/85 p-2.5"><strong>⋯ Entry Options:</strong> Strictly scoped to the active entry — copy path/public link, mobile shortcuts, or delete this entry.</div>
+          <div class="rounded-lg border border-[var(--line)] bg-[var(--card)]/85 p-2.5"><strong>🕒 History · 💾 Save · 🚀 Publish:</strong> Live button states &amp; toast confirmations show when edits are unsaved, saved (with timestamp), or published live.</div>
         </div>
         <div class="flex justify-end">
           <button type="button" id="studio-guide-dismiss" class="btn btn-primary min-h-[1.95rem] py-0.5 px-3.5 text-xs">Got it</button>
@@ -120,16 +120,16 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           <!-- Phone Top Action Row (shows current section + compact utility buttons; dissolves on sm: into single row) -->
           <div class="flex items-center justify-between gap-2 sm:contents">
             <span id="studio-mobile-bar-title" class="sm:hidden text-xs font-semibold text-[var(--ink)] truncate">✎ Notes</span>
-            <!-- Icon-First Right Utility Strip (ordered right on desktop via sm:order-2; solid accent + sits rightmost) -->
-            <div class="flex items-center gap-1 shrink-0 sm:order-2">
+            <!-- Icon-First Right Utility Strip (ordered right on desktop via sm:order-2; direct + New CTA + neutral ⋮ Studio Menu) -->
+            <div class="flex items-center gap-1.5 shrink-0 sm:order-2">
             <button
               type="button"
               id="studio-open-capture-btn"
               class="icon-btn bg-[var(--card)] text-[var(--text)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
-              title="Quick Capture: Voice Dump, Clip URL, or Photo"
+              title="Quick Capture — Voice, Clip URL, or Photo"
               aria-label="Open Quick Capture"
             >
-              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
             </button>
 
             <button
@@ -139,18 +139,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
               title="Pending Publish Queue &amp; Agent Audit"
               aria-label="Open Publish Queue"
             >
-              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
               <span id="studio-pending-badge-top" class="hidden absolute -top-1 -right-1 min-w-[1.05rem] h-[1.05rem] px-1 rounded-full bg-[var(--accent)] text-white dark:text-[#141413] text-[9.5px] font-mono font-bold leading-[1.05rem] text-center">0</span>
-            </button>
-
-            <button
-              type="button"
-              id="studio-gardener-btn"
-              class="icon-btn bg-[var(--card)] text-[var(--text)] hover:text-[var(--ok)] hover:border-[var(--accent)]"
-              title="Proactive AI Site Gardener (Audit broken [[wikilinks]], orphans, covers & sparks)"
-              aria-label="Open AI Site Gardener"
-            >
-              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
             </button>
 
             <button
@@ -167,18 +157,6 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
             <button
               type="button"
-              id="studio-help-icon-btn"
-              class="hidden sm:inline-flex icon-btn bg-[var(--card)]"
-              title="Icon Legend &amp; Writing Guide"
-              aria-label="Open Icon Legend"
-            >
-              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="12" cy="12" r="10" /><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" /><line x1="12" y1="17" x2="12.01" y2="17" />
-              </svg>
-            </button>
-
-            <button
-              type="button"
               id="studio-tabs-collapse-btn"
               class="hidden sm:inline-flex icon-btn bg-[var(--card)]"
               title="Temporarily hide tab strip for more writing space"
@@ -189,21 +167,32 @@ import BaseLayout from '../layouts/BaseLayout.astro';
               </svg>
             </button>
 
+            <button
+              type="button"
+              id="studio-context-new"
+              class="inline-flex items-center justify-center gap-1.5 h-9 sm:h-8 px-2.5 md:px-3 rounded-lg bg-[var(--accent)] text-white dark:text-[#141413] text-xs font-semibold border border-transparent hover:opacity-90 cursor-pointer shrink-0 whitespace-nowrap transition-opacity"
+              title="+ New Note"
+              aria-label="+ New Note"
+            >
+              <svg id="studio-context-new-icon" class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" />
+              </svg>
+              <span id="studio-context-new-label" class="hidden md:inline">New Note</span>
+            </button>
+
             <details id="studio-add-menu" class="relative">
               <summary
-                class="icon-btn bg-[var(--accent)] text-white dark:text-[#141413] border-transparent hover:opacity-90 list-none"
-                title="Create new item or custom category"
-                aria-label="Add new item or category"
+                class="relative icon-btn bg-[var(--card)] text-[var(--text)] hover:border-[var(--accent)] list-none"
+                title="Studio Menu — Tools, Import &amp; Account"
+                aria-label="Studio Menu"
               >
-                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
-                  <line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" />
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <circle cx="12" cy="5" r="1.7" /><circle cx="12" cy="12" r="1.7" /><circle cx="12" cy="19" r="1.7" />
                 </svg>
+                <span id="studio-menu-unread-dot" class="hidden absolute top-1 right-1 h-2 w-2 rounded-full bg-[var(--accent)]" aria-hidden="true"></span>
               </summary>
-              <div class="absolute right-0 mt-1.5 w-64 card p-2 shadow-[var(--shadow-lg)] z-40 text-xs flex flex-col gap-1 whitespace-normal bg-[var(--card)]">
-                <button type="button" id="studio-context-new" class="w-full text-left px-3 py-2 rounded-lg bg-[var(--accent-tint)] text-[var(--ink)] font-semibold hover:opacity-90 cursor-pointer flex items-center justify-between">
-                  <span>+ New Note</span>
-                  <span class="font-mono text-[10px] text-[var(--accent)]">Quick</span>
-                </button>
+              <div class="absolute right-0 mt-1.5 w-[17rem] max-w-[calc(100vw-2rem)] max-h-[75vh] overflow-y-auto card p-2 shadow-[var(--shadow-lg)] z-40 text-xs flex flex-col gap-0.5 whitespace-normal bg-[var(--card)]">
+                <p class="text-[10px] font-mono uppercase tracking-wider text-[var(--muted)] px-2 pt-0.5 pb-0.5">Create &amp; Import</p>
                 <button type="button" id="studio-today-btn" class="w-full text-left px-3 py-2 rounded-lg hover:bg-[var(--surface)] cursor-pointer text-[var(--text)] flex items-center gap-2">
                   <span>📅</span><span>Today's Diary (with Sparks)</span>
                 </button>
@@ -214,29 +203,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
                   <span>📥</span><span>Import .md (Obsidian / Notion)</span>
                 </button>
                 <input type="file" id="studio-import-md-input" accept=".md,.markdown,text/markdown,text/plain" multiple class="hidden" />
-                <div class="border-t border-[var(--line)] my-1 pt-1 space-y-0.5">
-                  <button type="button" id="studio-memory-btn" data-llm-only class="w-full text-left px-3 py-2 rounded-lg hover:bg-[var(--surface)] cursor-pointer text-[var(--text)] flex items-center gap-2">
-                    <span>🧠</span><span>Noir Persistent Memory</span>
-                  </button>
-                  <button type="button" id="studio-messages-btn" class="w-full text-left px-3 py-2 rounded-lg hover:bg-[var(--surface)] cursor-pointer text-[var(--text)] flex items-center justify-between gap-2">
-                    <span class="flex items-center gap-2"><span>📬</span><span>Contact Messages</span></span>
-                    <span id="studio-msg-unread-badge" class="hidden rounded-full bg-[var(--accent)] text-white dark:text-[#141413] px-1.5 py-0.2 text-[10px] font-mono font-bold">0</span>
-                  </button>
-                  <button type="button" id="studio-insights-btn" class="w-full text-left px-3 py-2 rounded-lg hover:bg-[var(--surface)] cursor-pointer text-[var(--text)] flex items-center gap-2">
-                    <span>📊</span><span>Visitor Insights (Local)</span>
-                  </button>
-                  <button type="button" id="studio-brief-btn" class="w-full text-left px-3 py-2 rounded-lg hover:bg-[var(--surface)] cursor-pointer text-[var(--text)] flex items-center gap-2">
-                    <span>🎯</span><span>Recruiter Brief Link</span>
-                  </button>
-                  <button type="button" id="studio-weekly-digest-btn" data-llm-only class="w-full text-left px-3 py-2 rounded-lg hover:bg-[var(--surface)] cursor-pointer text-[var(--text)] flex items-center gap-2">
-                    <span>🗓</span><span>Weekly Journal Digest</span>
-                  </button>
-                  <a href="/api/edit/export-backup" id="studio-backup-zip-btn" class="w-full text-left px-3 py-2 rounded-lg hover:bg-[var(--surface)] cursor-pointer text-[var(--text)] flex items-center gap-2">
-                    <span>📦</span><span>Export Full Backup (.zip)</span>
-                  </a>
-                </div>
-                <div class="border-t border-[var(--line)] pt-2 mt-1 space-y-1.5 px-1">
-                  <label class="block text-[10px] font-mono uppercase tracking-wider text-[var(--muted)]">Quick Custom Category / Note</label>
+                <div class="pt-1.5 pb-1 px-1 space-y-1">
+                  <label for="studio-custom-cat-input" class="block text-[10px] font-mono uppercase tracking-wider text-[var(--muted)] px-1">Quick Custom Category / Note</label>
                   <div class="flex items-center gap-1">
                     <input
                       type="text"
@@ -255,9 +223,55 @@ import BaseLayout from '../layouts/BaseLayout.astro';
                     </button>
                   </div>
                 </div>
-                <div class="border-t border-[var(--line)] pt-1 flex items-center justify-between px-2 text-[11px]">
+                <div class="flex items-center justify-between px-2 py-0.5 text-[11px]">
+                  <span class="text-[var(--muted)]">Live section</span>
                   <a id="studio-section-route" href="/notes/" target="_blank" rel="noopener" class="font-mono text-[var(--accent)] hover:underline">/notes/ ↗</a>
                   <span id="studio-section-desc" class="hidden"></span>
+                </div>
+
+                <div class="border-t border-[var(--line)] my-1 pt-1.5 space-y-0.5">
+                  <p class="text-[10px] font-mono uppercase tracking-wider text-[var(--muted)] px-2 pb-0.5">Studio Tools</p>
+                  <button type="button" id="studio-mob-gardener" class="w-full text-left px-3 py-2 rounded-lg hover:bg-[var(--surface)] cursor-pointer text-[var(--ok)] font-medium flex items-center gap-2">
+                    <span>🌿</span><span>AI Site Gardener Audit</span>
+                  </button>
+                  <button type="button" id="studio-memory-btn" data-llm-only class="w-full text-left px-3 py-2 rounded-lg hover:bg-[var(--surface)] cursor-pointer text-[var(--text)] flex items-center justify-between gap-2">
+                    <span class="flex items-center gap-2"><span>🏛</span><span>Memory Palace</span></span>
+                    <span id="studio-palace-badge" class="hidden rounded-full bg-amber-500/20 text-amber-600 dark:text-amber-300 border border-amber-500/35 px-1.5 py-0.2 text-[10px] font-mono font-bold">0</span>
+                  </button>
+                  <button type="button" id="studio-messages-btn" class="w-full text-left px-3 py-2 rounded-lg hover:bg-[var(--surface)] cursor-pointer text-[var(--text)] flex items-center justify-between gap-2">
+                    <span class="flex items-center gap-2"><span>📬</span><span>Contact Messages</span></span>
+                    <span id="studio-msg-unread-badge" class="hidden rounded-full bg-[var(--accent)] text-white dark:text-[#141413] px-1.5 py-0.2 text-[10px] font-mono font-bold">0</span>
+                  </button>
+                  <button type="button" id="studio-insights-btn" class="w-full text-left px-3 py-2 rounded-lg hover:bg-[var(--surface)] cursor-pointer text-[var(--text)] flex items-center gap-2">
+                    <span>📊</span><span>Visitor Insights (Local)</span>
+                  </button>
+                  <button type="button" id="studio-brief-btn" class="w-full text-left px-3 py-2 rounded-lg hover:bg-[var(--surface)] cursor-pointer text-[var(--text)] flex items-center gap-2">
+                    <span>🎯</span><span>Recruiter Brief Link</span>
+                  </button>
+                  <button type="button" id="studio-weekly-digest-btn" data-llm-only class="w-full text-left px-3 py-2 rounded-lg hover:bg-[var(--surface)] cursor-pointer text-[var(--text)] flex items-center gap-2">
+                    <span>🗓</span><span>Weekly Journal Digest</span>
+                  </button>
+                  <a href="/api/edit/export-backup" id="studio-backup-zip-btn" class="w-full text-left px-3 py-2 rounded-lg hover:bg-[var(--surface)] cursor-pointer text-[var(--text)] flex items-center gap-2">
+                    <span>📦</span><span>Export Full Backup (.zip)</span>
+                  </a>
+                </div>
+
+                <div class="border-t border-[var(--line)] my-1 pt-1.5 space-y-0.5">
+                  <p class="text-[10px] font-mono uppercase tracking-wider text-[var(--muted)] px-2 pb-0.5">Preferences &amp; Account</p>
+                  <button type="button" id="studio-open-guide" class="w-full text-left px-3 py-2 rounded-lg hover:bg-[var(--surface)] cursor-pointer text-[var(--text)] flex items-center gap-2">
+                    <span>?</span><span>Icon Legend &amp; Guide</span>
+                  </button>
+                  <button type="button" id="studio-menu-cat-toggle" data-cat-toggle-btn class="w-full text-left px-3 py-2 rounded-lg hover:bg-[var(--surface)] cursor-pointer text-[var(--text)] flex items-center gap-2">
+                    <span>🐱 Cat: ON</span>
+                  </button>
+                  <button type="button" id="studio-revoke-devices" class="w-full text-left px-3 py-2 rounded-lg hover:bg-[var(--surface)] cursor-pointer text-[var(--text)] flex items-center gap-2">
+                    <span>🔐</span><span>Revoke Trusted Browsers</span>
+                  </button>
+                  <div class="border-t border-[var(--line)] mt-1 pt-1">
+                    <button type="button" id="studio-logout" class="w-full text-left px-3 py-2 rounded-lg hover:bg-[var(--surface)] cursor-pointer text-[var(--ink)] font-medium flex items-center gap-2">
+                      <span>↪ Logout</span>
+                    </button>
+                  </div>
                 </div>
               </div>
             </details>
@@ -425,7 +439,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
                     <p id="studio-current-path" class="text-[11px] font-mono text-[var(--muted)] truncate">Select an entry from the list</p>
                     <span id="studio-visibility-pill" class="hidden shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-mono font-semibold"></span>
                   </div>
-                  <span id="studio-status" class="text-[11px] font-medium text-[var(--accent)] shrink-0"></span>
+                  <span id="studio-status" class="hidden" role="status" aria-live="polite"></span>
                 </div>
                 <h1 id="studio-current-title" class="text-xl sm:text-3xl font-serif-editorial text-[var(--ink)] leading-snug break-words">Studio</h1>
               </div>
@@ -528,7 +542,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
                   </a>
 
                   <details id="studio-more-menu" class="relative shrink-0">
-                    <summary class="icon-btn bg-[var(--card)] list-none" title="More options" aria-label="More options">
+                    <summary class="icon-btn bg-[var(--card)] list-none" title="Entry options" aria-label="Entry options">
                       <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                         <circle cx="5" cy="12" r="1.7" /><circle cx="12" cy="12" r="1.7" /><circle cx="19" cy="12" r="1.7" />
                       </svg>
@@ -546,41 +560,38 @@ import BaseLayout from '../layouts/BaseLayout.astro';
                       <a id="studio-mob-live" href="/" target="_blank" rel="noopener" class="sm:hidden block w-full text-left whitespace-normal px-3 py-2 rounded-lg hover:bg-[var(--surface)] text-[var(--text)]">
                         Open Live Page ↗
                       </a>
-                      <button type="button" id="studio-open-guide" class="block w-full text-left whitespace-normal px-3 py-2 rounded-lg hover:bg-[var(--surface)] cursor-pointer text-[var(--text)]">
-                        ? Icon Legend &amp; Guide
+                      <div class="sm:hidden border-t border-[var(--line)] my-1"></div>
+                      <button type="button" id="studio-copy-path-btn" class="block w-full text-left whitespace-normal px-3 py-2 rounded-lg hover:bg-[var(--surface)] cursor-pointer text-[var(--text)]">
+                        📋 Copy File Path
                       </button>
-                      <button type="button" id="studio-menu-cat-toggle" data-cat-toggle-btn class="block w-full text-left whitespace-normal px-3 py-2 rounded-lg hover:bg-[var(--surface)] cursor-pointer text-[var(--text)]">
-                        🐱 Cat: ON
+                      <button type="button" id="studio-copy-live-url-btn" class="block w-full text-left whitespace-normal px-3 py-2 rounded-lg hover:bg-[var(--surface)] cursor-pointer text-[var(--text)]">
+                        🔗 Copy Public Link
                       </button>
-                      <button type="button" id="studio-mob-gardener" class="block w-full text-left whitespace-normal px-3 py-2 rounded-lg hover:bg-[var(--surface)] cursor-pointer text-[var(--ok)] font-medium">
-                        🌿 AI Site Gardener Audit
-                      </button>
-                      <button type="button" id="studio-revoke-devices" class="block w-full text-left whitespace-normal px-3 py-2 rounded-lg hover:bg-[var(--surface)] cursor-pointer text-[var(--text)]">
-                        Revoke Trusted Browsers
-                      </button>
-                      <button type="button" id="studio-delete-file" class="block w-full text-left whitespace-normal px-3 py-2 rounded-lg hover:bg-[var(--surface)] cursor-pointer text-red-600 dark:text-red-400">
-                        Delete Current Entry
-                      </button>
-                      <button type="button" id="studio-logout" class="block w-full text-left whitespace-normal px-3 py-2 rounded-lg hover:bg-[var(--surface)] cursor-pointer text-[var(--ink)] font-medium">
-                        Logout
-                      </button>
+                      <div class="border-t border-[var(--line)] mt-1 pt-1">
+                        <button type="button" id="studio-delete-file" class="block w-full text-left whitespace-normal px-3 py-2 rounded-lg hover:bg-[var(--surface)] cursor-pointer text-red-600 dark:text-red-400">
+                          🗑 Delete Current Entry
+                        </button>
+                      </div>
                     </div>
                   </details>
 
                   <button
                     type="button"
                     id="studio-save"
-                    class="tool-btn w-[2.35rem] px-0 lg:w-auto lg:px-2.5"
+                    class="tool-btn relative w-[2.35rem] px-0 lg:w-auto lg:px-2.5 transition-colors"
                     title="Save Snapshot to Disk &amp; Git (Ctrl/Cmd+S)"
                     aria-label="Save Snapshot"
                     disabled
                   >
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
-                      <polyline points="17 21 17 13 7 13 7 21" />
-                      <polyline points="7 3 7 8 15 8" />
-                    </svg>
-                    <span class="hidden lg:inline">Save</span>
+                    <span id="studio-save-icon" class="inline-flex items-center justify-center shrink-0">
+                      <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
+                        <polyline points="17 21 17 13 7 13 7 21" />
+                        <polyline points="7 3 7 8 15 8" />
+                      </svg>
+                    </span>
+                    <span id="studio-save-dot" class="hidden h-1.5 w-1.5 rounded-full bg-[var(--accent)] shrink-0 absolute top-1 right-1 lg:static" aria-hidden="true"></span>
+                    <span id="studio-save-label" class="hidden lg:inline">Save</span>
                   </button>
 
                   <button
@@ -590,33 +601,48 @@ import BaseLayout from '../layouts/BaseLayout.astro';
                     title="Unpublish entry back to Private Draft and rebuild live site"
                     aria-label="Unpublish entry to Private Draft"
                   >
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" />
-                      <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" />
-                      <line x1="1" y1="1" x2="23" y2="23" />
-                    </svg>
-                    <span class="hidden lg:inline">Unpublish</span>
+                    <span id="studio-unpublish-icon" class="inline-flex items-center justify-center shrink-0">
+                      <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" />
+                        <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" />
+                        <line x1="1" y1="1" x2="23" y2="23" />
+                      </svg>
+                    </span>
+                    <span id="studio-unpublish-label" class="hidden lg:inline">Unpublish</span>
                   </button>
 
                   <button
                     type="button"
                     id="studio-publish"
-                    class="tool-btn tool-btn-primary w-[2.35rem] px-0 lg:w-auto lg:px-3"
+                    class="tool-btn tool-btn-primary w-[2.35rem] px-0 lg:w-auto lg:px-3 transition-colors"
                     title="Save &amp; Publish Live (Rebuild Website)"
                     aria-label="Save and Publish Live"
                     disabled
                   >
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                      <polyline points="17 8 12 3 7 8" />
-                      <line x1="12" y1="3" x2="12" y2="15" />
-                    </svg>
-                    <span class="hidden lg:inline">Publish</span>
+                    <span id="studio-publish-icon" class="inline-flex items-center justify-center shrink-0">
+                      <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z" />
+                        <path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z" />
+                        <path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0" />
+                        <path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5" />
+                      </svg>
+                    </span>
+                    <span id="studio-publish-label" class="hidden lg:inline">Publish</span>
                   </button>
                 </div>
               </div>
             </div>
 
+            <!-- Empty Category Editor State (shown whenever active category has 0 entries) -->
+            <div id="studio-editor-empty-state" class="hidden card p-8 sm:p-10 text-center space-y-3">
+              <p id="studio-empty-title" class="text-lg font-serif-editorial text-[var(--ink)]">No entries yet</p>
+              <p id="studio-empty-hint" class="text-xs sm:text-sm text-[var(--muted)] max-w-md mx-auto">Create your first item in this category to begin editing.</p>
+              <div class="pt-1">
+                <button type="button" id="studio-empty-create-btn" class="btn btn-primary min-h-[2.45rem] px-4 text-xs">+ New Note</button>
+              </div>
+            </div>
+
+            <div id="studio-editor-loaded-body" class="space-y-4">
             <!-- Draft Recovery Banner -->
             <div id="draft-recovery-banner" class="hidden rounded-xl border border-[var(--accent-soft)] bg-[var(--accent-tint)] px-4 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2">
               <span class="text-[var(--ink)]">Unsaved local draft found for this entry.</span>
@@ -644,11 +670,11 @@ import BaseLayout from '../layouts/BaseLayout.astro';
                       <p class="text-xs font-bold uppercase tracking-wider text-[var(--ink)]">1. Cover / Card Thumbnail &amp; Schematics</p>
                       <p id="entry-cover-subtitle" class="text-xs text-[var(--muted)]">Card preview thumbnail shown on index pages (<code>image:</code> frontmatter)</p>
                     </div>
-                    <div class="flex items-center gap-1.5">
-                      <button type="button" id="entry-pick-media" class="btn btn-secondary min-h-[2rem] py-1 px-2.5 text-xs">
+                    <div class="grid grid-cols-2 sm:flex items-center gap-1.5 w-full sm:w-auto">
+                      <button type="button" id="entry-pick-media" class="btn btn-secondary min-h-[2.35rem] sm:min-h-[2rem] py-1 px-2.5 text-xs justify-center">
                         Pick from Media
                       </button>
-                      <label class="btn btn-secondary min-h-[2rem] py-1 px-2.5 text-xs cursor-pointer">
+                      <label class="btn btn-secondary min-h-[2.35rem] sm:min-h-[2rem] py-1 px-2.5 text-xs cursor-pointer justify-center">
                         ↑ Upload Cover
                         <input type="file" id="entry-cover-upload" accept="image/*" class="hidden" />
                       </label>
@@ -666,7 +692,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
                       <p class="text-xs font-bold uppercase tracking-wider text-[var(--ink)]">2. Context / Gallery Images in Content</p>
                       <p id="entry-media-subtitle" class="text-xs text-[var(--muted)]">Embedded in Markdown cells — upload 1 or multiple images at once, or type <code>![</code> / <code>/images/</code> + <kbd class="font-mono text-[10px] border border-[var(--line)] px-1 rounded">Tab</kbd> in any cell</p>
                     </div>
-                    <label class="btn btn-primary min-h-[2rem] py-1 px-3 text-xs cursor-pointer shrink-0">
+                    <label class="btn btn-primary w-full sm:w-auto min-h-[2.35rem] sm:min-h-[2rem] py-1 px-3 text-xs cursor-pointer shrink-0 justify-center">
                       + Upload Images (Multi)
                       <input type="file" id="entry-direct-upload" accept="image/*" multiple class="hidden" />
                     </label>
@@ -684,6 +710,18 @@ import BaseLayout from '../layouts/BaseLayout.astro';
                   <span id="fm-summary-pills" class="text-[11px] font-mono text-[var(--muted)] truncate"></span>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    id="fm-ai-autogen-btn"
+                    data-llm-only
+                    class="tool-btn h-7 px-2 sm:px-2.5 text-[11px] font-medium text-[var(--accent)] border-[var(--accent-soft)] bg-[var(--accent-tint)]/65 hover:border-[var(--accent)] shrink-0"
+                    title="AI Auto-Generate YAML frontmatter from this file's content (non-destructive diff review)"
+                    aria-label="AI Auto-Generate Frontmatter"
+                  >
+                    <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.3L19 10l-5.1 1.7L12 17l-1.9-5.3L5 10l5.1-1.7L12 3z"/></svg>
+                    <span class="hidden sm:inline">Auto-Generate</span>
+                    <span class="sm:hidden">AI</span>
+                  </button>
                   <div class="inline-flex items-center rounded-lg border border-[var(--line)] bg-[var(--card)]/70 p-0.5" role="tablist" aria-label="Frontmatter edit mode">
                     <button
                       type="button"
@@ -717,6 +755,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
                 </div>
               </summary>
               <div class="p-3.5 sm:p-4 border-t border-[var(--line)]">
+                <div id="fm-ai-proposal-host" class="mb-3 empty:hidden"></div>
                 <!-- Mode 1: Ordered Single-Column Questionnaire -->
                 <div id="fm-form-view" class="space-y-3">
                   <div id="fm-form-fields" class="flex flex-col space-y-3"></div>
@@ -823,16 +862,27 @@ import BaseLayout from '../layouts/BaseLayout.astro';
                       <span class="hidden sm:inline">AI</span>
                     </button>
 
+                    <label
+                      id="studio-quick-upload-img-btn"
+                      class="tool-btn h-[2.1rem] w-[2.1rem] px-0 sm:h-[1.85rem] sm:w-auto sm:px-2.5 border-[var(--line)] text-[var(--text)] cursor-pointer"
+                      title="Upload photo(s) straight into this note"
+                      aria-label="Upload photo into note"
+                    >
+                      <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7"/><line x1="16" y1="5" x2="22" y2="5"/><line x1="19" y1="2" x2="19" y2="8"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+                      <span class="hidden sm:inline">Upload</span>
+                      <input type="file" id="studio-quick-upload-input" accept="image/*" multiple class="hidden" />
+                    </label>
+
                     <button
                       type="button"
                       id="studio-image-ai-btn"
                       data-llm-only
-                      class="tool-btn h-[2.1rem] w-[2.1rem] px-0 sm:h-[1.85rem] sm:w-auto sm:px-2.5 border-[var(--line)] text-[var(--text)]"
+                      class="tool-btn h-[2.1rem] w-[2.1rem] px-0 sm:h-[1.85rem] sm:w-auto sm:px-2.5 border-[var(--line)] text-[var(--text)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
                       title="Write caption, record paragraph, or OCR from an image (uses LLM Settings Vision Pipeline)"
                       aria-label="Write from image with AI"
                     >
-                      <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-                      <span class="hidden sm:inline">Image</span>
+                      <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="16" height="16" rx="2"/><circle cx="8" cy="8.5" r="1.4"/><polyline points="19 14 14 9.5 4.5 19"/><path d="M20 2v4M18 4h4"/></svg>
+                      <span class="hidden sm:inline">Image AI</span>
                     </button>
 
                     <button
@@ -964,6 +1014,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
               </summary>
               <div id="entry-backlinks-list" class="p-3 border-t border-[var(--line)] flex flex-wrap gap-1.5"></div>
             </details>
+            </div>
 
             <details id="build-log-details" class="hidden card overflow-hidden">
               <summary class="px-4 py-2 bg-[var(--surface)] cursor-pointer text-xs font-mono text-[var(--muted)] flex items-center justify-between">
@@ -1104,11 +1155,15 @@ import BaseLayout from '../layouts/BaseLayout.astro';
                   <option value="sheets">Folder: sheets/</option>
                   <option value="uploads">Folder: uploads/</option>
                 </select>
-                <label class="btn btn-primary min-h-[2.3rem] sm:min-h-[2.2rem] py-1 px-3.5 text-xs cursor-pointer">
+                <label class="btn btn-primary min-h-[2.3rem] sm:min-h-[2.2rem] py-1 px-3.5 text-xs cursor-pointer whitespace-nowrap shrink-0">
                   + Upload Image
                   <input type="file" id="media-upload-input" accept="image/*" multiple class="hidden" />
                 </label>
               </div>
+            </div>
+
+            <div id="media-dropzone" class="rounded-2xl border-2 border-dashed border-[var(--line-strong)] bg-[var(--surface)]/45 px-4 py-3 text-center text-xs text-[var(--muted)] transition-colors hover:border-[var(--accent)] cursor-pointer">
+              Drag &amp; drop images here to upload into <strong id="media-dropzone-folder" class="text-[var(--ink)] font-mono">cats/</strong> — or use <strong>+ Upload Image</strong> above
             </div>
 
             <div class="flex flex-wrap items-center justify-between gap-2">
@@ -1119,15 +1174,24 @@ import BaseLayout from '../layouts/BaseLayout.astro';
                 <button type="button" class="media-filter pill-filter text-xs py-1 px-3" data-mf="uploads">Uploads</button>
                 <button type="button" class="media-filter pill-filter text-xs py-1 px-3" data-mf="projects">Projects</button>
               </div>
-              <select
-                id="media-sort"
-                aria-label="Sort media files"
-                class="rounded-lg border border-[var(--line)] bg-[var(--surface)] px-2.5 py-1 text-xs text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
-              >
-                <option value="newest">Newest</option>
-                <option value="name-asc">Name A → Z</option>
-                <option value="size-desc">Largest</option>
-              </select>
+              <div class="flex items-center gap-2 w-full sm:w-auto">
+                <input
+                  type="search"
+                  id="media-search"
+                  placeholder="Filter filename…"
+                  aria-label="Filter media by filename"
+                  class="flex-1 sm:w-44 min-w-0 rounded-lg border border-[var(--line)] bg-[var(--surface)] px-2.5 py-1.5 sm:py-1 text-base sm:text-xs text-[var(--ink)] placeholder:text-[var(--muted)] focus:border-[var(--accent)] focus:outline-none"
+                />
+                <select
+                  id="media-sort"
+                  aria-label="Sort media files"
+                  class="rounded-lg border border-[var(--line)] bg-[var(--surface)] px-2.5 py-1.5 sm:py-1 text-xs text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none shrink-0"
+                >
+                  <option value="newest">Newest</option>
+                  <option value="name-asc">Name A → Z</option>
+                  <option value="size-desc">Largest</option>
+                </select>
+              </div>
             </div>
 
             <p id="media-status" class="hidden text-xs font-medium text-[var(--accent)]"></p>
@@ -1489,6 +1553,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
                     <span class="rounded-md border border-[var(--line)] bg-[var(--card)] px-2 py-0.5">VLM → &lt;image_caption&gt;</span>
                     <span class="text-[var(--accent)]">→</span>
                     <span class="rounded-md border border-[var(--line)] bg-[var(--card)] px-2 py-0.5">Stage 03 LLM</span>
+                  </div>
+                  <div id="llm-vision-textonly-hint" class="hidden rounded-xl border border-amber-500/45 bg-amber-500/10 px-3 py-2 text-xs text-amber-800 dark:text-amber-200">
+                    Core LLM is text-only — enter your Auxiliary VLM Base URL below and click <strong>Save LLM Settings</strong> to enable image reading.
                   </div>
 
                   <!-- Row 1: Shared Endpoint Presets -->
@@ -2300,7 +2367,136 @@ import BaseLayout from '../layouts/BaseLayout.astro';
                     </details>
                   </div>
 
-                  <!-- Sub-panel B: Persistent Agent Memory -->
+                  <!-- Sub-panel B: Optional Cross-Encoder Reranker API (/v1/rerank, disabled by default) -->
+                  <div class="pt-4 border-t border-[var(--line)] space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <div class="flex flex-wrap items-center gap-2">
+                        <h3 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">🎯 Cross-Encoder Reranker API <span class="font-mono normal-case text-[10px]">(/v1/rerank)</span></h3>
+                        <span id="llm-rerank-status-pill" class="rounded-full border border-[var(--line-strong)] bg-[var(--surface)] px-2 py-0.5 text-[10px] font-mono text-[var(--muted)]">OFF · RRF Only</span>
+                      </div>
+                      <label class="inline-flex items-center gap-2 cursor-pointer select-none text-xs font-semibold text-[var(--ink)]">
+                        <input type="checkbox" id="llm-rerank-enabled" class="h-4 w-4 accent-[var(--accent)] cursor-pointer" />
+                        <span id="llm-rerank-toggle-label">OFF</span>
+                      </label>
+                    </div>
+                    <p class="text-[11px] text-[var(--muted)]">Optional Cohere / Jina / vLLM / llama.cpp-compatible rerank model to re-score top RRF candidates before prompt assembly. Disabled by default so local Palace-RAG works with zero extra VRAM.</p>
+
+                    <div id="llm-rerank-config-wrap" class="space-y-3 transition-opacity opacity-60">
+                      <div class="grid gap-2 sm:grid-cols-[minmax(0,1fr)_6.25rem_auto] items-end">
+                        <label class="block text-xs font-semibold text-[var(--ink)] min-w-0">
+                          Reranker Base URL
+                          <input
+                            type="url"
+                            id="llm-rerank-url"
+                            placeholder="Optional, e.g. http://100.78.147.70:18082/v1"
+                            class="mt-1 w-full rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] px-3 py-2 text-base sm:text-xs font-mono text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
+                          />
+                        </label>
+                        <label class="block text-xs font-semibold text-[var(--ink)]">
+                          Port
+                          <input
+                            type="number"
+                            id="llm-rerank-port"
+                            min="1"
+                            max="65535"
+                            placeholder="auto"
+                            class="mt-1 w-full rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] px-3 py-2 text-base sm:text-xs font-mono text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
+                          />
+                        </label>
+                        <button type="button" id="llm-rerank-probe-btn" class="btn btn-secondary min-h-[2.6rem] sm:min-h-[2.1rem] px-3 text-xs shrink-0 whitespace-nowrap" title="Probe Reranker endpoint (/v1/rerank)">
+                          ↻ Probe Reranker
+                        </button>
+                      </div>
+
+                      <div id="llm-rerank-probe-meta" class="text-[11px] text-[var(--muted)] font-mono">
+                        Set an OpenAI / Cohere / Jina-compatible rerank endpoint (e.g. bge-reranker-v2-m3) or leave OFF to use RRF (k=60).
+                      </div>
+
+                      <div class="grid gap-2.5 sm:grid-cols-2">
+                        <label class="block text-xs font-semibold text-[var(--ink)]">
+                          Detected / Selected Model
+                          <select
+                            id="llm-rerank-model-select"
+                            class="mt-1 w-full rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] px-3 py-2 text-base sm:text-xs font-mono text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
+                          >
+                            <option value="auto">auto (detect from /models)</option>
+                          </select>
+                        </label>
+                        <label class="block text-xs font-semibold text-[var(--ink)]">
+                          Custom Model Override
+                          <input
+                            type="text"
+                            id="llm-rerank-model"
+                            placeholder="auto (e.g. bge-reranker-v2-m3)"
+                            class="mt-1 w-full rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-base sm:text-xs font-mono text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
+                          />
+                        </label>
+                      </div>
+
+                      <details class="rounded-xl border border-[var(--line)] bg-[var(--surface)]/55 p-3 text-xs">
+                        <summary class="cursor-pointer font-semibold text-[var(--ink)] select-none">🔐 Bearer API Key <span id="llm-rerank-key-badge" class="font-mono font-normal text-[11px] text-[var(--muted)]">(none)</span></summary>
+                        <div class="mt-2.5 flex gap-1.5">
+                          <input
+                            type="password"
+                            id="llm-rerank-key"
+                            autocomplete="off"
+                            placeholder="Leave blank to keep / reuse primary"
+                            class="flex-1 min-w-0 rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2 text-base sm:text-xs font-mono text-[var(--ink)]"
+                          />
+                          <button type="button" id="llm-rerank-clear-key-btn" class="btn btn-ghost min-h-[2.4rem] sm:min-h-[2rem] px-2.5 text-xs text-red-500">Clear</button>
+                        </div>
+                      </details>
+
+                      <div class="grid gap-3 sm:grid-cols-2 text-xs">
+                        <label class="block space-y-1.5">
+                          <div class="flex justify-between font-semibold text-[var(--ink)]">
+                            <span>Top-N Kept After Rerank</span>
+                            <span id="llm-rerank-topn-val" class="font-mono text-[var(--accent)]">6</span>
+                          </div>
+                          <input type="range" id="llm-rerank-topn" min="2" max="15" step="1" value="6" class="w-full accent-[var(--accent)] cursor-pointer" />
+                        </label>
+                        <label class="block space-y-1.5">
+                          <div class="flex justify-between font-semibold text-[var(--ink)]">
+                            <span>Timeout (seconds)</span>
+                            <span id="llm-rerank-timeout-val" class="font-mono text-[var(--accent)]">15s</span>
+                          </div>
+                          <input type="range" id="llm-rerank-timeout" min="3" max="60" step="1" value="15" class="w-full accent-[var(--accent)] cursor-pointer" />
+                        </label>
+                      </div>
+
+                      <details class="rounded-xl border border-[var(--line-strong)] bg-[var(--surface)]/65 p-3.5 text-xs">
+                        <summary class="cursor-pointer font-semibold text-[var(--ink)] select-none">🧪 Test &amp; Tweak Reranker Live</summary>
+                        <div class="mt-3 space-y-2.5">
+                          <div class="flex flex-wrap items-center justify-between gap-2">
+                            <p class="text-[11px] text-[var(--muted)]">Calls <code class="font-mono">/v1/rerank</code> with your unsaved URL/model/key on sample documents.</p>
+                            <button type="button" id="rerank-test-run-btn" class="btn btn-primary min-h-[2.45rem] sm:min-h-[2.05rem] px-3.5 text-xs shrink-0">▶ Run Rerank Test</button>
+                          </div>
+                          <input
+                            type="text"
+                            id="rerank-test-query"
+                            value="How does Purrfolio isolate private drafts from public search?"
+                            class="w-full min-w-0 rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2 text-base sm:text-xs font-mono text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
+                          />
+                          <textarea
+                            id="rerank-test-docs"
+                            rows="3"
+                            class="w-full min-w-0 rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2 text-base sm:text-xs font-mono text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
+                          >Classical guitar Prelude in C minor practice notes.
+SQLite FTS5 enforces WHERE visibility = 'public' so drafts never leak.
+Protoplanetary disk simulation for HD 163296 using RADMC-3D.</textarea>
+                          <div id="rerank-test-result" class="hidden space-y-2 pt-2 border-t border-[var(--line)] text-xs min-w-0">
+                            <div class="flex flex-wrap items-center gap-2 font-mono text-[11px]">
+                              <span id="rerank-test-badge" class="rounded-full px-2 py-0.5 font-bold border">—</span>
+                              <span id="rerank-test-meta" class="rounded-full border border-[var(--line)] bg-[var(--card)] px-2 py-0.5 text-[var(--muted)]">—</span>
+                            </div>
+                            <pre id="rerank-test-output" class="max-w-full rounded-xl border border-[var(--line)] bg-[var(--card)] p-3 font-mono text-[11px] leading-relaxed text-[var(--text)] max-h-52 overflow-auto whitespace-pre-wrap break-words"></pre>
+                          </div>
+                        </div>
+                      </details>
+                    </div>
+                  </div>
+
+                  <!-- Sub-panel C: Persistent Agent Memory -->
                   <div class="pt-4 border-t border-[var(--line)] space-y-3">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                       <h3 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">🧠 Persistent Agent Memory</h3>
@@ -3380,24 +3576,24 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           </button>
         </div>
 
-        <!-- Side Tools: /btw & Image AI -->
+        <!-- Side Tools: /btw & Image AI (matched 2-line left-aligned card style) -->
         <div class="grid grid-cols-2 gap-2 text-xs">
-          <button type="button" id="studio-ai-sheet-btw" class="btn btn-secondary min-h-[2.4rem] px-3 text-xs justify-center text-center rounded-lg whitespace-nowrap">
-            <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></svg>
-            <span>Quick Discuss</span>
+          <button type="button" id="studio-ai-sheet-btw" class="min-h-[2.85rem] px-3 py-2 rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] hover:border-[var(--accent)] text-left cursor-pointer transition-colors">
+            <div class="font-semibold text-[var(--ink)]">💬 Quick Discuss</div>
+            <div class="text-[10.5px] text-[var(--muted)]">Ephemeral /btw side chat</div>
           </button>
-          <button type="button" id="studio-ai-sheet-image" class="btn btn-secondary min-h-[2.4rem] px-3 text-xs justify-center text-center rounded-lg whitespace-nowrap">
-            <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-            <span>Write from Image</span>
+          <button type="button" id="studio-ai-sheet-image" class="min-h-[2.85rem] px-3 py-2 rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] hover:border-[var(--accent)] text-left cursor-pointer transition-colors">
+            <div class="font-semibold text-[var(--ink)]">📷 Write from Image</div>
+            <div class="text-[10.5px] text-[var(--muted)]">Caption, paragraph or OCR</div>
           </button>
         </div>
 
         <div class="flex items-center justify-between gap-2 pt-2 border-t border-[var(--line)] text-xs">
-          <button type="button" id="studio-ai-sheet-speak" class="btn btn-secondary min-h-[2.3rem] sm:min-h-[2rem] px-3 text-xs rounded-lg whitespace-nowrap">
+          <button type="button" id="studio-ai-sheet-speak" class="btn btn-secondary min-h-[2.3rem] sm:min-h-[2rem] px-3 text-xs rounded-xl whitespace-nowrap">
             <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" /><path d="M19 10v2a7 7 0 0 1-14 0v-2" /><line x1="12" x2="12" y1="19" y2="22" /></svg>
             <span>Dictate Here</span>
           </button>
-          <button type="button" id="studio-ai-sheet-noir" class="btn btn-secondary min-h-[2.3rem] sm:min-h-[2rem] px-3 text-xs rounded-lg whitespace-nowrap">
+          <button type="button" id="studio-ai-sheet-noir" class="btn btn-secondary min-h-[2.3rem] sm:min-h-[2rem] px-3 text-xs rounded-xl whitespace-nowrap">
             <span>Open in Noir Chat ↗</span>
           </button>
         </div>
@@ -3466,45 +3662,101 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     </div>
   </div>
 
-  <!-- Track E2: Persistent Noir Memory Modal (Transparent, Human-Editable Preferences) -->
+  <!-- Track E2 + ADR-009: Noir Memory Palace Modal (Rooms & Loci · Sleep Consolidation · Typed Memories) -->
   <div
     id="studio-memory-modal"
     class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/55 backdrop-blur-xs p-0 sm:p-4 no-print"
     role="dialog"
     aria-modal="true"
-    aria-label="Noir Persistent Memory"
+    aria-label="Noir Memory Palace"
   >
     <div
-      class="w-full sm:max-w-lg max-h-[85vh] card rounded-b-none sm:rounded-2xl flex flex-col overflow-hidden shadow-[var(--shadow-lg)] border-[var(--line-strong)]"
+      class="w-full sm:max-w-2xl max-h-[88vh] card rounded-b-none sm:rounded-2xl flex flex-col overflow-hidden shadow-[var(--shadow-lg)] border-[var(--line-strong)]"
       style="padding-bottom: max(0.75rem, env(safe-area-inset-bottom));"
     >
       <div class="px-4 py-3 border-b border-[var(--line)] bg-[var(--surface)]/80 flex items-center justify-between gap-2 shrink-0">
         <div>
-          <p class="eyebrow">Track E · Persistent Preferences</p>
-          <h3 class="text-base sm:text-lg font-semibold text-[var(--ink)]">🧠 Noir Persistent Memory</h3>
+          <p class="eyebrow">ADR-009 · Spatial SQLite RAG</p>
+          <h3 class="text-base sm:text-lg font-semibold text-[var(--ink)]">🏛 Noir Memory Palace</h3>
         </div>
-        <button type="button" id="memory-close-btn" class="btn btn-ghost min-h-[2.1rem] px-2 text-sm" aria-label="Close Memory">✕</button>
+        <div class="flex items-center gap-1.5">
+          <a href="/graph/?palace=1" class="btn btn-secondary min-h-[2rem] py-0.5 px-2.5 text-[11px] font-mono">Palace Map ↗</a>
+          <button type="button" id="memory-close-btn" class="btn btn-ghost min-h-[2.1rem] px-2 text-sm" aria-label="Close Memory Palace">✕</button>
+        </div>
       </div>
-      <div class="p-4 space-y-3 flex-1 min-h-0 overflow-y-auto text-xs">
-        <p class="text-[var(--muted)] leading-relaxed">
-          Noir injects these preferences into every Co-Work, AI Assist, and Crystallizer session. Add your writing tone, bilingual rules, or active goals — delete any item anytime.
-        </p>
-        <form id="memory-add-form" class="flex flex-col sm:flex-row gap-2">
-          <select id="memory-cat-sel" aria-label="Memory category" class="rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] px-2.5 py-2 text-base sm:text-xs text-[var(--ink)]">
-            <option value="style">Style</option>
-            <option value="goal">Goal</option>
-            <option value="workflow">Workflow</option>
-            <option value="personal">Personal</option>
-          </select>
-          <input
-            type="text"
-            id="memory-text-input"
-            placeholder="e.g. Always keep diaries warm & bilingual (EN + 繁體中文)…"
-            class="flex-1 min-w-0 rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] px-3 py-2 text-base sm:text-xs text-[var(--ink)] placeholder:text-[var(--muted)] focus:border-[var(--accent)] focus:outline-none"
-          />
-          <button type="submit" class="btn btn-primary min-h-[2.6rem] sm:min-h-[2.1rem] px-3.5 text-xs shrink-0">+ Save</button>
-        </form>
-        <div id="memory-list" class="space-y-2"></div>
+
+      <!-- 3-Tab Switcher -->
+      <div class="px-4 pt-2.5 pb-2 border-b border-[var(--line)] bg-[var(--surface)]/40 flex flex-nowrap overflow-x-auto no-scrollbar gap-1.5 shrink-0" role="tablist" aria-label="Memory Palace sections">
+        <button type="button" role="tab" data-palace-tab="rooms" aria-selected="true" class="btn btn-primary min-h-[2.1rem] px-2.5 sm:px-3 py-1 text-[11px] sm:text-xs whitespace-nowrap shrink-0">🏛 Rooms</button>
+        <button type="button" role="tab" data-palace-tab="consolidate" aria-selected="false" class="btn btn-secondary min-h-[2.1rem] px-2.5 sm:px-3 py-1 text-[11px] sm:text-xs inline-flex items-center gap-1 whitespace-nowrap shrink-0">
+          <span>🌙 Consolidate</span>
+          <span id="palace-pending-pill" class="hidden rounded-full bg-amber-500/20 text-amber-600 dark:text-amber-300 border border-amber-500/35 px-1.5 text-[10px] font-mono font-bold">0</span>
+        </button>
+        <button type="button" role="tab" data-palace-tab="memories" aria-selected="false" class="btn btn-secondary min-h-[2.1rem] px-2.5 sm:px-3 py-1 text-[11px] sm:text-xs whitespace-nowrap shrink-0">🧠 Memories</button>
+      </div>
+
+      <div class="p-4 flex-1 min-h-0 overflow-y-auto text-xs space-y-3">
+        <!-- Tab 1: Rooms & Loci -->
+        <div id="palace-panel-rooms" class="space-y-3">
+          <div id="palace-stats-bar" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+          <div id="palace-rooms-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+          <details id="palace-add-room-det" class="rounded-xl border border-[var(--line)] bg-[var(--surface)]/60 p-3">
+            <summary class="cursor-pointer font-medium text-[var(--ink)] text-xs">+ Add or Edit Room</summary>
+            <form id="palace-room-form" class="mt-2.5 grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <input type="text" id="palace-room-id" placeholder="room-id (e.g. audio-lab)" required class="rounded-xl border border-[var(--line-strong)] bg-[var(--card)] px-2.5 py-2 text-base sm:text-xs text-[var(--ink)]" />
+              <input type="text" id="palace-room-title" placeholder="Room title" required class="rounded-xl border border-[var(--line-strong)] bg-[var(--card)] px-2.5 py-2 text-base sm:text-xs text-[var(--ink)]" />
+              <div class="flex gap-2">
+                <input type="text" id="palace-room-icon" placeholder="Icon" value="🏛" class="w-16 rounded-xl border border-[var(--line-strong)] bg-[var(--card)] px-2.5 py-2 text-base sm:text-xs text-center text-[var(--ink)]" />
+                <input type="color" id="palace-room-color" value="#14b8a6" aria-label="Room color" class="h-[2.3rem] w-14 rounded-xl border border-[var(--line-strong)] bg-[var(--card)] p-0.5 cursor-pointer" />
+                <select id="palace-room-wing" aria-label="Room visibility wing" class="flex-1 rounded-xl border border-[var(--line-strong)] bg-[var(--card)] px-2 py-2 text-base sm:text-xs text-[var(--ink)]">
+                  <option value="public">Public Wing</option>
+                  <option value="private">Private Wing</option>
+                </select>
+              </div>
+              <input type="text" id="palace-room-keywords" placeholder="keywords (comma-separated, EN/中文)" class="rounded-xl border border-[var(--line-strong)] bg-[var(--card)] px-2.5 py-2 text-base sm:text-xs text-[var(--ink)]" />
+              <input type="text" id="palace-room-summary" placeholder="Short room summary" class="sm:col-span-2 rounded-xl border border-[var(--line-strong)] bg-[var(--card)] px-2.5 py-2 text-base sm:text-xs text-[var(--ink)]" />
+              <div class="sm:col-span-2 flex justify-end">
+                <button type="submit" class="btn btn-primary min-h-[2.2rem] px-3.5 text-xs">Save Room</button>
+              </div>
+            </form>
+          </details>
+        </div>
+
+        <!-- Tab 2: Sleep Consolidation Queue -->
+        <div id="palace-panel-consolidate" class="hidden space-y-3">
+          <div id="palace-spark-whisper" class="hidden rounded-xl border border-amber-500/35 bg-amber-500/10 px-3 py-2 text-[11px] text-amber-700 dark:text-amber-300"></div>
+          <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface)]/70 p-3">
+            <div class="min-w-0">
+              <p class="font-medium text-[var(--ink)]">Manual Sleep Consolidation</p>
+              <p class="text-[11px] text-[var(--muted)] mt-0.5">Clusters ungrouped sparks, flags expired goals (&gt;30d), and suggests missing wikilinks. Proposals never edit files without your 1-tap approval.</p>
+            </div>
+            <button type="button" id="palace-run-consolidate-btn" class="btn btn-primary min-h-[2.3rem] px-3.5 text-xs shrink-0">🌙 Run Sleep Consolidation</button>
+          </div>
+          <div id="palace-proposals-list" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Tab 3: Typed Memories (noir-memory.json) -->
+        <div id="palace-panel-memories" class="hidden space-y-3">
+          <p class="text-[var(--muted)] leading-relaxed">
+            Noir injects these preferences into every Co-Work, AI Assist, and Crystallizer session. Add your writing tone, bilingual rules, or active goals — delete any item anytime.
+          </p>
+          <form id="memory-add-form" class="flex flex-col sm:flex-row gap-2">
+            <select id="memory-cat-sel" aria-label="Memory category" class="rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] px-2.5 py-2 text-base sm:text-xs text-[var(--ink)]">
+              <option value="style">Style</option>
+              <option value="goal">Goal</option>
+              <option value="workflow">Workflow</option>
+              <option value="personal">Personal</option>
+            </select>
+            <input
+              type="text"
+              id="memory-text-input"
+              placeholder="e.g. Always keep diaries warm & bilingual (EN + 繁體中文)…"
+              class="flex-1 min-w-0 rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] px-3 py-2 text-base sm:text-xs text-[var(--ink)] placeholder:text-[var(--muted)] focus:border-[var(--accent)] focus:outline-none"
+            />
+            <button type="submit" class="btn btn-primary min-h-[2.6rem] sm:min-h-[2.1rem] px-3.5 text-xs shrink-0">+ Save</button>
+          </form>
+          <div id="memory-list" class="space-y-2"></div>
+        </div>
       </div>
     </div>
   </div>
@@ -3588,16 +3840,16 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   >
     <div class="grid grid-cols-[repeat(5,minmax(0,1fr))] items-stretch max-w-lg mx-auto px-2 py-1 gap-1">
       <button type="button" id="sdock-notes" class="group w-full min-w-0 flex flex-col items-center justify-center min-h-[50px] py-1 rounded-xl text-[10px] leading-none gap-1 cursor-pointer transition-colors">
-        <span class="flex items-center justify-center h-7 w-12 rounded-full text-[var(--muted)] group-hover:bg-[var(--surface)] group-hover:text-[var(--ink)] transition-colors">
-          <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        <span data-sdock-pill class="flex items-center justify-center h-7 w-12 rounded-full text-[var(--muted)] group-hover:bg-[var(--surface)] group-hover:text-[var(--ink)] transition-colors">
+          <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>
         </span>
-        <span class="text-[var(--muted)] font-medium">Notes</span>
+        <span data-sdock-label class="text-[var(--muted)] font-medium">Notes</span>
       </button>
       <button type="button" id="sdock-sparks" class="group w-full min-w-0 flex flex-col items-center justify-center min-h-[50px] py-1 rounded-xl text-[10px] leading-none gap-1 cursor-pointer transition-colors">
-        <span class="flex items-center justify-center h-7 w-12 rounded-full text-[var(--muted)] group-hover:bg-[var(--surface)] group-hover:text-[var(--ink)] transition-colors">
+        <span data-sdock-pill class="flex items-center justify-center h-7 w-12 rounded-full text-[var(--muted)] group-hover:bg-[var(--surface)] group-hover:text-[var(--ink)] transition-colors">
           <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
         </span>
-        <span class="text-[var(--muted)] font-medium">Sparks</span>
+        <span data-sdock-label class="text-[var(--muted)] font-medium">Sparks</span>
       </button>
       <button type="button" id="sdock-capture" class="group w-full min-w-0 flex flex-col items-center justify-center min-h-[50px] py-1 rounded-xl bg-transparent text-[10px] leading-none gap-1 cursor-pointer transition-colors" aria-label="Quick Capture">
         <span class="flex items-center justify-center h-7 w-12 rounded-full bg-[var(--accent)] text-white dark:text-[#141413] shadow-xs transition-transform group-active:scale-95">
@@ -3606,14 +3858,14 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         <span class="text-[var(--accent)] font-semibold">Capture</span>
       </button>
       <button type="button" id="sdock-media" class="group w-full min-w-0 flex flex-col items-center justify-center min-h-[50px] py-1 rounded-xl text-[10px] leading-none gap-1 cursor-pointer transition-colors">
-        <span class="flex items-center justify-center h-7 w-12 rounded-full text-[var(--muted)] group-hover:bg-[var(--surface)] group-hover:text-[var(--ink)] transition-colors">
+        <span data-sdock-pill class="flex items-center justify-center h-7 w-12 rounded-full text-[var(--muted)] group-hover:bg-[var(--surface)] group-hover:text-[var(--ink)] transition-colors">
           <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
         </span>
-        <span class="text-[var(--muted)] font-medium">Media</span>
+        <span data-sdock-label class="text-[var(--muted)] font-medium">Media</span>
       </button>
       <button type="button" id="sdock-publish" class="group relative w-full min-w-0 flex flex-col items-center justify-center min-h-[50px] py-1 rounded-xl text-[10px] leading-none gap-1 cursor-pointer transition-colors">
         <span class="relative flex items-center justify-center h-7 w-12 rounded-full text-[var(--muted)] group-hover:bg-[var(--surface)] group-hover:text-[var(--ink)] transition-colors">
-          <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
           <span id="studio-pending-badge" class="hidden absolute -top-0.5 right-0 min-w-[1rem] h-4 px-1 rounded-full bg-[var(--accent)] text-white dark:text-[#141413] text-[9px] font-mono font-bold leading-4 text-center">0</span>
         </span>
         <span class="text-[var(--muted)] font-medium">Queue</span>
@@ -3699,9 +3951,10 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         <div id="qc-photo-result" class="hidden space-y-2 rounded-xl border border-[var(--line)] bg-[var(--surface)]/55 p-3 text-xs">
           <img id="qc-photo-preview" alt="Uploaded preview" class="w-full max-h-48 object-contain rounded-lg bg-[var(--card)] border border-[var(--line)]" />
           <div class="flex flex-wrap gap-2">
+            <button type="button" id="qc-photo-insert-note" class="hidden tool-btn tool-btn-primary w-full h-10 text-xs justify-center">+ Insert in Active Note</button>
             <button type="button" id="qc-photo-copy-md" class="tool-btn flex-1 h-10 text-xs">Copy Markdown</button>
             <button type="button" id="qc-photo-open-media" class="tool-btn flex-1 h-10 text-xs">Open Media</button>
-            <button type="button" id="qc-photo-ai-write" data-llm-only class="tool-btn tool-btn-primary w-full h-10 text-xs">
+            <button type="button" id="qc-photo-ai-write" data-llm-only class="tool-btn w-full h-10 text-xs text-[var(--accent)] border-[var(--accent-soft)]">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.3L19 10l-5.1 1.7L12 17l-1.9-5.3L5 10l5.1-1.7L12 3z"/></svg>
               <span>AI Write from Photo (Vision Pipeline)</span>
             </button>
@@ -3733,6 +3986,16 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         <button type="button" id="pq-publish-all-btn" class="btn btn-primary min-h-[2.6rem] px-4 text-xs">🚀 Publish All Live</button>
       </div>
     </div>
+  </div>
+  <!-- Floating Non-Blocking Studio Action Toast -->
+  <div
+    id="studio-toast"
+    role="status"
+    aria-live="polite"
+    class="pointer-events-none fixed right-3 sm:right-5 bottom-[5.25rem] lg:bottom-5 z-50 max-w-[min(22rem,calc(100vw-1.5rem))] translate-y-2 opacity-0 transition-all duration-200 rounded-xl border border-[var(--line-strong)] bg-[var(--card)]/95 backdrop-blur-md px-3.5 py-2.5 shadow-[var(--shadow-lg)] flex items-center gap-2 text-xs font-medium text-[var(--ink)] no-print"
+  >
+    <span id="studio-toast-icon" class="shrink-0 inline-flex items-center justify-center"></span>
+    <span id="studio-toast-text" class="min-w-0 leading-snug"></span>
   </div>
 </BaseLayout>
 
@@ -3890,11 +4153,191 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   let hasUnpublishedChanges = false;
   let isAutosaving = false;
   let deviceTrusted = false;
+  let lastDirtyState = false;
+  let toastTimer: number | null = null;
+  let saveFlashTimer: number | null = null;
+  let publishFlashTimer: number | null = null;
+  let saveBtnState: 'clean' | 'dirty' | 'saving' | 'saved' | 'error' = 'clean';
 
-  function setStatus(msg: string, isErr = false) {
+  const STUDIO_ICONS = {
+    plus: '<line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" />',
+    probe: '<circle cx="11" cy="11" r="7" /><line x1="21" y1="21" x2="16.65" y2="16.65" />',
+    save: '<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" /><polyline points="17 21 17 13 7 13 7 21" /><polyline points="7 3 7 8 15 8" /></svg>',
+    check: '<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>',
+    spinner: '<svg class="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" opacity="0.25"/><path d="M21 12a9 9 0 0 0-9-9"/></svg>',
+    warn: '<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+    rocket: '<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z" /><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z" /><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0" /><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5" /></svg>',
+    unpublish: '<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" /><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" /><line x1="1" y1="1" x2="23" y2="23" /></svg>',
+  };
+
+  function formatHHMM(d = new Date()): string {
+    return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+  }
+
+  function showStudioToast(message: string, kind: 'success' | 'working' | 'error' | 'info' = 'success', durationMs = 2800) {
+    const toast = document.getElementById('studio-toast');
+    const icon = document.getElementById('studio-toast-icon');
+    const text = document.getElementById('studio-toast-text');
+    if (!toast || !icon || !text) return;
+    if (toastTimer !== null) {
+      window.clearTimeout(toastTimer);
+      toastTimer = null;
+    }
+    text.textContent = kind === 'success' ? message.replace(/\s*✓\s*$/g, '') : message;
+    toast.classList.remove('border-[var(--ok)]/50', 'border-[var(--accent)]/50', 'border-red-500/50', 'border-[var(--line-strong)]', 'opacity-0', 'translate-y-2');
+    if (kind === 'success') {
+      toast.classList.add('border-[var(--ok)]/50');
+      icon.className = 'shrink-0 inline-flex items-center justify-center text-[var(--ok)]';
+      icon.innerHTML = STUDIO_ICONS.check;
+    } else if (kind === 'working') {
+      toast.classList.add('border-[var(--accent)]/50');
+      icon.className = 'shrink-0 inline-flex items-center justify-center text-[var(--accent)]';
+      icon.innerHTML = STUDIO_ICONS.spinner;
+    } else if (kind === 'error') {
+      toast.classList.add('border-red-500/50');
+      icon.className = 'shrink-0 inline-flex items-center justify-center text-red-600 dark:text-red-400';
+      icon.innerHTML = STUDIO_ICONS.warn;
+    } else {
+      toast.classList.add('border-[var(--line-strong)]');
+      icon.className = 'shrink-0 inline-flex items-center justify-center text-[var(--accent)] text-xs font-bold';
+      icon.textContent = 'ℹ';
+    }
+    toast.classList.add('opacity-100', 'translate-y-0');
+    const ms = kind === 'working' ? 30000 : durationMs;
+    toastTimer = window.setTimeout(() => {
+      toastTimer = null;
+      toast.classList.remove('opacity-100', 'translate-y-0');
+      toast.classList.add('opacity-0', 'translate-y-2');
+    }, ms);
+  }
+
+  function setStatus(msg: string, toneOrErr: boolean | 'ok' | 'working' | 'warn' | 'error' | 'idle' = false) {
     if (!statusEl) return;
+    if (!msg) {
+      statusEl.textContent = '';
+      statusEl.className = 'hidden';
+      return;
+    }
+    let tone: 'ok' | 'working' | 'warn' | 'error' | 'idle' = 'idle';
+    if (typeof toneOrErr === 'string') {
+      tone = toneOrErr;
+    } else if (toneOrErr) {
+      tone = 'error';
+    } else if (msg.includes('✓')) {
+      tone = 'ok';
+    } else if (msg.endsWith('…')) {
+      tone = 'working';
+    } else if (/unsaved/i.test(msg)) {
+      tone = 'warn';
+    }
     statusEl.textContent = msg;
-    statusEl.style.color = isErr ? '#dc2626' : 'var(--muted)';
+    statusEl.style.color = '';
+    statusEl.className = 'inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-medium shrink-0 transition-colors ';
+    if (tone === 'ok') {
+      statusEl.className += 'border-[var(--ok)]/40 bg-[var(--ok-tint)] text-[var(--ok)]';
+    } else if (tone === 'working') {
+      statusEl.className += 'border-[var(--accent-soft)] bg-[var(--accent-tint)] text-[var(--accent)]';
+    } else if (tone === 'warn') {
+      statusEl.className += 'border-amber-500/45 bg-amber-500/12 text-amber-700 dark:text-amber-300';
+    } else if (tone === 'error') {
+      statusEl.className += 'border-red-500/45 bg-red-500/12 text-red-700 dark:text-red-300';
+    } else {
+      statusEl.className += 'border-[var(--line)] bg-[var(--surface)] text-[var(--muted)]';
+    }
+  }
+
+  function setSaveButtonState(state: 'clean' | 'dirty' | 'saving' | 'saved' | 'error') {
+    if (!saveBtn) return;
+    if (state !== 'saved' && saveFlashTimer !== null) {
+      window.clearTimeout(saveFlashTimer);
+      saveFlashTimer = null;
+    }
+    saveBtnState = state;
+    saveBtn.dataset.saveState = state;
+    const iconEl = document.getElementById('studio-save-icon');
+    const dotEl = document.getElementById('studio-save-dot');
+    const lblEl = document.getElementById('studio-save-label');
+    const base = 'tool-btn relative w-[2.35rem] px-0 lg:w-auto lg:px-2.5 transition-colors ';
+    if (state === 'dirty') {
+      saveBtn.className = base + 'border-[var(--accent)] bg-[var(--accent-tint)]/55 text-[var(--accent)]';
+      if (iconEl) iconEl.innerHTML = STUDIO_ICONS.save;
+      dotEl?.classList.remove('hidden');
+      if (lblEl) lblEl.textContent = 'Save';
+      saveBtn.disabled = !currentPath;
+      saveBtn.title = 'Unsaved changes — click to Save (Ctrl/Cmd+S)';
+    } else if (state === 'saving') {
+      saveBtn.className = base + 'border-[var(--accent-soft)] bg-[var(--accent-tint)]/40 text-[var(--accent)]';
+      if (iconEl) iconEl.innerHTML = STUDIO_ICONS.spinner;
+      dotEl?.classList.add('hidden');
+      if (lblEl) lblEl.textContent = 'Saving…';
+      saveBtn.disabled = true;
+      saveBtn.title = 'Saving snapshot to disk…';
+    } else if (state === 'saved') {
+      saveBtn.className = base + 'border-[var(--ok)]/60 bg-[var(--ok-tint)] text-[var(--ok)]';
+      if (iconEl) iconEl.innerHTML = STUDIO_ICONS.check;
+      dotEl?.classList.add('hidden');
+      if (lblEl) lblEl.textContent = 'Saved';
+      saveBtn.disabled = !currentPath;
+      saveBtn.title = 'Saved to disk & Git snapshot';
+      if (saveFlashTimer !== null) window.clearTimeout(saveFlashTimer);
+      saveFlashTimer = window.setTimeout(() => {
+        saveFlashTimer = null;
+        if (saveBtnState === 'saved') {
+          const curDirty = Boolean(currentPath && serializeDocument().trim() !== savedBaselineDoc.trim());
+          setSaveButtonState(curDirty ? 'dirty' : 'clean');
+        }
+      }, 2600);
+    } else if (state === 'error') {
+      saveBtn.className = base + 'border-red-500/60 bg-red-500/12 text-red-700 dark:text-red-300';
+      if (iconEl) iconEl.innerHTML = STUDIO_ICONS.warn;
+      dotEl?.classList.add('hidden');
+      if (lblEl) lblEl.textContent = 'Retry Save';
+      saveBtn.disabled = !currentPath;
+      saveBtn.title = 'Last save failed — click to retry';
+    } else {
+      saveBtn.className = base;
+      if (iconEl) iconEl.innerHTML = currentPath ? STUDIO_ICONS.check : STUDIO_ICONS.save;
+      dotEl?.classList.add('hidden');
+      if (lblEl) lblEl.textContent = currentPath ? 'Saved' : 'Save';
+      saveBtn.disabled = !currentPath;
+      saveBtn.title = currentPath ? 'All changes saved to disk (Ctrl/Cmd+S to snapshot again)' : 'Save Snapshot to Disk & Git (Ctrl/Cmd+S)';
+    }
+  }
+
+  function setPublishButtonState(state: 'idle' | 'publishing' | 'published' | 'error') {
+    if (!publishBtn) return;
+    if (state !== 'published' && publishFlashTimer !== null) {
+      window.clearTimeout(publishFlashTimer);
+      publishFlashTimer = null;
+    }
+    const iconEl = document.getElementById('studio-publish-icon');
+    const lblEl = document.getElementById('studio-publish-label');
+    const base = 'tool-btn w-[2.35rem] px-0 lg:w-auto lg:px-3 transition-colors ';
+    if (state === 'publishing') {
+      publishBtn.className = base + 'tool-btn-primary opacity-90';
+      if (iconEl) iconEl.innerHTML = STUDIO_ICONS.spinner;
+      if (lblEl) lblEl.textContent = 'Publishing…';
+      publishBtn.disabled = true;
+    } else if (state === 'published') {
+      publishBtn.className = base + 'border-[var(--ok)] bg-[var(--ok)] text-white dark:text-[#141413]';
+      if (iconEl) iconEl.innerHTML = STUDIO_ICONS.check;
+      if (lblEl) lblEl.textContent = 'Published';
+      publishBtn.disabled = false;
+      publishFlashTimer = window.setTimeout(() => {
+        publishFlashTimer = null;
+        setPublishButtonState('idle');
+      }, 3000);
+    } else if (state === 'error') {
+      publishBtn.className = base + 'border-red-500 bg-red-600 text-white';
+      if (iconEl) iconEl.innerHTML = STUDIO_ICONS.warn;
+      if (lblEl) lblEl.textContent = 'Retry';
+      publishBtn.disabled = false;
+    } else {
+      publishBtn.className = base + 'tool-btn-primary';
+      if (iconEl) iconEl.innerHTML = STUDIO_ICONS.rocket;
+      if (lblEl) lblEl.textContent = 'Publish';
+      publishBtn.disabled = !(currentPath || hasUnpublishedChanges);
+    }
   }
 
   function escapeHtml(s: string) {
@@ -3941,56 +4384,154 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     setStatus('Replaced active cell ✓');
   });
 
-  const SECTION_META: Record<string, { label: string; desc: string; route: string; newLabel: string }> = {
+  const CONTENT_COLLECTIONS = new Set(['notes', 'projects', 'cats', 'sheets']);
+  const lastPathByNav: Record<string, string> = {};
+
+  function collectionOfPath(relPath: string): string {
+    const m = String(relPath || '').match(/^src\/content\/([^/]+)\//);
+    return m && CONTENT_COLLECTIONS.has(m[1]) ? m[1] : '';
+  }
+
+  interface SectionMetaItem {
+    label: string;
+    desc: string;
+    route: string;
+    newLabel: string;
+    shortNew: string;
+    listLabel?: string;
+    editorLabel?: string;
+    searchPlaceholder?: string;
+    askPlaceholder: string;
+    emptyTitle?: string;
+    emptyHint?: string;
+  }
+
+  const SECTION_META: Record<string, SectionMetaItem> = {
     sparks: {
       label: '⚡ Sparks Inbox',
       desc: 'Step 1 · Capture fleeting thoughts by day — later let your AI assistant merge or summarize them into published ✎ Notes.',
       route: '/notes/',
       newLabel: '⚡ Quick Spark',
+      shortNew: 'New Spark',
+      askPlaceholder: 'Ask Noir to organize or summarize your sparks…',
     },
     notes: {
       label: '✎ Notes & Logs',
       desc: 'Published articles, movie/book notes, diaries & AI build logs — can be created directly or summarized from ⚡ Sparks.',
       route: '/notes/',
       newLabel: '+ New Note',
+      shortNew: 'New Note',
+      listLabel: '☰ Notes List',
+      editorLabel: '✎ Note Editor',
+      searchPlaceholder: 'Search notes, tags, slug…',
+      askPlaceholder: 'Ask Noir to update this note…',
+      emptyTitle: 'No Notes yet',
+      emptyHint: 'Create your first note, diary entry, or build log to start writing in this category.',
     },
     projects: {
       label: '◆ Projects & Case Studies',
       desc: 'Portfolio case studies shown on /work/ and Home — attach thumbnails from ▣ Media & highlight in ▶ Slideshow.',
       route: '/work/',
       newLabel: '+ New Project',
+      shortNew: 'New Project',
+      listLabel: '☰ Projects List',
+      editorLabel: '◆ Project Editor',
+      searchPlaceholder: 'Search projects, tech, slug…',
+      askPlaceholder: 'Ask Noir to refine a project case study…',
+      emptyTitle: 'No Projects yet',
+      emptyHint: 'Add your first portfolio project or case study to start editing here.',
     },
     cats: {
       label: '🐾 Cat Albums',
       desc: 'Photo gallery entries — each entry links a cat photo from ▣ Media with a title, album, and caption.',
       route: '/collections/cats/',
       newLabel: '+ Upload Cat Photo',
+      shortNew: 'Upload Cat',
+      listLabel: '☰ Cats List',
+      editorLabel: '🐾 Cat Editor',
+      searchPlaceholder: 'Search cat albums, captions…',
+      askPlaceholder: 'Ask Noir to draft a cat caption or album entry…',
+      emptyTitle: 'No Cat Albums yet',
+      emptyHint: 'Upload your first cat photo album to start editing in this category.',
     },
     sheets: {
       label: '♪ Music Sheets',
       desc: 'Multi-page scanned sheet music — each piece combines ordered page images from ▣ Media with tuning & difficulty.',
       route: '/collections/sheets/',
       newLabel: '+ Upload Music Sheet',
+      shortNew: 'Upload Sheet',
+      listLabel: '☰ Sheets List',
+      editorLabel: '♪ Sheet Editor',
+      searchPlaceholder: 'Search music sheets, tuning…',
+      askPlaceholder: 'Ask Noir to update music sheet metadata…',
+      emptyTitle: 'No Music Sheets yet',
+      emptyHint: 'Upload your first sheet music entry to organize pages and tuning details here.',
     },
     media: {
       label: '▣ Media Library',
       desc: 'Shared image vault used across Notes, Projects, Cat Albums, Music Sheets, and the Home Cover Slideshow.',
       route: '/collections/',
       newLabel: '+ Upload Image',
+      shortNew: 'Upload Image',
+      askPlaceholder: 'Ask Noir about images or media organization…',
     },
     slideshow: {
       label: '▶ Cover Slideshow',
       desc: 'Hero showcase carousel on your Home page — picks visuals from ▣ Media and links visitors to Projects or Notes.',
       route: '/',
       newLabel: '+ Add Slide from Media',
+      shortNew: 'Add Slide',
+      askPlaceholder: 'Ask Noir to improve homepage hero slide captions…',
     },
     llm: {
       label: '🤖 Agent LLM Settings',
       desc: 'Configure OpenAI-compatible LLM entrypoints, probe Vision/Tools/Reasoning capabilities, and tune effort & sampling live.',
       route: '/engineering/',
       newLabel: '🔍 Probe LLM',
+      shortNew: 'Probe LLM',
+      askPlaceholder: 'Shorten my homepage intro…',
     },
   };
+
+  function clearEditorForCategory(nav: string) {
+    const meta = SECTION_META[nav] || SECTION_META.notes;
+    if (autosaveTimer !== null) {
+      window.clearTimeout(autosaveTimer);
+      autosaveTimer = null;
+    }
+    currentPath = '';
+    cells = [];
+    activeCellId = 0;
+    savedBaselineDoc = '';
+    savedBaselineFm = '';
+    savedBaselineCells = [];
+    lastDirtyState = false;
+    if (fmEl) fmEl.value = '';
+    renderCells();
+    if (currentPathEl) currentPathEl.textContent = meta.route;
+    if (currentTitleEl) currentTitleEl.textContent = meta.label;
+    const target = document.getElementById('studio-current-target');
+    if (target) target.textContent = `Category · ${meta.label}`;
+    if (viewLiveEl) viewLiveEl.href = meta.route;
+    if (mobLiveEl) mobLiveEl.href = meta.route;
+    document.getElementById('studio-editor-loaded-body')?.classList.add('hidden');
+    const emptyEl = document.getElementById('studio-editor-empty-state');
+    emptyEl?.classList.remove('hidden');
+    const emptyTitleEl = document.getElementById('studio-empty-title');
+    if (emptyTitleEl) emptyTitleEl.textContent = meta.emptyTitle || `No items in ${meta.label}`;
+    const emptyHintEl = document.getElementById('studio-empty-hint');
+    if (emptyHintEl) emptyHintEl.textContent = meta.emptyHint || 'Create a new entry to start editing.';
+    const emptyBtnEl = document.getElementById('studio-empty-create-btn');
+    if (emptyBtnEl) emptyBtnEl.textContent = meta.newLabel;
+    document.getElementById('studio-more-menu')?.classList.add('hidden');
+    document.getElementById('studio-visibility-pill')?.classList.add('hidden');
+    document.getElementById('studio-unpublish-btn')?.classList.add('hidden');
+    if (historyBtn) historyBtn.disabled = true;
+    setStatus('');
+    syncStudioChangeUI();
+    setSaveButtonState('clean');
+    setPublishButtonState('idle');
+  }
 
   function syncSectionMeta() {
     const meta = SECTION_META[activeNav] || SECTION_META.notes;
@@ -3999,8 +4540,35 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       sectionRouteEl.href = meta.route;
       sectionRouteEl.textContent = `${meta.route} ↗`;
     }
-    if (contextNewBtn) contextNewBtn.textContent = meta.newLabel;
+    if (contextNewBtn) {
+      contextNewBtn.title = meta.newLabel;
+      contextNewBtn.setAttribute('aria-label', meta.newLabel);
+      const lbl = document.getElementById('studio-context-new-label');
+      if (lbl) lbl.textContent = meta.shortNew;
+      const ic = document.getElementById('studio-context-new-icon');
+      if (ic) ic.innerHTML = activeNav === 'llm' ? STUDIO_ICONS.probe : STUDIO_ICONS.plus;
+    }
     if (sidebarHeadingEl) sidebarHeadingEl.textContent = meta.label;
+    if (searchInput && meta.searchPlaceholder) searchInput.placeholder = meta.searchPlaceholder;
+    if (studioInstruction) studioInstruction.placeholder = meta.askPlaceholder;
+
+    const mobSidebarBtn = mobileSwitcher?.querySelector<HTMLButtonElement>('[data-mobile-pane="sidebar"]');
+    const mobCanvasBtn = mobileSwitcher?.querySelector<HTMLButtonElement>('[data-mobile-pane="canvas"]');
+    if (mobSidebarBtn && meta.listLabel) mobSidebarBtn.textContent = meta.listLabel;
+    if (mobCanvasBtn && meta.editorLabel) mobCanvasBtn.textContent = meta.editorLabel;
+
+    const isNotes = activeNav === 'notes';
+    const synthToggle = document.getElementById('studio-synth-toggle');
+    const synthBarEl = document.getElementById('studio-synth-bar');
+    if (synthToggle) {
+      synthToggle.classList.toggle('hidden', !isNotes);
+      synthToggle.classList.toggle('inline-flex', isNotes);
+    }
+    if (synthBarEl && !isNotes) synthBarEl.classList.add('hidden');
+
+    const hideWikilinks = activeNav === 'cats' || activeNav === 'sheets';
+    document.getElementById('studio-suggest-links-btn')?.classList.toggle('hidden', hideWikilinks);
+    if (hideWikilinks) document.getElementById('studio-wikilink-strip')?.classList.add('hidden');
 
     const fullCanvas = activeNav === 'sparks' || activeNav === 'media' || activeNav === 'slideshow' || activeNav === 'llm';
     const hideDesktopSidebar = fullCanvas || desktopSidebarCollapsed;
@@ -4114,12 +4682,20 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     studioGuideCard?.classList.toggle('hidden');
   });
 
-  // Auto-close Progressive Disclosure "+" popover after any action
+  // Auto-close Studio Menu "⋮" popover after any button/link action + outside clicks
   const studioAddMenu = document.getElementById('studio-add-menu') as HTMLDetailsElement | null;
-  studioAddMenu?.querySelectorAll('button').forEach((b) => {
+  studioAddMenu?.querySelectorAll('button, a').forEach((b) => {
     if (b.id === 'studio-custom-cat-add') return;
     b.addEventListener('click', () => { if (studioAddMenu) studioAddMenu.open = false; });
   });
+  document.addEventListener('click', (e) => {
+    const t = e.target as Node | null;
+    if (!t) return;
+    if (studioAddMenu?.open && !studioAddMenu.contains(t)) studioAddMenu.open = false;
+    const entryMore = document.getElementById('studio-more-menu') as HTMLDetailsElement | null;
+    if (entryMore?.open && !entryMore.contains(t)) entryMore.open = false;
+  });
+  document.getElementById('studio-empty-create-btn')?.addEventListener('click', () => contextNewBtn?.click());
 
   // Flexible Custom Category / Note Creator inside "+" menu
   document.getElementById('studio-custom-cat-add')?.addEventListener('click', async () => {
@@ -4225,10 +4801,13 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     importMdInput.value = '';
     if (lastImported) {
       await loadAllData(lastImported);
+      showCanvasView('editor', 'canvas');
       setEditorMode('preview');
-      setStatus(`Imported ${count} Markdown note${count > 1 ? 's' : ''} (original dates preserved) ✓`);
+      setStatus(`Imported ${count} Markdown note${count > 1 ? 's' : ''} ✓`, 'ok');
+      showStudioToast(`Imported ${count} Markdown note${count > 1 ? 's' : ''} ✓`, 'success');
     } else {
-      setStatus('Import failed — verify Markdown file format.');
+      setStatus('Import failed — verify Markdown file format.', 'error');
+      showStudioToast('Import failed — check Markdown format', 'error');
     }
   });
 
@@ -4244,15 +4823,12 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     } else if (activeNav === 'media') {
       (document.getElementById('media-upload-input') as HTMLInputElement | null)?.click();
     } else if (activeNav === 'slideshow') {
-      activeNav = 'media';
-      updateNavStyles();
-      renderFileList();
-      showCanvasView('media');
+      selectCategory('media');
       setMediaStatus('Click "+ Slide" on any image to add it to the Cover Slideshow.');
     } else if (activeNav === 'llm') {
       runLlmProbe();
     } else {
-      // Notes tab: open direct New Note modal (dropdown ▾ next to it opens the All-Types chooser)
+      // Notes tab: open direct New Note modal (Studio Menu ⋮ opens All Entry Types & Wizards)
       openTextNew('engineering');
     }
   });
@@ -4414,9 +4990,11 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
   function syncStudioChangeUI() {
     if (!currentPath) {
+      lastDirtyState = false;
       studioUnsavedPill?.classList.add('hidden');
       studioUndoBtn?.classList.add('hidden');
       studioRedoBtn?.classList.add('hidden');
+      setSaveButtonState('clean');
       return;
     }
     const curDoc = serializeDocument();
@@ -4435,6 +5013,15 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         ? (totalChanged > 0 ? `${totalChanged} edited` : 'Unsaved')
         : (totalChanged > 0 ? `${totalChanged} unsaved · ± Diff` : 'Unsaved · ± Diff');
     }
+    if (!isAutosaving) {
+      if (isDirty) {
+        if (saveBtnState !== 'dirty') setSaveButtonState('dirty');
+        if (!lastDirtyState) setStatus('● Unsaved changes', 'warn');
+      } else if (saveBtnState !== 'saved' && saveBtnState !== 'error') {
+        setSaveButtonState('clean');
+      }
+    }
+    lastDirtyState = isDirty;
     if (studioUndoBtn) {
       const n = docHistory.undoCount();
       studioUndoBtn.classList.toggle('hidden', n === 0);
@@ -4683,7 +5270,57 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     if (openDrawer && fmDetailsEl) fmDetailsEl.open = true;
     fmFormViewEl?.classList.toggle('hidden', mode !== 'form');
     fmRawViewEl?.classList.toggle('hidden', mode !== 'raw');
-    fmModeBtns.forEach((b) => {
+    function cleanGeneratedFrontmatterYaml(raw: string): string {
+    let txt = String(raw || '').trim();
+    if (!txt) return '';
+    const fence = txt.match(/^```(?:yaml|yml|markdown|md)?\s*\n([\s\S]*?)\n```$/i);
+    if (fence) txt = fence[1].trim();
+    const lines = txt.replace(/\r\n/g, '\n').split('\n');
+    while (lines.length && ['', '---', '```', '```yaml', '```yml'].includes(lines[0].trim())) lines.shift();
+    while (lines.length && ['', '---', '```'].includes(lines[lines.length - 1].trim())) lines.pop();
+    return lines.join('\n').trim();
+  }
+
+  document.getElementById('fm-ai-autogen-btn')?.addEventListener('click', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!currentPath) {
+      setStatus('Open a file first to auto-generate frontmatter.', true);
+      return;
+    }
+    if (fmDetailsEl) fmDetailsEl.open = true;
+    const hostEl = document.getElementById('fm-ai-proposal-host');
+    if (!hostEl) return;
+    const bodyText = editorMode === 'doc' && docEditorEl
+      ? docEditorEl.value
+      : cells.map((c) => c.text).join('\n\n');
+    runInlineCellDiff({
+      hostEl,
+      action: 'frontmatter',
+      actionLabel: 'Auto-Generate Frontmatter',
+      beforeText: fmEl?.value || '',
+      currentPath,
+      currentContent: bodyText.slice(0, 6000),
+      preferredApply: 'replace',
+      transformOutput: cleanGeneratedFrontmatterYaml,
+      onReplace: (nextYaml) => {
+        if (!fmEl) return;
+        fmEl.value = cleanGeneratedFrontmatterYaml(nextYaml);
+        syncPropsFromFm();
+        renderFmSummaryPills();
+        renderEntryMediaStrip();
+        syncVisibilityUI();
+        if (currentTitleEl) {
+          currentTitleEl.textContent = getFmScalar(fmEl.value, 'title') || currentPath.split('/').pop() || '';
+        }
+        pushDocHistory('AI Auto-Generate Frontmatter', 0);
+        saveLocalDraft();
+        setStatus('Applied AI-generated frontmatter ✓');
+      },
+    });
+  });
+
+  fmModeBtns.forEach((b) => {
       const active = b.dataset.fmMode === mode;
       b.setAttribute('aria-pressed', String(active));
       b.classList.toggle('bg-[var(--card)]', active);
@@ -4694,6 +5331,56 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     if (mode === 'form') syncPropsFromFm();
     else fmEl?.focus();
   }
+
+  function cleanGeneratedFrontmatterYaml(raw: string): string {
+    let txt = String(raw || '').trim();
+    if (!txt) return '';
+    const fence = txt.match(/^```(?:yaml|yml|markdown|md)?\s*\n([\s\S]*?)\n```$/i);
+    if (fence) txt = fence[1].trim();
+    const lines = txt.replace(/\r\n/g, '\n').split('\n');
+    while (lines.length && ['', '---', '```', '```yaml', '```yml'].includes(lines[0].trim())) lines.shift();
+    while (lines.length && ['', '---', '```'].includes(lines[lines.length - 1].trim())) lines.pop();
+    return lines.join('\n').trim();
+  }
+
+  document.getElementById('fm-ai-autogen-btn')?.addEventListener('click', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!currentPath) {
+      setStatus('Open a file first to auto-generate frontmatter.', true);
+      return;
+    }
+    if (fmDetailsEl) fmDetailsEl.open = true;
+    const hostEl = document.getElementById('fm-ai-proposal-host');
+    if (!hostEl) return;
+    const bodyText = editorMode === 'doc' && docEditorEl
+      ? docEditorEl.value
+      : cells.map((c) => c.text).join('\n\n');
+    runInlineCellDiff({
+      hostEl,
+      action: 'frontmatter',
+      actionLabel: 'Auto-Generate Frontmatter',
+      beforeText: fmEl?.value || '',
+      currentPath,
+      currentContent: bodyText.slice(0, 6000),
+      preferredApply: 'replace',
+      transformOutput: cleanGeneratedFrontmatterYaml,
+      onReplace: (nextYaml) => {
+        if (!fmEl) return;
+        fmEl.value = cleanGeneratedFrontmatterYaml(nextYaml);
+        syncPropsFromFm();
+        renderFmSummaryPills();
+        renderEntryMediaStrip();
+        syncVisibilityUI();
+        if (currentTitleEl) {
+          currentTitleEl.textContent = getFmScalar(fmEl.value, 'title') || currentPath.split('/').pop() || '';
+        }
+        pushDocHistory('AI Auto-Generate Frontmatter', 0);
+        saveLocalDraft();
+        setStatus('Applied AI-generated frontmatter ✓');
+      },
+    });
+  });
 
   fmModeBtns.forEach((b) => {
     b.addEventListener('click', (e) => {
@@ -4763,6 +5450,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           : entry.extraLines.map((l) => unquoteYaml(l.replace(/^\s*-\s+/, ''))).filter(Boolean);
         const inp = document.createElement('input');
         inp.type = 'text';
+        inp.dataset.fmKey = entry.key;
         inp.value = items.join(', ');
         inp.placeholder = 'Comma-separated values…';
         inp.className = 'field-control w-full py-1.5 text-xs font-mono';
@@ -4805,6 +5493,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         if (isLong) {
           const ta = document.createElement('textarea');
           ta.rows = 2;
+          ta.dataset.fmKey = entry.key;
           ta.value = val;
           ta.className = 'field-control w-full py-1.5 text-xs leading-relaxed resize-y';
           ta.addEventListener('input', () => {
@@ -4814,6 +5503,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         } else {
           const inp = document.createElement('input');
           inp.type = 'text';
+          inp.dataset.fmKey = entry.key;
           inp.value = val;
           inp.className = 'field-control w-full py-1.5 text-xs' + (isDate || isNumber || entry.key === 'image' ? ' font-mono' : '');
           inp.addEventListener('input', () => {
@@ -4883,22 +5573,33 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         });
       };
 
-      // Only add inline ✦ button beside text/prose fields (skip raw date/number/image paths)
-      const isMonoPath = fld.classList.contains('font-mono');
-      if (!isMonoPath && fld.parentElement && !fld.parentElement.querySelector('[data-fm-ai-btn]')) {
+      // Attach inline ✦ AI Generate button to text, prose & keyword-list fields (skip raw paths/URLs/dates/numbers)
+      const fmKey = fld.dataset.fmKey || '';
+      const skipAiKeys = new Set([
+        'date', 'dateAdded', 'image', 'schematic', 'schematicDark',
+        'repoUrl', 'referenceUrl', 'order', 'year', 'rating', 'pages',
+      ]);
+      const allowInlineAi = fmKey ? !skipAiKeys.has(fmKey) : !fld.classList.contains('font-mono');
+      const prettyFieldLabel = fmKey ? formatYamlLabel(fmKey) : 'Frontmatter Field';
+      const fieldHint = fmKey === 'tags'
+        ? 'Generate 3-6 concise comma-separated tags grounded in the entry content.'
+        : fmKey === 'highlights'
+          ? 'Generate 2-4 concise comma-separated impact highlights grounded in the entry content.'
+          : `Generate a concise, accurate "${prettyFieldLabel}" matching the note language and content.`;
+      if (allowInlineAi && fld.parentElement && !fld.parentElement.querySelector('[data-fm-ai-btn]')) {
         const aiBtn = document.createElement('button');
         aiBtn.type = 'button';
         aiBtn.dataset.fmAiBtn = '1';
         aiBtn.setAttribute('data-llm-only', '');
         aiBtn.className = 'tool-btn h-8 w-8 px-0 text-[var(--accent)] shrink-0';
-        aiBtn.title = 'AI Generate / Refine field';
-        aiBtn.setAttribute('aria-label', 'AI generate field');
+        aiBtn.title = `AI Generate / Refine ${prettyFieldLabel}`;
+        aiBtn.setAttribute('aria-label', `AI generate ${prettyFieldLabel}`);
         aiBtn.innerHTML = AI_SPARKLE_SVG;
-        if (fld.parentElement.classList.contains('flex')) {
+        if (fld.parentElement.classList.contains('flex') && !fld.parentElement.classList.contains('flex-col')) {
           fld.parentElement.append(aiBtn);
         } else {
           const ctrlWrap = document.createElement('div');
-          ctrlWrap.className = 'flex items-start gap-1.5';
+          ctrlWrap.className = fld.tagName === 'TEXTAREA' ? 'flex items-start gap-1.5' : 'flex items-center gap-1.5';
           fld.classList.add('flex-1', 'min-w-0');
           fld.parentElement.insertBefore(ctrlWrap, fld);
           ctrlWrap.append(fld, aiBtn);
@@ -4907,10 +5608,10 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           aiBtn,
           input: fld,
           hostEl: rowEl,
-          fieldLabel: 'Frontmatter Field',
+          fieldLabel: prettyFieldLabel,
           currentPath: () => currentPath,
           getContext: () => `${fmEl?.value || ''}\n\n${cells.map((c) => c.text).join('\n\n').slice(0, 1800)}`,
-          generateHint: 'Generate a concise, accurate frontmatter value matching the note language and content.',
+          generateHint: fieldHint,
           allowImage: true,
           onUploadFile: (file) => uploadImageFile(file, currentPath.startsWith('src/content/cats') ? 'cats' : 'uploads'),
           onStatus: (m) => setStatus(m),
@@ -6618,16 +7319,85 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         try { b.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' }); } catch {}
       }
     });
+    const dockMap: Record<string, string> = {
+      'sdock-notes': 'notes',
+      'sdock-sparks': 'sparks',
+      'sdock-media': 'media',
+    };
+    Object.entries(dockMap).forEach(([id, navKey]) => {
+      const btn = document.getElementById(id);
+      if (!btn) return;
+      const isAct = activeNav === navKey;
+      const pill = btn.querySelector('[data-sdock-pill]');
+      const lbl = btn.querySelector('[data-sdock-label]');
+      if (pill) {
+        pill.classList.toggle('bg-[var(--accent-tint)]', isAct);
+        pill.classList.toggle('text-[var(--accent)]', isAct);
+        pill.classList.toggle('text-[var(--muted)]', !isAct);
+      }
+      if (lbl) {
+        lbl.classList.toggle('text-[var(--accent)]', isAct);
+        lbl.classList.toggle('font-semibold', isAct);
+        lbl.classList.toggle('text-[var(--muted)]', !isAct);
+        lbl.classList.toggle('font-medium', !isAct);
+      }
+    });
     requestAnimationFrame(updateStudioTabArrows);
     syncSectionMeta();
   }
 
-  areaContentBtn?.addEventListener('click', () => {
-    activeNav = lastContentCollection || 'notes';
+  async function selectCategory(nav: string, opts: { mobilePane?: 'sidebar' | 'canvas'; forcePath?: string } = {}) {
+    const prevCol = collectionOfPath(currentPath);
+    if (prevCol) lastPathByNav[prevCol] = currentPath;
+    const prevNav = activeNav;
+    if (nav !== prevNav) {
+      if (searchInput) searchInput.value = '';
+      if (kindFilterSel) kindFilterSel.value = 'all';
+      if (nav !== 'notes' && synthMode) {
+        synthMode = false;
+        synthSelectedPaths.clear();
+        synthToggleBtn?.setAttribute('aria-pressed', 'false');
+        synthToggleBtn?.classList.remove('bg-[var(--accent-tint)]', 'border-[var(--accent)]');
+        synthBar?.classList.add('hidden');
+        syncSynthBarUI();
+      }
+    }
+    activeNav = nav || 'notes';
     updateNavStyles();
     renderFileList();
-    if (activeNav === 'sparks') showCanvasView('sparks');
-    else showCanvasView('editor', window.innerWidth < 1024 ? 'sidebar' : 'canvas');
+
+    if (activeNav === 'sparks') {
+      showCanvasView('sparks');
+      loadSparksResurface();
+    } else if (activeNav === 'media') {
+      showCanvasView('media');
+    } else if (activeNav === 'slideshow') {
+      showCanvasView('slideshow');
+    } else if (activeNav === 'llm') {
+      selectSecurityView(false);
+      showCanvasView('llm');
+      loadLlmSettingsUI();
+      loadAgentSecurity();
+    } else {
+      const isMobile = window.innerWidth < 1024;
+      showCanvasView('editor', opts.mobilePane || (isMobile ? 'sidebar' : 'canvas'));
+      const list = collections[activeNav] || [];
+      const remembered = lastPathByNav[activeNav];
+      const targetPath =
+        opts.forcePath ||
+        (remembered && list.some((i: any) => i.path === remembered) ? remembered : list[0]?.path || '');
+      if (targetPath) {
+        if (currentPath !== targetPath) {
+          await openFile(targetPath);
+        }
+      } else {
+        clearEditorForCategory(activeNav);
+      }
+    }
+  }
+
+  areaContentBtn?.addEventListener('click', () => {
+    selectCategory(lastContentCollection || 'notes');
   });
 
   function syncKindFilterOptions() {
@@ -7880,17 +8650,179 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   document.getElementById('studio-weekly-digest-btn')?.addEventListener('click', launchWeeklyDigest);
   document.getElementById('gardener-weekly-btn')?.addEventListener('click', launchWeeklyDigest);
 
-  // Track E2: Persistent Noir Memory Modal
+  // Track E2 + ADR-009: Noir Memory Palace Modal (Rooms & Loci · Sleep Consolidation · Typed Memories)
   const memoryModal = document.getElementById('studio-memory-modal');
   const memoryListEl = document.getElementById('memory-list');
   const memoryForm = document.getElementById('memory-add-form') as HTMLFormElement | null;
   const memoryInput = document.getElementById('memory-text-input') as HTMLInputElement | null;
   const memoryCatSel = document.getElementById('memory-cat-sel') as HTMLSelectElement | null;
+  const palaceStatsEl = document.getElementById('palace-stats-bar');
+  const palaceRoomsGridEl = document.getElementById('palace-rooms-grid');
+  const palaceProposalsEl = document.getElementById('palace-proposals-list');
+  const palaceWhisperEl = document.getElementById('palace-spark-whisper');
+  const palacePendingPill = document.getElementById('palace-pending-pill');
+  const palaceMenuBadge = document.getElementById('studio-palace-badge');
+  const palaceRoomForm = document.getElementById('palace-room-form') as HTMLFormElement | null;
+  const palaceConsolidateBtn = document.getElementById('palace-run-consolidate-btn') as HTMLButtonElement | null;
+
+  const setPalaceTab = (tab: 'rooms' | 'consolidate' | 'memories') => {
+    memoryModal?.querySelectorAll<HTMLButtonElement>('[data-palace-tab]').forEach((b) => {
+      const active = b.dataset.palaceTab === tab;
+      b.setAttribute('aria-selected', active ? 'true' : 'false');
+      b.classList.toggle('btn-primary', active);
+      b.classList.toggle('btn-secondary', !active);
+    });
+    document.getElementById('palace-panel-rooms')?.classList.toggle('hidden', tab !== 'rooms');
+    document.getElementById('palace-panel-consolidate')?.classList.toggle('hidden', tab !== 'consolidate');
+    document.getElementById('palace-panel-memories')?.classList.toggle('hidden', tab !== 'memories');
+    if (tab === 'memories') renderMemoryList();
+  };
+
+  memoryModal?.querySelectorAll<HTMLButtonElement>('[data-palace-tab]').forEach((b) => {
+    b.addEventListener('click', () => {
+      const t = (b.dataset.palaceTab || 'rooms') as 'rooms' | 'consolidate' | 'memories';
+      setPalaceTab(t);
+    });
+  });
 
   const closeMemoryModal = () => {
     memoryModal?.classList.add('hidden');
     memoryModal?.classList.remove('flex');
   };
+
+  function updatePalaceBadges(stats: any) {
+    const pending = Number(stats?.pendingProposals || 0);
+    const should = Boolean(stats?.shouldConsolidate);
+    const show = pending > 0 || should;
+    const label = pending > 0 ? String(pending) : '!';
+    if (palacePendingPill) {
+      palacePendingPill.textContent = label;
+      palacePendingPill.classList.toggle('hidden', !show);
+    }
+    if (palaceMenuBadge) {
+      palaceMenuBadge.textContent = label;
+      palaceMenuBadge.classList.toggle('hidden', !show);
+    }
+  }
+
+  function renderPalaceOverview(data: any) {
+    const stats = data?.stats || {};
+    const rooms = Array.isArray(data?.rooms) ? data.rooms : [];
+    const proposals = Array.isArray(data?.proposals) ? data.proposals : [];
+    updatePalaceBadges(stats);
+
+    if (palaceStatsEl) {
+      palaceStatsEl.innerHTML = [
+        { k: 'Rooms', v: stats.rooms ?? rooms.length },
+        { k: 'Public Loci', v: stats.publicLoci ?? 0 },
+        { k: 'Private Loci', v: stats.privateLoci ?? 0 },
+        { k: 'Pending Queue', v: stats.pendingProposals ?? proposals.length },
+      ].map((s) => `<div class="rounded-xl border border-[var(--line)] bg-[var(--surface)]/70 px-3 py-2"><p class="text-[10px] font-mono uppercase tracking-wider text-[var(--muted)]">${escapeHtml(s.k)}</p><p class="text-base font-semibold text-[var(--ink)] tabular-nums">${Number(s.v)}</p></div>`).join('');
+    }
+
+    if (palaceRoomsGridEl) {
+      palaceRoomsGridEl.innerHTML = rooms.map((r: any) => `
+        <div class="rounded-xl border border-[var(--line)] bg-[var(--surface)]/65 p-3 flex flex-col gap-1.5">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0 flex items-center gap-2">
+              <span class="w-7 h-7 rounded-lg flex items-center justify-center text-sm shrink-0 border border-[var(--line)]" style="background:${escapeHtml(r.color || '#14b8a6')}22;">${escapeHtml(r.icon || '🏛')}</span>
+              <div class="min-w-0">
+                <p class="font-semibold text-[var(--ink)] truncate">${escapeHtml(r.title || r.id)}</p>
+                <p class="text-[10px] font-mono text-[var(--muted)]">${escapeHtml(r.id || '')}</p>
+              </div>
+            </div>
+            <span class="shrink-0 rounded-full px-1.5 py-0.5 text-[9.5px] font-mono uppercase tracking-wider border ${r.wing === 'private' ? 'border-indigo-500/40 bg-indigo-500/10 text-indigo-600 dark:text-indigo-300' : 'border-[var(--line)] bg-[var(--card)] text-[var(--muted)]'}">${escapeHtml(r.wing || 'public')}</span>
+          </div>
+          <p class="text-[11px] text-[var(--muted)] leading-snug line-clamp-2">${escapeHtml(r.summary || '')}</p>
+          <div class="mt-auto pt-1 flex items-center justify-between gap-2 text-[10px] font-mono text-[var(--muted)]">
+            <span>${Number(r.semanticCount || 0)} sem · ${Number(r.episodicCount || 0)} epi</span>
+            <a href="/graph/?palace=1&room=${encodeURIComponent(r.id || '')}" class="text-[var(--accent)] hover:underline">Open ↗</a>
+          </div>
+        </div>
+      `).join('') || '<p class="text-[var(--muted)]">No rooms configured.</p>';
+    }
+
+    if (palaceWhisperEl) {
+      const inboxCnt = Number(stats.inboxSparkCount || 0);
+      if (inboxCnt >= 5) {
+        palaceWhisperEl.textContent = `🌙 ${inboxCnt} ungrouped sparks are waiting in your inbox — tap Run Sleep Consolidation when ready.`;
+        palaceWhisperEl.classList.remove('hidden');
+      } else {
+        palaceWhisperEl.classList.add('hidden');
+      }
+    }
+
+    if (palaceProposalsEl) {
+      if (!proposals.length) {
+        palaceProposalsEl.innerHTML = '<p class="rounded-xl border border-dashed border-[var(--line)] p-5 text-center text-[var(--muted)]">Queue is clear! Run Sleep Consolidation whenever sparks pile up.</p>';
+      } else {
+        const kindLabel: Record<string, string> = {
+          spark_cluster: 'Spark Cluster',
+          stale_goal: 'Stale Goal',
+          corridor_link: 'Corridor Link',
+          memory: 'Agent Memory',
+          note: 'Draft Note',
+        };
+        palaceProposalsEl.innerHTML = proposals.map((p: any) => `
+          <div class="rounded-xl border border-[var(--line)] bg-[var(--surface)]/75 p-3 space-y-2" data-prop-card="${escapeHtml(p.id || '')}">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="rounded-full bg-[var(--card)] border border-[var(--line-strong)] px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider text-[var(--accent)]">${escapeHtml(kindLabel[p.kind] || p.kind || 'proposal')}</span>
+                <span class="text-[10px] font-mono text-[var(--muted)]">→ ${escapeHtml(p.targetRoomId || 'platform-eng')}</span>
+              </div>
+              <span class="text-[10px] font-mono text-[var(--muted)]">${escapeHtml(String(p.createdAt || '').slice(0, 10))}</span>
+            </div>
+            <p class="font-semibold text-[var(--ink)] text-xs leading-snug">${escapeHtml(p.title || '')}</p>
+            <p class="text-[11px] text-[var(--text)] leading-relaxed">${escapeHtml(p.summary || '')}</p>
+            ${p.rationale ? `<p class="text-[10px] font-mono text-[var(--muted)]">Why: ${escapeHtml(p.rationale)}</p>` : ''}
+            <div class="flex flex-wrap items-center gap-1.5 pt-1">
+              <button type="button" data-prop-action="approve" data-prop-target="memory" data-prop-id="${escapeHtml(p.id || '')}" class="btn btn-primary min-h-[2rem] px-2.5 py-1 text-[11px]">${p.kind === 'stale_goal' ? '✓ Archive Goal' : '✓ Approve Memory'}</button>
+              ${p.kind === 'spark_cluster' || p.kind === 'note' ? `<button type="button" data-prop-action="approve" data-prop-target="note" data-prop-id="${escapeHtml(p.id || '')}" class="btn btn-secondary min-h-[2rem] px-2.5 py-1 text-[11px]">📝 Save Draft Note</button>` : ''}
+              <button type="button" data-prop-action="dismiss" data-prop-id="${escapeHtml(p.id || '')}" class="btn btn-ghost min-h-[2rem] px-2.5 py-1 text-[11px] text-[var(--muted)] hover:text-red-500 ml-auto">✕ Dismiss</button>
+            </div>
+          </div>
+        `).join('');
+
+        palaceProposalsEl.querySelectorAll<HTMLButtonElement>('[data-prop-action]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const id = btn.dataset.propId || '';
+            const action = btn.dataset.propAction || 'dismiss';
+            const targetKind = btn.dataset.propTarget || 'memory';
+            btn.disabled = true;
+            try {
+              const r = await fetch('/api/edit/palace/proposals/review', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id, action, targetKind, archiveSparks: true }),
+              });
+              const d = await r.json().catch(() => ({}));
+              if (r.ok && d.ok) {
+                renderPalaceOverview(d);
+                showStudioToast?.(action === 'approve' ? 'Approved & synced to Memory Palace.' : 'Proposal dismissed.');
+              } else {
+                showStudioToast?.(d.error || 'Could not update proposal.', 'error');
+              }
+            } catch {
+              showStudioToast?.('Network error reviewing proposal.', 'error');
+            } finally {
+              btn.disabled = false;
+            }
+          });
+        });
+      }
+    }
+  }
+
+  async function refreshPalaceOverview() {
+    try {
+      const r = await fetch('/api/edit/palace');
+      if (!r.ok) return;
+      const d = await r.json().catch(() => ({}));
+      if (d.ok) renderPalaceOverview(d);
+    } catch {
+      if (palaceRoomsGridEl) palaceRoomsGridEl.innerHTML = '<p class="text-red-500">Could not load Memory Palace.</p>';
+    }
+  }
 
   async function renderMemoryList() {
     if (!memoryListEl) return;
@@ -7908,7 +8840,11 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           (m: any) => `
           <div class="rounded-xl border border-[var(--line)] bg-[var(--surface)]/70 p-2.5 flex items-start justify-between gap-2">
             <div class="min-w-0">
-              <span class="inline-block font-mono text-[10px] uppercase tracking-wider text-[var(--accent)]">${escapeHtml(m.category || 'style')}</span>
+              <div class="flex items-center gap-1.5">
+                <span class="inline-block font-mono text-[10px] uppercase tracking-wider text-[var(--accent)]">${escapeHtml(m.category || 'style')}</span>
+                ${m.pinned ? '<span class="text-[9.5px] font-mono text-amber-500">📌 pinned</span>' : ''}
+                ${m.expired ? '<span class="text-[9.5px] font-mono text-red-500">expired</span>' : ''}
+              </div>
               <p class="text-xs text-[var(--ink)] mt-0.5 leading-snug">${escapeHtml(m.text || '')}</p>
             </div>
             <button type="button" data-mem-del="${escapeHtml(m.id || '')}" class="btn btn-ghost min-h-[2rem] px-2 text-xs text-[var(--muted)] hover:text-red-500 shrink-0" aria-label="Delete memory">✕</button>
@@ -7932,10 +8868,62 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     if (studioAddMenu) studioAddMenu.open = false;
     memoryModal?.classList.remove('hidden');
     memoryModal?.classList.add('flex');
-    renderMemoryList();
+    setPalaceTab('rooms');
+    refreshPalaceOverview();
   });
   document.getElementById('memory-close-btn')?.addEventListener('click', closeMemoryModal);
   memoryModal?.addEventListener('click', (e) => { if (e.target === memoryModal) closeMemoryModal(); });
+
+  palaceRoomForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const id = (document.getElementById('palace-room-id') as HTMLInputElement | null)?.value.trim() || '';
+    const title = (document.getElementById('palace-room-title') as HTMLInputElement | null)?.value.trim() || '';
+    const icon = (document.getElementById('palace-room-icon') as HTMLInputElement | null)?.value.trim() || '🏛';
+    const color = (document.getElementById('palace-room-color') as HTMLInputElement | null)?.value || '#14b8a6';
+    const wing = (document.getElementById('palace-room-wing') as HTMLSelectElement | null)?.value || 'public';
+    const kwRaw = (document.getElementById('palace-room-keywords') as HTMLInputElement | null)?.value || '';
+    const summary = (document.getElementById('palace-room-summary') as HTMLInputElement | null)?.value.trim() || '';
+    const keywords = kwRaw.split(',').map((s) => s.trim()).filter(Boolean);
+    const r = await fetch('/api/edit/palace/rooms', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id, title, icon, color, wing, summary, keywords }),
+    });
+    const d = await r.json().catch(() => ({}));
+    if (r.ok && d.ok) {
+      renderPalaceOverview(d);
+      palaceRoomForm.reset();
+      showStudioToast?.(`Saved room "${title}"`);
+    } else {
+      showStudioToast?.(d.error || 'Could not save room.', 'error');
+    }
+  });
+
+  palaceConsolidateBtn?.addEventListener('click', async () => {
+    palaceConsolidateBtn.disabled = true;
+    const orig = palaceConsolidateBtn.textContent;
+    palaceConsolidateBtn.textContent = '🌙 Consolidating…';
+    try {
+      const r = await fetch('/api/edit/palace/consolidate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ useLlm: true }),
+      });
+      const d = await r.json().catch(() => ({}));
+      if (r.ok && d.ok) {
+        renderPalaceOverview(d);
+        showStudioToast?.(`Queued ${Number(d.created || 0)} new consolidation proposal(s).`);
+      } else {
+        showStudioToast?.(d.error || 'Sleep consolidation failed.', 'error');
+      }
+    } catch {
+      showStudioToast?.('Network error running consolidation.', 'error');
+    } finally {
+      palaceConsolidateBtn.disabled = false;
+      palaceConsolidateBtn.textContent = orig || '🌙 Run Sleep Consolidation';
+    }
+  });
+
   memoryForm?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const txt = (memoryInput?.value || '').trim();
@@ -7951,6 +8939,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       renderMemoryList();
     }
   });
+
+  // Non-blocking badge check once Studio is open
+  setTimeout(() => { fetch('/api/edit/palace').then((r) => (r.ok ? r.json() : null)).then((d) => { if (d?.stats) updatePalaceBadges(d.stats); }).catch(() => {}); }, 800);
 
   // Contact Messages Inbox Modal
   const msgModal = document.getElementById('studio-messages-modal');
@@ -7968,6 +8959,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         msgUnreadBadge.textContent = String(unread);
         msgUnreadBadge.classList.toggle('hidden', unread <= 0);
       }
+      document.getElementById('studio-menu-unread-dot')?.classList.toggle('hidden', unread <= 0);
       if (!renderBody || !msgListEl) return;
       const msgs = Array.isArray(d.messages) ? d.messages : [];
       if (!msgs.length) {
@@ -8192,20 +9184,37 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     if (preferredPath) {
       showCanvasView('editor', 'canvas');
       await openFile(preferredPath);
-    } else if (!currentPath && collections[activeNav]?.[0]) {
-      await openFile(collections[activeNav][0].path);
-      if (window.innerWidth < 1024 && ['notes', 'projects', 'cats', 'sheets'].includes(activeNav)) {
-        setMobilePane('sidebar');
+    } else if (CONTENT_COLLECTIONS.has(activeNav)) {
+      const list = collections[activeNav] || [];
+      const curBelongs = Boolean(currentPath && collectionOfPath(currentPath) === activeNav && list.some((i: any) => i.path === currentPath));
+      if (!curBelongs) {
+        const remembered = lastPathByNav[activeNav];
+        const targetPath = remembered && list.some((i: any) => i.path === remembered) ? remembered : list[0]?.path || '';
+        if (targetPath) {
+          await openFile(targetPath);
+          if (window.innerWidth < 1024) setMobilePane('sidebar');
+        } else {
+          clearEditorForCategory(activeNav);
+        }
       }
     }
   }
 
   async function openFile(relPath: string) {
-    setStatus('Loading…');
+    setStatus('Loading…', 'working');
     const res = await fetch(`/api/edit/file?path=${encodeURIComponent(relPath)}`);
-    if (!res.ok) { setStatus('Could not load file', true); return; }
+    if (!res.ok) {
+      setStatus('Could not load file', 'error');
+      showStudioToast('Could not load entry', 'error');
+      return;
+    }
     const data = await res.json();
     currentPath = data.path;
+    const col = collectionOfPath(currentPath);
+    if (col) lastPathByNav[col] = currentPath;
+    document.getElementById('studio-editor-empty-state')?.classList.add('hidden');
+    document.getElementById('studio-editor-loaded-body')?.classList.remove('hidden');
+    document.getElementById('studio-more-menu')?.classList.remove('hidden');
     const target = document.getElementById('studio-current-target');
     if (target) target.textContent = 'Open file · ' + currentPath;
     const { fm, body } = splitFrontmatter(data.content);
@@ -8216,6 +9225,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     savedBaselineFm = fm.trim();
     savedBaselineCells = cells.map((c) => c.text);
     savedBaselineDoc = serializeDocument();
+    lastDirtyState = false;
     docHistory.reset({ fm: savedBaselineFm, body: savedBaselineCells.join('\n\n') }, 'Loaded');
     activeCellId = cells[0]?.id || 0;
     renderCells();
@@ -8233,12 +9243,12 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     const liveUrl = routeForPath(currentPath);
     if (viewLiveEl) viewLiveEl.href = liveUrl;
     if (mobLiveEl) mobLiveEl.href = liveUrl;
-    if (saveBtn) saveBtn.disabled = false;
-    if (publishBtn) publishBtn.disabled = false;
     if (historyBtn) historyBtn.disabled = false;
+    setSaveButtonState('clean');
+    setPublishButtonState('idle');
     syncVisibilityUI();
     renderFileList();
-    setStatus(hasUnpublishedChanges ? 'Loaded · unpublished edits' : 'Loaded');
+    setStatus(hasUnpublishedChanges ? 'Loaded · unpublished edits' : 'Loaded', hasUnpublishedChanges ? 'warn' : 'idle');
   }
 
   function isCurrentEntryDraft(): boolean {
@@ -8357,7 +9367,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     void voiceAppendCtrl;
   }
 
-  document.getElementById('studio-unpublish-btn')?.addEventListener('click', async () => {
+  document.getElementById('studio-unpublish-btn')?.addEventListener('click', async (ev) => {
     if (!currentPath) return;
     const ok = await studioConfirm(
       'Unpublish to Private Draft',
@@ -8366,19 +9376,34 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       false
     );
     if (!ok) return;
-    setStatus('Unpublishing…');
-    const r = await fetch('/api/edit/publish-state', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ path: currentPath, state: 'draft', rebuild: true }),
-    });
-    const d = await r.json().catch(() => ({}));
-    if (!r.ok || !d?.ok) {
-      setStatus(d?.error || 'Unpublish failed', true);
-      return;
+    const btn = ev.currentTarget as HTMLButtonElement | null;
+    const ic = document.getElementById('studio-unpublish-icon');
+    const lbl = document.getElementById('studio-unpublish-label');
+    if (btn) btn.disabled = true;
+    if (ic) ic.innerHTML = STUDIO_ICONS.spinner;
+    if (lbl) lbl.textContent = 'Unpublishing…';
+    setStatus('Unpublishing…', 'working');
+    showStudioToast('Moving entry back to Private Draft…', 'working');
+    try {
+      const r = await fetch('/api/edit/publish-state', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ path: currentPath, state: 'draft', rebuild: true }),
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || !d?.ok) {
+        setStatus(d?.error || 'Unpublish failed', 'error');
+        showStudioToast(d?.error || 'Unpublish failed', 'error', 4000);
+        return;
+      }
+      await loadAllData(currentPath);
+      setStatus(`Unpublished ${formatHHMM()} ✓`, 'ok');
+      showStudioToast('Unpublished to Private Draft ✓', 'success');
+    } finally {
+      if (btn) btn.disabled = false;
+      if (ic) ic.innerHTML = STUDIO_ICONS.unpublish;
+      if (lbl) lbl.textContent = 'Unpublish';
     }
-    await loadAllData(currentPath);
-    setStatus('Unpublished to Private Draft ✓');
   });
 
   function renderBacklinksFor(relPath: string) {
@@ -8443,8 +9468,10 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
   function renderMediaGrid() {
     if (!mediaGrid) return;
+    const searchVal = ((document.getElementById('media-search') as HTMLInputElement | null)?.value || '').trim().toLowerCase();
     const filtered = mediaItems
       .filter((m) => activeMediaFilter === 'all' || m.folder === activeMediaFilter)
+      .filter((m) => !searchVal || `${m.name || ''} ${m.folder || ''} ${m.url || ''}`.toLowerCase().includes(searchVal))
       .sort((a, b) => {
         if (activeMediaSort === 'name-asc') return String(a.url || '').localeCompare(String(b.url || ''));
         if (activeMediaSort === 'size-desc') return Number(b.size || 0) - Number(a.size || 0);
@@ -8452,7 +9479,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       });
     mediaGrid.innerHTML = '';
     if (!filtered.length) {
-      mediaGrid.innerHTML = '<p class="col-span-full text-xs text-[var(--muted)]">No images in this folder yet.</p>';
+      mediaGrid.innerHTML = '<p class="col-span-full text-xs text-[var(--muted)]">No matching images in this folder yet.</p>';
       return;
     }
     filtered.forEach((item) => {
@@ -8467,15 +9494,59 @@ import BaseLayout from '../layouts/BaseLayout.astro';
             <p class="text-[11px] font-medium text-[var(--ink)] truncate" title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</p>
             <p class="text-[10px] font-mono text-[var(--muted)]">${escapeHtml(item.folder)} · ${formatSize(item.size)}</p>
           </div>
-          <div class="mt-auto grid grid-cols-2 gap-1 text-[10px]">
-            <button type="button" class="m-cover px-1.5 py-1 rounded border border-[var(--line)] hover:border-[var(--accent)] cursor-pointer">Set Cover</button>
-            <button type="button" class="m-insert px-1.5 py-1 rounded border border-[var(--line)] hover:border-[var(--accent)] cursor-pointer">+ In Note</button>
-            <button type="button" class="m-slide px-1.5 py-1 rounded border border-[var(--line)] hover:border-[var(--accent)] cursor-pointer">+ Slide</button>
-            <button type="button" class="m-copy px-1.5 py-1 rounded border border-[var(--line)] hover:border-[var(--accent)] cursor-pointer">Copy URL</button>
+          <div class="mt-auto grid grid-cols-2 gap-1.5 text-[11px] sm:text-[10.5px]">
+            <button type="button" class="m-cover min-h-[2.25rem] sm:min-h-[1.8rem] px-1.5 py-1 rounded-lg border border-[var(--line)] hover:border-[var(--accent)] cursor-pointer">Set Cover</button>
+            <button type="button" class="m-insert min-h-[2.25rem] sm:min-h-[1.8rem] px-1.5 py-1 rounded-lg border border-[var(--line)] hover:border-[var(--accent)] cursor-pointer">+ In Note</button>
+            <button type="button" class="m-ai min-h-[2.25rem] sm:min-h-[1.8rem] px-1.5 py-1 rounded-lg border border-[var(--accent-soft)] bg-[var(--accent-tint)]/65 text-[var(--accent)] font-medium hover:border-[var(--accent)] cursor-pointer" data-llm-only>✦ AI Write</button>
+            <button type="button" class="m-slide min-h-[2.25rem] sm:min-h-[1.8rem] px-1.5 py-1 rounded-lg border border-[var(--line)] hover:border-[var(--accent)] cursor-pointer">+ Slide</button>
+            <button type="button" class="m-copy col-span-2 min-h-[2.15rem] sm:min-h-[1.75rem] px-1.5 py-1 rounded-lg border border-[var(--line)] hover:border-[var(--accent)] cursor-pointer">Copy URL</button>
           </div>
-          ${item.deletable ? '<button type="button" class="m-del w-full text-[10px] text-red-600 dark:text-red-400 hover:underline pt-0.5 cursor-pointer">Delete File</button>' : ''}
+          ${item.deletable ? '<button type="button" class="m-del w-full min-h-[2rem] sm:min-h-[1.6rem] rounded-lg text-[11px] sm:text-[10.5px] text-red-600 dark:text-red-400 hover:bg-red-500/10 pt-0.5 cursor-pointer">Delete File</button>' : ''}
         </div>
       `;
+
+      card.querySelector('.m-ai')?.addEventListener('click', () => {
+        openImageWriteModal({
+          initialImageUrl: item.url,
+          currentPath,
+          currentContent: cells.map((c) => c.text).join('\n\n').slice(0, 2000),
+          onAppend: (md) => {
+            if (!currentPath) {
+              navigator.clipboard?.writeText(md).catch(() => {});
+              setMediaStatus('No open note — copied AI text ✓');
+              return;
+            }
+            const nc = { id: nextCellId++, text: md, editing: false, collapsed: false };
+            cells.push(nc);
+            activeCellId = nc.id;
+            saveLocalDraft();
+            renderCells();
+            activeNav = currentPath.split('/')[2] || 'notes';
+            updateNavStyles();
+            renderFileList();
+            showCanvasView('editor', 'canvas');
+            setStatus('Added AI image text ✓');
+          },
+          onInsertCellBelow: (md) => {
+            if (!currentPath) {
+              navigator.clipboard?.writeText(md).catch(() => {});
+              setMediaStatus('No open note — copied AI text ✓');
+              return;
+            }
+            const nc = { id: nextCellId++, text: md, editing: false, collapsed: false };
+            cells.push(nc);
+            activeCellId = nc.id;
+            saveLocalDraft();
+            renderCells();
+            activeNav = currentPath.split('/')[2] || 'notes';
+            updateNavStyles();
+            renderFileList();
+            showCanvasView('editor', 'canvas');
+            setStatus('Inserted AI image cell ✓');
+          },
+          onStatus: (m) => setMediaStatus(m),
+        });
+      });
 
       card.querySelector('.m-copy')?.addEventListener('click', async () => {
         try { await navigator.clipboard.writeText(item.url); } catch {}
@@ -8644,17 +9715,39 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     setMediaStatus('Click "+ Slide" on any image to add it to the Cover Slideshow.');
   });
 
-  document.getElementById('ss-save-publish')?.addEventListener('click', async () => {
+  document.getElementById('ss-save-publish')?.addEventListener('click', async (ev) => {
+    const btn = ev.currentTarget as HTMLButtonElement | null;
+    const origText = btn?.textContent || 'Save & Publish';
+    if (btn) { btn.disabled = true; btn.textContent = 'Saving…'; }
     if (ssStatus) ssStatus.textContent = 'Saving slideshow…';
-    const r1 = await fetch('/api/edit/slideshow', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ slides }),
-    });
-    if (!r1.ok) { if (ssStatus) ssStatus.textContent = 'Save failed'; return; }
-    if (ssStatus) ssStatus.textContent = 'Publishing…';
-    const r2 = await fetch('/api/edit/build', { method: 'POST' });
-    if (ssStatus) ssStatus.textContent = r2.ok ? 'Slideshow published live ✓' : 'Build failed';
+    showStudioToast('Saving & publishing slideshow…', 'working');
+    try {
+      const r1 = await fetch('/api/edit/slideshow', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ slides }),
+      });
+      if (!r1.ok) {
+        if (ssStatus) ssStatus.textContent = 'Save failed';
+        showStudioToast('Slideshow save failed', 'error');
+        return;
+      }
+      if (btn) btn.textContent = 'Publishing…';
+      if (ssStatus) ssStatus.textContent = 'Publishing…';
+      const r2 = await fetch('/api/edit/build', { method: 'POST' });
+      if (r2.ok) {
+        if (ssStatus) ssStatus.textContent = `Slideshow published ${formatHHMM()} ✓`;
+        if (btn) btn.textContent = 'Published ✓';
+        showStudioToast('Slideshow published live ✓', 'success');
+        window.setTimeout(() => { if (btn) btn.textContent = origText; }, 2600);
+      } else {
+        if (ssStatus) ssStatus.textContent = 'Build failed';
+        showStudioToast('Slideshow build failed', 'error', 4000);
+      }
+    } finally {
+      if (btn) btn.disabled = false;
+      if (btn && btn.textContent !== 'Published ✓') btn.textContent = origText;
+    }
   });
 
   // -------------------------------------------------------------------------
@@ -8709,9 +9802,11 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       renderEntryMediaStrip();
       await refreshMediaOnly();
       await saveCurrentFile();
-      setStatus('Cover thumbnail updated & saved ✓ — click Publish when ready');
+      setStatus('Cover thumbnail updated & saved ✓', 'ok');
+      showStudioToast('Cover thumbnail updated & saved ✓', 'success');
     } catch (err: any) {
-      setStatus(err?.message || 'Cover upload failed', true);
+      setStatus(err?.message || 'Cover upload failed', 'error');
+      showStudioToast(err?.message || 'Cover upload failed', 'error');
     } finally {
       entryCoverUpload.value = '';
     }
@@ -8754,35 +9849,156 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       renderCells();
       await refreshMediaOnly();
       await saveCurrentFile();
-      setStatus(`Uploaded & attached ${uploaded.length} image${uploaded.length === 1 ? '' : 's'} ✓ — click Publish to go live`);
+      setStatus(`Uploaded & attached ${uploaded.length} image${uploaded.length === 1 ? '' : 's'} ✓`, 'ok');
+      showStudioToast(`Uploaded ${uploaded.length} image${uploaded.length === 1 ? '' : 's'} ✓`, 'success');
     } catch (err: any) {
-      setStatus(err?.message || 'Upload failed', true);
+      setStatus(err?.message || 'Upload failed', 'error');
+      showStudioToast(err?.message || 'Upload failed', 'error');
     } finally {
       entryDirectUpload.value = '';
     }
   });
 
   document.getElementById('entry-pick-media')?.addEventListener('click', () => {
-    activeNav = 'media';
-    updateNavStyles();
-    renderFileList();
-    showCanvasView('media');
+    selectCategory('media');
   });
 
-  // Bulk upload from Media Browser
-  const mediaUploadInput = document.getElementById('media-upload-input') as HTMLInputElement | null;
-  mediaUploadInput?.addEventListener('change', async () => {
-    const files = Array.from(mediaUploadInput.files || []);
-    const folder = (document.getElementById('media-upload-folder') as HTMLSelectElement).value;
+  // Sticky bar 1-tap quick upload photo straight into active note (no need to expand Images drawer)
+  const quickUploadInput = document.getElementById('studio-quick-upload-input') as HTMLInputElement | null;
+  async function attachImagesToActiveNote(files: File[]) {
+    if (!files.length) return;
+    if (!currentPath) {
+      setStatus('Open a note first to attach images.', true);
+      return;
+    }
+    const folder = currentPath.includes('/cats/') ? 'cats' : currentPath.includes('/sheets/') ? 'sheets' : 'uploads';
+    const uploaded: { name: string; url: string }[] = [];
     for (let i = 0; i < files.length; i++) {
-      setMediaStatus(`Uploading ${i + 1} / ${files.length}…`);
+      setStatus(`Uploading image ${i + 1} / ${files.length}…`);
+      const url = await uploadImageFile(files[i], folder);
+      uploaded.push({
+        name: files[i].name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ') || `image-${i + 1}`,
+        url,
+      });
+    }
+    if (currentPath.includes('/sheets/') && fmEl) {
+      const lines = uploaded.map((u) => `  - "${u.url}"`).join('\n');
+      fmEl.value = /^pages:/m.test(fmEl.value)
+        ? fmEl.value.replace(/(^pages:[\s\S]*?)(\n[a-zA-Z0-9_]+:|$)/m, `$1\n${lines}$2`)
+        : `${fmEl.value.trim()}\npages:\n${lines}`;
+    } else {
+      const mdBlock = uploaded.map((u) => `![${u.name}](${u.url})`).join('\n\n');
+      const nc = { id: nextCellId++, text: mdBlock, editing: false };
+      cells.push(nc);
+      activeCellId = nc.id;
+    }
+    saveLocalDraft();
+    syncPropsFromFm();
+    renderFmSummaryPills();
+    renderCells();
+    await refreshMediaOnly();
+    await saveCurrentFile();
+    setStatus(`Uploaded & attached ${uploaded.length} image${uploaded.length === 1 ? '' : 's'} ✓`, 'ok');
+    showStudioToast(`Attached ${uploaded.length} image${uploaded.length === 1 ? '' : 's'} to entry ✓`, 'success');
+  }
+
+  quickUploadInput?.addEventListener('change', async () => {
+    const files = Array.from(quickUploadInput.files || []);
+    try {
+      await attachImagesToActiveNote(files);
+    } catch (err: any) {
+      setStatus(err?.message || 'Upload failed', 'error');
+      showStudioToast(err?.message || 'Upload failed', 'error');
+    } finally {
+      quickUploadInput.value = '';
+    }
+  });
+
+  // Editor drag-and-drop: drop images to attach, or .md files to import as note!
+  const editorDropTarget = document.getElementById('view-editor');
+  editorDropTarget?.addEventListener('dragover', (e) => {
+    if (!e.dataTransfer?.types?.includes('Files')) return;
+    e.preventDefault();
+    editorDropTarget.classList.add('ring-2', 'ring-[var(--accent)]', 'ring-dashed', 'rounded-2xl');
+  });
+  editorDropTarget?.addEventListener('dragleave', (e) => {
+    if (e.target === editorDropTarget) {
+      editorDropTarget.classList.remove('ring-2', 'ring-[var(--accent)]', 'ring-dashed', 'rounded-2xl');
+    }
+  });
+  editorDropTarget?.addEventListener('drop', async (e) => {
+    editorDropTarget.classList.remove('ring-2', 'ring-[var(--accent)]', 'ring-dashed', 'rounded-2xl');
+    const dropped = Array.from(e.dataTransfer?.files || []);
+    if (!dropped.length) return;
+    const imgs = dropped.filter((f) => f.type.startsWith('image/'));
+    const mds = dropped.filter((f) => /\.(md|markdown)$/i.test(f.name));
+    if (!imgs.length && !mds.length) return;
+    e.preventDefault();
+    if (imgs.length) {
+      try {
+        await attachImagesToActiveNote(imgs);
+      } catch (err: any) {
+        setStatus(err?.message || 'Drop upload failed', true);
+      }
+    }
+    if (mds.length && importMdInput) {
+      const dt = new DataTransfer();
+      mds.forEach((f) => dt.items.add(f));
+      importMdInput.files = dt.files;
+      importMdInput.dispatchEvent(new Event('change'));
+    }
+  });
+
+  // Bulk upload from Media Browser (input + drag-and-drop zone + live search)
+  const mediaUploadInput = document.getElementById('media-upload-input') as HTMLInputElement | null;
+  const mediaFolderSel = document.getElementById('media-upload-folder') as HTMLSelectElement | null;
+  const mediaDropzone = document.getElementById('media-dropzone');
+  const mediaDropzoneFolder = document.getElementById('media-dropzone-folder');
+  const mediaSearchInput = document.getElementById('media-search') as HTMLInputElement | null;
+
+  async function uploadFilesToMediaBrowser(files: File[]) {
+    if (!files.length) return;
+    const folder = mediaFolderSel?.value || 'uploads';
+    for (let i = 0; i < files.length; i++) {
+      setMediaStatus(`Uploading ${i + 1} / ${files.length} to ${folder}/…`);
       await uploadImageFile(files[i], folder);
     }
     const mRes = await fetch('/api/edit/media');
     if (mRes.ok) mediaItems = (await mRes.json()).media || [];
     updateCounts();
     renderMediaGrid();
-    setMediaStatus(`Uploaded ${files.length} image${files.length === 1 ? '' : 's'} ✓`);
+    setMediaStatus(`Uploaded ${files.length} image${files.length === 1 ? '' : 's'} to ${folder}/ ✓`);
+  }
+
+  mediaFolderSel?.addEventListener('change', () => {
+    if (mediaDropzoneFolder) mediaDropzoneFolder.textContent = `${mediaFolderSel.value}/`;
+  });
+  mediaSearchInput?.addEventListener('input', () => renderMediaGrid());
+  mediaDropzone?.addEventListener('click', () => mediaUploadInput?.click());
+  mediaDropzone?.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    mediaDropzone.classList.add('border-[var(--accent)]', 'bg-[var(--accent-tint)]/35');
+  });
+  mediaDropzone?.addEventListener('dragleave', () => {
+    mediaDropzone.classList.remove('border-[var(--accent)]', 'bg-[var(--accent-tint)]/35');
+  });
+  mediaDropzone?.addEventListener('drop', async (e) => {
+    e.preventDefault();
+    mediaDropzone.classList.remove('border-[var(--accent)]', 'bg-[var(--accent-tint)]/35');
+    const imgs = Array.from(e.dataTransfer?.files || []).filter((f) => f.type.startsWith('image/'));
+    try {
+      await uploadFilesToMediaBrowser(imgs);
+    } catch (err: any) {
+      setMediaStatus(err?.message || 'Upload failed');
+    }
+  });
+  mediaUploadInput?.addEventListener('change', async () => {
+    const files = Array.from(mediaUploadInput.files || []);
+    try {
+      await uploadFilesToMediaBrowser(files);
+    } finally {
+      mediaUploadInput.value = '';
+    }
   });
 
   // -------------------------------------------------------------------------
@@ -8797,26 +10013,44 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     if (isAutosaving && opts.autosave) return false;
     isAutosaving = true;
     const doc = serializeDocument();
-    if (!opts.silent) setStatus('Saving…');
-    else setStatus('Autosaving…');
+    setSaveButtonState('saving');
+    if (!opts.silent) setStatus('Saving…', 'working');
+    else setStatus('Autosaving…', 'working');
     try {
       const res = await fetch('/api/edit/file', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ path: currentPath, content: doc, autosave: Boolean(opts.autosave) }),
       });
-      if (!res.ok) { setStatus('Save failed', true); return false; }
+      if (!res.ok) {
+        setSaveButtonState('error');
+        setStatus('Save failed', 'error');
+        if (!opts.autosave) showStudioToast('Save failed — check connection & retry', 'error');
+        return false;
+      }
       const data = await res.json().catch(() => ({}));
+      const tm = formatHHMM();
       previewCache.set(currentPath, doc);
       savedBaselineDoc = doc;
       savedBaselineFm = (fmEl?.value || '').trim();
       savedBaselineCells = cells.map((c) => c.text);
+      lastDirtyState = false;
       clearLocalDraft();
       hasUnpublishedChanges = true;
+      setSaveButtonState('saved');
       syncStudioChangeUI();
-      setStatus(data.committed ? 'Saved (git ✓) · unpublished' : 'Saved · unpublished');
-      if (!opts.autosave) window.dispatchEvent(new CustomEvent('noir:event', { detail: { type: 'save_success' } }));
+      setStatus(data.committed ? `Saved ${tm} (git ✓) · unpublished` : `Saved ${tm} ✓ · unpublished`, 'ok');
+      if (!opts.autosave) {
+        showStudioToast(data.committed ? `Saved snapshot (${tm}) ✓` : `Saved to disk (${tm}) ✓`, 'success');
+        window.dispatchEvent(new CustomEvent('noir:event', { detail: { type: 'save_success' } }));
+      }
+      refreshPendingQueueBadge();
       return true;
+    } catch {
+      setSaveButtonState('error');
+      setStatus('Save failed', 'error');
+      if (!opts.autosave) showStudioToast('Save failed — check connection & retry', 'error');
+      return false;
     } finally {
       isAutosaving = false;
     }
@@ -8864,32 +10098,37 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         false
       );
       if (makePublic) {
-        setStatus('Publishing live…');
-        if (publishBtn) publishBtn.disabled = true;
+        setStatus('Publishing live…', 'working');
+        setPublishButtonState('publishing');
+        showStudioToast('Publishing & rebuilding live site…', 'working');
         const rp = await fetch('/api/edit/publish-state', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ path: currentPath, state: 'public', rebuild: true }),
         }).catch(() => null);
         const dp = await rp?.json().catch(() => null);
-        if (publishBtn) publishBtn.disabled = false;
         if (dp?.ok) {
           hasUnpublishedChanges = false;
           reviewPublish.classList.add('hidden');
-          setStatus('Published live ✓');
-          window.dispatchEvent(new CustomEvent('noir:event', { detail: { type: 'publish_success' } }));
           await loadAllData(currentPath);
+          setPublishButtonState('published');
+          setStatus(`Published live ${formatHHMM()} ✓`, 'ok');
+          showStudioToast('Published live ✓', 'success');
+          refreshPendingQueueBadge();
+          window.dispatchEvent(new CustomEvent('noir:event', { detail: { type: 'publish_success' } }));
           return;
         }
-        setStatus(dp?.error || 'Publish failed', true);
+        setPublishButtonState('error');
+        setStatus(dp?.error || 'Publish failed', 'error');
+        showStudioToast(dp?.error || 'Publish failed — review Build Output', 'error', 4500);
         return;
       }
     }
-    setStatus('Publishing…');
-    if (publishBtn) publishBtn.disabled = true;
+    setStatus('Publishing…', 'working');
+    setPublishButtonState('publishing');
+    showStudioToast('Publishing & rebuilding live site…', 'working');
     const res = await fetch('/api/edit/build', { method: 'POST' }).catch(() => null);
     const data = await res?.json().catch(() => null) || { ok: false, output: 'Could not verify publish. Check the site before retrying.' };
-    if (publishBtn) publishBtn.disabled = false;
     if (buildLogEl && buildLogDetails) {
       buildLogEl.textContent = data.output || '';
       buildLogDetails.classList.remove('hidden');
@@ -8907,13 +10146,18 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         link.className = 'underline';
         hint.replaceChildren('Published. ', link);
       }
-      setStatus('Published live ✓');
-      window.dispatchEvent(new CustomEvent('noir:event', { detail: { type: 'publish_success' } }));
       await loadAllData(currentPath);
+      setPublishButtonState('published');
+      setStatus(`Published live ${formatHHMM()} ✓`, 'ok');
+      showStudioToast('Published live ✓', 'success');
+      refreshPendingQueueBadge();
+      window.dispatchEvent(new CustomEvent('noir:event', { detail: { type: 'publish_success' } }));
     } else {
       const hint = document.getElementById('studio-agent-hint');
       if (hint) hint.textContent = res ? 'Build failed. Review the build output and retry.' : data.output;
-      setStatus('Build failed', true);
+      setPublishButtonState('error');
+      setStatus('Build failed ⚠️', 'error');
+      showStudioToast('Publish failed — review Build Output', 'error', 4500);
       window.dispatchEvent(new CustomEvent('noir:event', { detail: { type: 'build_error' } }));
     }
   }
@@ -8924,11 +10168,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     const relPath = `src/content/notes/diary-${todayKey}.md`;
     const exists = (collections.notes || []).some((n: any) => n.path === relPath);
     if (exists) {
-      activeNav = 'notes';
-      updateNavStyles();
-      renderFileList();
-      showCanvasView('editor', 'canvas');
-      await openFile(relPath);
+      await selectCategory('notes', { mobilePane: 'canvas', forcePath: relPath });
       return;
     }
     const todaysSparks = sparks
@@ -8949,6 +10189,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     });
     if (!r.ok) { setStatus('Could not create today diary', true); return; }
     await loadAllData(relPath);
+    showCanvasView('editor', 'canvas');
     setStatus(`Opened Today's Diary (${todayKey}) ✓`);
   }
   document.getElementById('studio-today-btn')?.addEventListener('click', openTodayDiary);
@@ -9063,12 +10304,17 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ path: currentPath, hash: selectedHistHash, rebuild: false }),
     });
-    if (!r.ok) { setStatus('Restore failed', true); return; }
+    if (!r.ok) {
+      setStatus('Restore failed', 'error');
+      showStudioToast('Restore failed', 'error');
+      return;
+    }
     closeHistoryModal();
     clearLocalDraft();
     hasUnpublishedChanges = true;
     await openFile(currentPath);
-    setStatus(`Restored ${selectedHistHash.slice(0, 7)} ✓ · unpublished`);
+    setStatus(`Restored ${selectedHistHash.slice(0, 7)} ✓ · unpublished`, 'ok');
+    showStudioToast(`Restored ${selectedHistHash.slice(0, 7)} as draft ✓`, 'success');
   });
 
   document.getElementById('history-restore-publish-btn')?.addEventListener('click', async () => {
@@ -9079,18 +10325,24 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       'Restore & Publish'
     );
     if (!ok) return;
-    setStatus('Restoring & publishing…');
+    setStatus('Restoring & publishing…', 'working');
+    showStudioToast('Restoring & publishing live…', 'working');
     const r = await fetch('/api/edit/restore', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ path: currentPath, hash: selectedHistHash, rebuild: true }),
     });
-    if (!r.ok) { setStatus('Restore & publish failed', true); return; }
+    if (!r.ok) {
+      setStatus('Restore & publish failed', 'error');
+      showStudioToast('Restore & publish failed', 'error');
+      return;
+    }
     closeHistoryModal();
     clearLocalDraft();
     hasUnpublishedChanges = false;
     await loadAllData(currentPath);
-    setStatus(`Reverted live to ${selectedHistHash.slice(0, 7)} ✓`);
+    setStatus(`Reverted live to ${selectedHistHash.slice(0, 7)} ✓`, 'ok');
+    showStudioToast(`Reverted live to ${selectedHistHash.slice(0, 7)} ✓`, 'success');
   });
 
   // Studio Ctrl/Cmd+K Quick Switcher (fuzzy search across all entries + commands — unique IDs, zero QuickSpark collision!)
@@ -9111,7 +10363,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     const commands = [
       { label: "Open Today's Diary", sub: 'Command · creates diary with today’s sparks', icon: '📅', run: () => openTodayDiary() },
       { label: 'New Note', sub: 'Command · engineering, movie, book, or diary', icon: '✎', run: () => openTextNew('engineering') },
-      { label: 'Sparks Inbox', sub: 'Command · capture & group fleeting thoughts', icon: '⚡', run: () => { activeNav = 'sparks'; updateNavStyles(); renderFileList(); showCanvasView('sparks'); } },
+      { label: 'Sparks Inbox', sub: 'Command · capture & group fleeting thoughts', icon: '⚡', run: () => { selectCategory('sparks'); } },
       { label: 'Version History', sub: 'Command · inspect & restore Git snapshots', icon: '🕒', run: () => openHistoryModal() },
       { label: 'Save & Publish Live', sub: 'Command · commit snapshot & rebuild site', icon: '🚀', run: () => saveAndPublish() },
       { label: 'Toggle Continuous Doc Mode', sub: 'Command · edit without cell splitting', icon: '📄', run: () => setEditorMode(editorMode === 'doc' ? 'cells' : 'doc') },
@@ -9122,11 +10374,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         sub: `${col} · ${en.kind || en.slug}${en.date ? ` · ${en.date}` : ''}`,
         icon: col === 'notes' ? '✎' : col === 'projects' ? '◆' : col === 'cats' ? '🐾' : '♪',
         run: () => {
-          activeNav = col;
-          updateNavStyles();
-          renderFileList();
-          showCanvasView('editor', 'canvas');
-          openFile(en.path);
+          selectCategory(col, { mobilePane: 'canvas', forcePath: en.path });
         },
       }))
     );
@@ -9200,25 +10448,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   navBtns.forEach((b) => {
     if (!b.dataset.nav) return;
     b.addEventListener('click', () => {
-      activeNav = b.dataset.nav || 'notes';
-      updateNavStyles();
-      renderFileList();
-      if (activeNav === 'sparks') showCanvasView('sparks');
-      else if (activeNav === 'media') showCanvasView('media');
-      else if (activeNav === 'slideshow') showCanvasView('slideshow');
-      else if (activeNav === 'llm') {
-        selectSecurityView(false);
-        showCanvasView('llm');
-        loadLlmSettingsUI();
-        loadAgentSecurity();
-      } else {
-        const isMobile = window.innerWidth < 1024;
-        // On phone: stay on Entries List so switching Notes / Work / Cats / Sheets immediately shows that collection's list!
-        showCanvasView('editor', isMobile ? 'sidebar' : 'canvas');
-        if (!isMobile && collections[activeNav]?.[0] && !currentPath.includes(`/${activeNav}/`)) {
-          openFile(collections[activeNav][0].path);
-        }
-      }
+      selectCategory(b.dataset.nav || 'notes');
     });
   });
 
@@ -9284,6 +10514,21 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   const llmRagTopK = document.getElementById('llm-rag-topk') as HTMLInputElement | null;
   const llmRagConfigWrap = document.getElementById('llm-rag-config-wrap');
   const llmRagStatusPill = document.getElementById('llm-rag-status-pill');
+  // Stage 05b: Optional Cross-Encoder Reranker controls
+  let llmClearRerankKeyFlag = false;
+  const llmRerankEnabled = document.getElementById('llm-rerank-enabled') as HTMLInputElement | null;
+  const llmRerankToggleLabel = document.getElementById('llm-rerank-toggle-label');
+  const llmRerankStatusPill = document.getElementById('llm-rerank-status-pill');
+  const llmRerankConfigWrap = document.getElementById('llm-rerank-config-wrap');
+  const llmRerankUrl = document.getElementById('llm-rerank-url') as HTMLInputElement | null;
+  const llmRerankPort = document.getElementById('llm-rerank-port') as HTMLInputElement | null;
+  const llmRerankModelSel = document.getElementById('llm-rerank-model-select') as HTMLSelectElement | null;
+  const llmRerankModel = document.getElementById('llm-rerank-model') as HTMLInputElement | null;
+  const llmRerankKey = document.getElementById('llm-rerank-key') as HTMLInputElement | null;
+  const llmRerankKeyBadge = document.getElementById('llm-rerank-key-badge');
+  const llmRerankTopN = document.getElementById('llm-rerank-topn') as HTMLInputElement | null;
+  const llmRerankTimeout = document.getElementById('llm-rerank-timeout') as HTMLInputElement | null;
+  const llmRerankProbeMeta = document.getElementById('llm-rerank-probe-meta');
   const llmMemEnabled = document.getElementById('llm-mem-enabled') as HTMLInputElement | null;
   const llmMemMaxItems = document.getElementById('llm-mem-maxitems') as HTMLInputElement | null;
   const studioRagQuickBtn = document.getElementById('studio-rag-quick-toggle') as HTMLButtonElement | null;
@@ -9515,6 +10760,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     if (llmTtsTimeout) setTxt('llm-tts-timeout-val', `${llmTtsTimeout.value}s`);
     if (llmRagMaxChars) setTxt('llm-rag-maxchars-val', String(llmRagMaxChars.value));
     if (llmRagTopK) setTxt('llm-rag-topk-val', String(llmRagTopK.value));
+    if (llmRerankTopN) setTxt('llm-rerank-topn-val', String(llmRerankTopN.value));
+    if (llmRerankTimeout) setTxt('llm-rerank-timeout-val', `${llmRerankTimeout.value}s`);
     if (llmMemMaxItems) setTxt('llm-mem-maxitems-val', String(llmMemMaxItems.value));
     if (llmWsMaxRes) setTxt('llm-ws-maxres-val', String(llmWsMaxRes.value));
     if (llmWsTimeout) setTxt('llm-ws-timeout-val', `${llmWsTimeout.value}s`);
@@ -9642,9 +10889,18 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   function syncKnowledgeUI() {
     const ragOn = llmRagEnabled ? Boolean(llmRagEnabled.checked) : true;
     const memOn = llmMemEnabled ? Boolean(llmMemEnabled.checked) : true;
+    const rrOn = Boolean(llmRerankEnabled?.checked);
     if (llmRagConfigWrap) llmRagConfigWrap.classList.toggle('opacity-60', !ragOn);
+    if (llmRerankToggleLabel) llmRerankToggleLabel.textContent = rrOn ? 'ON' : 'OFF';
+    if (llmRerankConfigWrap) llmRerankConfigWrap.classList.toggle('opacity-60', !rrOn);
+    if (llmRerankStatusPill) {
+      llmRerankStatusPill.textContent = rrOn ? '● ON · Rerank Active' : 'OFF · RRF Only';
+      llmRerankStatusPill.className = rrOn
+        ? 'rounded-full border border-[var(--ok)]/40 bg-[var(--ok-tint)] px-2 py-0.5 text-[10px] font-mono text-[var(--ok)]'
+        : 'rounded-full border border-[var(--line-strong)] bg-[var(--surface)] px-2 py-0.5 text-[10px] font-mono text-[var(--muted)]';
+    }
     if (llmRagStatusPill) {
-      llmRagStatusPill.textContent = `RAG ${ragOn ? 'ON' : 'OFF'} · Mem ${memOn ? 'ON' : 'OFF'}`;
+      llmRagStatusPill.textContent = `RAG ${ragOn ? 'ON' : 'OFF'}${rrOn ? ' · Rerank ON' : ''} · Mem ${memOn ? 'ON' : 'OFF'}`;
       llmRagStatusPill.className = (ragOn || memOn)
         ? 'rounded-full border border-[var(--ok)]/40 bg-[var(--ok-tint)] px-2 py-0.5 text-[10px] font-mono text-[var(--ok)]'
         : 'rounded-full border border-[var(--line-strong)] bg-[var(--surface)] px-2 py-0.5 text-[10px] font-mono text-[var(--muted)]';
@@ -10018,6 +11274,15 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     if (llmRagPrivate) llmRagPrivate.checked = s.ragIncludePrivateVault !== false;
     if (llmRagMaxChars) llmRagMaxChars.value = String(s.ragMaxChars ?? 4200);
     if (llmRagTopK) llmRagTopK.value = String(s.ragTopK ?? 5);
+    if (llmRerankEnabled) llmRerankEnabled.checked = Boolean(s.rerankEnabled);
+    if (llmRerankUrl) llmRerankUrl.value = s.rerankBaseUrl || '';
+    if (llmRerankModel) llmRerankModel.value = s.rerankModel || 'auto';
+    populateSelectOptions(llmRerankModelSel, [], s.rerankModel || 'auto', 'auto', 'auto (detect from /models)');
+    if (llmRerankKey) llmRerankKey.value = '';
+    llmClearRerankKeyFlag = false;
+    if (llmRerankKeyBadge) llmRerankKeyBadge.textContent = s.hasRerankKey ? `(saved: ${s.rerankKeyPreview || '••••'})` : '(none)';
+    if (llmRerankTopN) llmRerankTopN.value = String(s.rerankTopN ?? 6);
+    if (llmRerankTimeout) llmRerankTimeout.value = String(s.rerankTimeoutSec ?? 15);
     if (llmMemEnabled) llmMemEnabled.checked = s.memoryEnabled !== false;
     if (llmMemMaxItems) llmMemMaxItems.value = String(s.memoryMaxItems ?? 20);
     if (llmWsEnabled) llmWsEnabled.checked = Boolean(s.webSearchEnabled);
@@ -10535,6 +11800,20 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           ? `✓ Primary LLM ready: ${d.activeModel || 'ok'} (${d.latencyMs || 0} ms) · ${(d.models || []).length} model(s) · Vision: ${d.capabilities?.vision?.supported ? 'YES' : 'NO'} · Tools: ${d.capabilities?.tools?.supported ? 'YES' : 'NO'}`
           : `✕ ${d.error || 'Unreachable'} — check Tailscale or server status.`;
       }
+      const visionHintEl = document.getElementById('llm-vision-textonly-hint');
+      if (visionHintEl) {
+        const visionOn = Boolean(llmEnVision?.checked ?? true);
+        const auxUrlSet = Boolean((llmVlmUrl?.value || '').trim());
+        const activeEntry = Array.isArray(d.models)
+          ? d.models.find((m: any) => m?.id === d.activeModel) || d.models[0]
+          : null;
+        const mods: string[] = Array.isArray(activeEntry?.input_modalities)
+          ? activeEntry.input_modalities.map((x: any) => String(x).toLowerCase())
+          : [];
+        const declaredTextOnly = mods.length > 0 && !mods.some((m) => ['image', 'vision', 'multimodal', 'video'].includes(m));
+        const visionRejected = Boolean(d.online && d.capabilities?.vision && !d.capabilities.vision.supported);
+        visionHintEl.classList.toggle('hidden', !(visionOn && !auxUrlSet && (declaredTextOnly || visionRejected)));
+      }
     } catch (err: any) {
       setLlmOnlineBadge(false);
       if (llmProbeMeta) llmProbeMeta.textContent = err?.message || 'Probe failed.';
@@ -10544,6 +11823,11 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
   async function saveLlmSettings(reset = false) {
     if (llmSaveStatus) llmSaveStatus.textContent = reset ? 'Resetting defaults…' : 'Saving LLM settings…';
+    const llmSaveBtns = [
+      document.getElementById('llm-save-btn') as HTMLButtonElement | null,
+      document.getElementById('llm-save-top-btn') as HTMLButtonElement | null,
+    ].filter(Boolean) as HTMLButtonElement[];
+    llmSaveBtns.forEach((b) => { b.dataset.origLabel = b.textContent || 'Save'; b.disabled = true; b.textContent = reset ? 'Resetting…' : 'Saving…'; });
     const selectedModel = (llmModelCustom?.value || '').trim() || (llmModelSel?.value || 'auto');
     const payload = reset
       ? { reset: true }
@@ -10601,6 +11885,13 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           ragIncludePrivateVault: llmRagPrivate ? Boolean(llmRagPrivate.checked) : true,
           ragMaxChars: Number(llmRagMaxChars?.value || 4200),
           ragTopK: Number(llmRagTopK?.value || 5),
+          rerankEnabled: Boolean(llmRerankEnabled?.checked),
+          rerankBaseUrl: (llmRerankUrl?.value || '').trim(),
+          rerankModel: (llmRerankModel?.value || 'auto').trim(),
+          rerankApiKey: (llmRerankKey?.value || '').trim(),
+          clearRerankApiKey: llmClearRerankKeyFlag,
+          rerankTopN: Number(llmRerankTopN?.value || 6),
+          rerankTimeoutSec: Number(llmRerankTimeout?.value || 15),
           memoryEnabled: llmMemEnabled ? Boolean(llmMemEnabled.checked) : true,
           memoryMaxItems: Number(llmMemMaxItems?.value || 20),
           webSearchEnabled: Boolean(llmWsEnabled?.checked),
@@ -10634,9 +11925,18 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       setLlmOnlineBadge(Boolean(d.online), d.detectedModel || d.settings?.model);
       if (d.rateStats) renderRateStatsUI(d.rateStats);
       if (llmSaveStatus) llmSaveStatus.textContent = '✓ Saved & active live across Noir Chat, Studio AI, Crystallizer & VLM!';
-      setStatus('Agent LLM settings updated live ✓');
+      setStatus('Agent LLM settings updated live ✓', 'ok');
+      showStudioToast(reset ? 'LLM defaults restored ✓' : 'LLM settings saved & active live ✓', 'success');
+      llmSaveBtns.forEach((b) => { b.textContent = 'Saved ✓'; });
+      window.setTimeout(() => {
+        llmSaveBtns.forEach((b) => { b.textContent = b.dataset.origLabel || '💾 Save & Apply'; });
+      }, 2400);
     } catch (err: any) {
       if (llmSaveStatus) llmSaveStatus.textContent = err?.message || 'Save failed.';
+      showStudioToast(err?.message || 'Could not save LLM settings', 'error');
+      llmSaveBtns.forEach((b) => { b.textContent = b.dataset.origLabel || '💾 Save & Apply'; });
+    } finally {
+      llmSaveBtns.forEach((b) => { b.disabled = false; });
     }
   }
 
@@ -10944,6 +12244,93 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   llmRagEnabled?.addEventListener('change', () => toggleRagState(Boolean(llmRagEnabled.checked)));
   studioRagQuickBtn?.addEventListener('click', () => toggleRagState(!Boolean(llmRagEnabled?.checked)));
   llmMemEnabled?.addEventListener('change', syncKnowledgeUI);
+  llmRerankEnabled?.addEventListener('change', syncKnowledgeUI);
+  llmRerankTopN?.addEventListener('input', () => { const el = document.getElementById('llm-rerank-topn-val'); if (el) el.textContent = String(llmRerankTopN.value); });
+  llmRerankTimeout?.addEventListener('input', () => { const el = document.getElementById('llm-rerank-timeout-val'); if (el) el.textContent = `${llmRerankTimeout.value}s`; });
+  llmRerankModelSel?.addEventListener('change', () => { if (llmRerankModel && llmRerankModelSel.value) llmRerankModel.value = llmRerankModelSel.value; });
+  document.getElementById('llm-rerank-clear-key-btn')?.addEventListener('click', () => {
+    llmClearRerankKeyFlag = true;
+    if (llmRerankKey) llmRerankKey.value = '';
+    if (llmRerankKeyBadge) llmRerankKeyBadge.textContent = '(will clear on save)';
+  });
+  llmRerankPort?.addEventListener('change', () => {
+    if (!llmRerankUrl || !llmRerankPort.value) return;
+    try {
+      const u = new URL(llmRerankUrl.value || 'http://127.0.0.1/v1');
+      u.port = llmRerankPort.value;
+      llmRerankUrl.value = u.toString().replace(/\/$/, '');
+    } catch {}
+  });
+  document.getElementById('llm-rerank-probe-btn')?.addEventListener('click', async () => {
+    const url = (llmRerankUrl?.value || '').trim();
+    if (!url) {
+      if (llmRerankProbeMeta) llmRerankProbeMeta.textContent = '⚠ Enter a Reranker Base URL first.';
+      return;
+    }
+    if (llmRerankProbeMeta) llmRerankProbeMeta.textContent = '⏳ Probing /v1/rerank…';
+    try {
+      const r = await fetch('/api/edit/rerank-test', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          query: 'relevant probe query',
+          documents: ['relevant probe match', 'unrelated banana fruit'],
+          rerankBaseUrl: url,
+          rerankModel: (llmRerankModel?.value || 'auto').trim(),
+          rerankApiKey: (llmRerankKey?.value || '').trim(),
+          rerankTopN: 2,
+          rerankTimeoutSec: Number(llmRerankTimeout?.value || 8),
+        }),
+      });
+      const d = await r.json().catch(() => ({}));
+      if (r.ok && d.ok) {
+        if (llmRerankProbeMeta) llmRerankProbeMeta.textContent = `✓ Reachable (${d.latencyMs || 0} ms) · model: ${d.model || 'rerank'} · endpoint: ${d.endpoint || '/rerank'}`;
+      } else {
+        if (llmRerankProbeMeta) llmRerankProbeMeta.textContent = `✗ ${d.error || `HTTP ${r.status}`}`;
+      }
+    } catch (err: any) {
+      if (llmRerankProbeMeta) llmRerankProbeMeta.textContent = `✗ ${err?.message || 'Probe failed'}`;
+    }
+  });
+  document.getElementById('rerank-test-run-btn')?.addEventListener('click', async () => {
+    const q = (document.getElementById('rerank-test-query') as HTMLInputElement | null)?.value.trim() || '';
+    const docsRaw = (document.getElementById('rerank-test-docs') as HTMLTextAreaElement | null)?.value || '';
+    const docs = docsRaw.split('\n').map((s) => s.trim()).filter(Boolean);
+    const resBox = document.getElementById('rerank-test-result');
+    const badge = document.getElementById('rerank-test-badge');
+    const meta = document.getElementById('rerank-test-meta');
+    const out = document.getElementById('rerank-test-output');
+    if (resBox) resBox.classList.remove('hidden');
+    if (badge) badge.textContent = 'RUNNING…';
+    try {
+      const r = await fetch('/api/edit/rerank-test', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          query: q,
+          documents: docs,
+          rerankBaseUrl: (llmRerankUrl?.value || '').trim(),
+          rerankModel: (llmRerankModel?.value || 'auto').trim(),
+          rerankApiKey: (llmRerankKey?.value || '').trim(),
+          rerankTopN: Number(llmRerankTopN?.value || 6),
+          rerankTimeoutSec: Number(llmRerankTimeout?.value || 15),
+        }),
+      });
+      const d = await r.json().catch(() => ({}));
+      if (r.ok && d.ok) {
+        if (badge) badge.textContent = 'OK';
+        if (meta) meta.textContent = `${d.model || 'rerank'} · ${d.latencyMs || 0} ms`;
+        if (out) out.textContent = (d.ranked || []).map((x: any, i: number) => `#${i + 1} [${Number(x.score).toFixed(4)}] (doc ${x.index}) ${x.text}`).join('\n');
+      } else {
+        if (badge) badge.textContent = 'FAILED';
+        if (meta) meta.textContent = d.endpoint || 'error';
+        if (out) out.textContent = d.error || `HTTP ${r.status}`;
+      }
+    } catch (err: any) {
+      if (badge) badge.textContent = 'ERROR';
+      if (out) out.textContent = err?.message || 'Network error';
+    }
+  });
 
   async function toggleWebSearchState(nextOn: boolean) {
     if (llmWsEnabled) llmWsEnabled.checked = nextOn;
@@ -11855,11 +13242,30 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   document.getElementById('studio-ask-floating')?.addEventListener('click', () => {
     window.dispatchEvent(new CustomEvent('floating-agent:open', { detail: { mode: 'cowork' } }));
   });
+  document.getElementById('studio-copy-path-btn')?.addEventListener('click', async () => {
+    if (!currentPath) return;
+    await navigator.clipboard?.writeText(currentPath).catch(() => {});
+    setStatus('Copied file path ✓', 'ok');
+    showStudioToast('Copied file path ✓', 'success');
+  });
+  document.getElementById('studio-copy-live-url-btn')?.addEventListener('click', async () => {
+    if (!currentPath) return;
+    const url = `${window.location.origin}${routeForPath(currentPath)}`;
+    await navigator.clipboard?.writeText(url).catch(() => {});
+    setStatus('Copied public link ✓', 'ok');
+    showStudioToast('Copied public link ✓', 'success');
+  });
   document.getElementById('studio-revoke-devices')?.addEventListener('click', async () => {
     const ok = await studioConfirm('Revoke Trusted Browsers', 'Forget all remembered browsers? You will need your passphrase on next login.', 'Revoke All', true);
     if (!ok) return;
     const r = await fetch('/api/auth/revoke-devices', { method: 'POST' });
-    if (r.ok) { deviceTrusted = false; setStatus('Trusted browsers revoked ✓'); }
+    if (r.ok) {
+      deviceTrusted = false;
+      setStatus('Trusted browsers revoked ✓', 'ok');
+      showStudioToast('Trusted browsers revoked ✓', 'success');
+    } else {
+      showStudioToast('Could not revoke trusted browsers', 'error');
+    }
   });
   document.getElementById('studio-delete-file')?.addEventListener('click', async (ev) => {
     if (!currentPath) return;
@@ -11875,15 +13281,19 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     const delBtn = ev.currentTarget as HTMLButtonElement | null;
     if (delBtn) delBtn.disabled = true;
     if (publishBtn) publishBtn.disabled = true;
-    setStatus('Deleting & publishing live…');
+    setStatus('Deleting & publishing live…', 'working');
+    showStudioToast('Deleting entry & rebuilding site…', 'working');
     try {
       const r = await fetch(`/api/edit/file?path=${encodeURIComponent(deletedPath)}`, { method: 'DELETE' });
       if (!r.ok) {
-        setStatus('Delete failed', true);
+        setStatus('Delete failed', 'error');
+        showStudioToast('Delete failed', 'error');
         return;
       }
       const data = await r.json().catch(() => ({ ok: true, rebuilt: false, buildOutput: '' }));
       clearLocalDraft();
+      const delCol = collectionOfPath(deletedPath);
+      if (delCol && lastPathByNav[delCol] === deletedPath) delete lastPathByNav[delCol];
       currentPath = '';
       if (buildLogEl && buildLogDetails && (data.buildOutput || !data.rebuilt)) {
         buildLogEl.textContent = data.buildOutput || '';
@@ -11893,27 +13303,20 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       }
       await loadAllData();
       if (!currentPath) {
-        if (fmEl) fmEl.value = '';
-        cells = [];
-        renderCells();
-        if (currentTitleEl) currentTitleEl.textContent = '';
-        if (currentPathEl) currentPathEl.textContent = '';
-        savedBaselineDoc = '';
-        savedBaselineFm = '';
-        savedBaselineCells = [];
-        syncStudioChangeUI();
-        if (saveBtn) saveBtn.disabled = true;
-        if (historyBtn) historyBtn.disabled = true;
+        clearEditorForCategory(activeNav);
       }
       if (data.rebuilt) {
         hasUnpublishedChanges = false;
-        setStatus('Deleted & published live ✓');
+        setStatus('Deleted & published live ✓', 'ok');
+        showStudioToast('Deleted & published live ✓', 'success');
         window.dispatchEvent(new CustomEvent('noir:event', { detail: { type: 'publish_success' } }));
       } else {
         hasUnpublishedChanges = true;
-        setStatus('Deleted from disk · rebuild failed ⚠️', true);
+        setStatus('Deleted from disk · rebuild failed ⚠️', 'error');
+        showStudioToast('Deleted from disk · rebuild failed', 'error', 4500);
         window.dispatchEvent(new CustomEvent('noir:event', { detail: { type: 'build_error' } }));
       }
+      refreshPendingQueueBadge();
     } finally {
       if (delBtn) delBtn.disabled = false;
       if (publishBtn) publishBtn.disabled = !(currentPath || hasUnpublishedChanges);
@@ -12309,10 +13712,10 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     currentAuthMethod = String(status?.auth_method || '');
     if (studioLogoutBtn) {
       if (currentAuthMethod === 'cloudflare_access') {
-        studioLogoutBtn.textContent = 'Logout (Cloudflare Access)';
+        studioLogoutBtn.textContent = '↪ Logout (Cloudflare Access)';
         studioLogoutBtn.title = status?.user_email ? `Signed in via Cloudflare Access (${status.user_email})` : 'Signed in via Cloudflare Access';
       } else {
-        studioLogoutBtn.textContent = 'Logout';
+        studioLogoutBtn.textContent = '↪ Logout';
         studioLogoutBtn.title = 'Signed in via local TOTP session';
       }
     }
@@ -12376,16 +13779,16 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     await loadAllData(paramFile);
     loadLlmSettingsUI();
     refreshMessagesInbox(false);
-    if (view === 'sparks') { activeNav = 'sparks'; updateNavStyles(); renderFileList(); showCanvasView('sparks'); }
-    else if (view === 'media') { activeNav = 'media'; updateNavStyles(); renderFileList(); showCanvasView('media'); }
-    else if (view === 'slideshow') { activeNav = 'slideshow'; updateNavStyles(); renderFileList(); showCanvasView('slideshow'); }
-    else if (view === 'llm' || view === 'security') { selectSecurityView(view === 'security'); activeNav = 'llm'; updateNavStyles(); renderFileList(); showCanvasView('llm'); loadAgentSecurity(); }
+    if (view === 'sparks') { await selectCategory('sparks'); }
+    else if (view === 'media') { await selectCategory('media'); }
+    else if (view === 'slideshow') { await selectCategory('slideshow'); }
+    else if (view === 'llm' || view === 'security') { selectSecurityView(view === 'security'); await selectCategory('llm'); }
     else if (paramFile && paramCellRaw !== null && paramCellRaw !== '') {
       // Phase A2: Jump straight to the cited Markdown cell from Noir Private RAG (works on PC & Phone!)
       const cellIdx = Number(paramCellRaw);
       if (Number.isInteger(cellIdx) && cellIdx >= 0 && cells.length > 0) {
         const clamped = Math.min(cells.length - 1, cellIdx);
-        setMobilePane('editor');
+        setMobilePane('canvas');
         setEditorMode('cells');
         cells.forEach((c, i) => {
           c.collapsed = false;
@@ -12612,6 +14015,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       for (let i = 1; i < files.length; i++) await uploadImageFile(files[i], folder);
       lastUploadedUrl = url;
       if (qcPhotoPreview) qcPhotoPreview.src = url;
+      document.getElementById('qc-photo-insert-note')?.classList.toggle('hidden', !currentPath);
       qcPhotoResult?.classList.remove('hidden');
       setQcMsg(qcPhotoStatus, `Uploaded ${files.length} photo${files.length === 1 ? '' : 's'} ✓`);
       const mRes = await fetch('/api/edit/media');
@@ -12672,6 +14076,19 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     });
   });
 
+  document.getElementById('qc-photo-insert-note')?.addEventListener('click', () => {
+    if (!lastUploadedUrl || !currentPath) return;
+    const alt = lastUploadedUrl.split('/').pop()?.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ') || 'photo';
+    const nc = { id: nextCellId++, text: `![${alt}](${lastUploadedUrl})`, editing: false, collapsed: false };
+    cells.push(nc);
+    activeCellId = nc.id;
+    pushDocHistory('Insert Photo', 0);
+    saveLocalDraft();
+    renderCells();
+    closeQuickCapture();
+    showCanvasView('editor', 'canvas');
+    setStatus('Inserted photo into active note ✓');
+  });
   document.getElementById('qc-photo-copy-md')?.addEventListener('click', async () => {
     if (!lastUploadedUrl) return;
     await navigator.clipboard?.writeText(`![](${lastUploadedUrl})`).catch(() => {});
@@ -12679,18 +14096,18 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   });
   document.getElementById('qc-photo-open-media')?.addEventListener('click', () => {
     closeQuickCapture();
-    activeNav = 'media'; updateNavStyles(); renderFileList(); showCanvasView('media');
+    selectCategory('media');
   });
 
   // Phone Studio Bottom Dock wiring
   document.getElementById('sdock-notes')?.addEventListener('click', () => {
-    activeNav = 'notes'; updateNavStyles(); renderFileList(); showCanvasView('editor', 'sidebar');
+    selectCategory('notes', { mobilePane: 'sidebar' });
   });
   document.getElementById('sdock-sparks')?.addEventListener('click', () => {
-    activeNav = 'sparks'; updateNavStyles(); renderFileList(); showCanvasView('sparks'); loadSparksResurface();
+    selectCategory('sparks');
   });
   document.getElementById('sdock-media')?.addEventListener('click', () => {
-    activeNav = 'media'; updateNavStyles(); renderFileList(); showCanvasView('media');
+    selectCategory('media');
   });
 
   // Pending Publish Queue & Agent Audit Modal

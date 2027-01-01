@@ -75,10 +75,11 @@ OWNER_CAPABILITIES = frozenset({
     'delete_media', 'delete_slideshow_slide', 'delete_spark', 'firecrawl_map',
     'firecrawl_scrape', 'firecrawl_search', 'get_site_copy', 'get_slideshow',
     'list_entries', 'list_media', 'list_memories', 'list_sparks', 'mark_sparks_grouped',
-    'navigate_to_page', 'patch_entry', 'read_entry', 'save_memory', 'search_vault',
+    'navigate_to_page', 'patch_entry', 'propose_locus', 'read_entry', 'recall_palace',
+    'save_memory', 'search_vault',
     'update_site_copy', 'update_slideshow', 'web_search',
 })
-PUBLIC_CAPABILITIES = frozenset({'search_portfolio', 'get_project', 'get_resume', 'query_knowledge_graph'})
+PUBLIC_CAPABILITIES = frozenset({'search_portfolio', 'get_project', 'get_resume', 'query_knowledge_graph', 'recall_palace'})
 
 
 ASK_CAPABILITIES = PUBLIC_CAPABILITIES | {'web_search'}

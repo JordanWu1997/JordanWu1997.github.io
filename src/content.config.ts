@@ -20,6 +20,8 @@ const projects = defineCollection({
     diagram: z.enum(['rag-agent', 'video-vlm', 'edge-ocr', 'alma-disk', 'none']).default('none'),
     highlights: z.array(z.string()).default([]),
     order: z.number().default(50),
+    room: z.string().optional(),
+    shelf: z.string().optional(),
   }),
 });
 
@@ -39,6 +41,8 @@ const notes = defineCollection({
     author: z.string().optional(),
     authorRole: z.enum(['owner', 'agent']).default('owner'),
     draft: z.boolean().default(false),
+    room: z.string().optional(),
+    shelf: z.string().optional(),
   }),
 });
 
@@ -52,6 +56,8 @@ const cats = defineCollection({
     image: z.string(),
     catName: z.string().optional(),
     tags: z.array(z.string()).default([]),
+    room: z.string().optional(),
+    shelf: z.string().optional(),
   }),
 });
 
@@ -68,6 +74,8 @@ const sheets = defineCollection({
     referenceUrl: z.string().url().optional(),
     tags: z.array(z.string()).default([]),
     dateAdded: z.coerce.date(),
+    room: z.string().optional(),
+    shelf: z.string().optional(),
   }),
 });
 

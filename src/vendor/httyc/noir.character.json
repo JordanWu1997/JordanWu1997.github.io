@@ -2,22 +2,48 @@
   "$schema": "../../schema/character.schema.json",
   "id": "noir",
   "name": "Noir",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "archetype": "Toothless-inspired — curious, clever, fiercely loyal, playfully mischievous, gently independent",
   "coats": {
+    "calico": {
+      "label": "Atelier Paper Calico",
+      "primary": "#fffaf0",
+      "secondary": "#262422",
+      "accent": "#c9673b",
+      "innerEar": "#f0aeb8",
+      "eyeColor": "#eab02d",
+      "closedLid": "#3b3732",
+      "pawPad": "#f09bb0"
+    },
+    "obsidian": {
+      "label": "Observatory Night Obsidian",
+      "primary": "#171616",
+      "secondary": "#3b3732",
+      "accent": "#131212",
+      "innerEar": "#784b54",
+      "eyeColor": "#f9cf4a",
+      "closedLid": "#f9cf4a",
+      "pawPad": "#f09bb0"
+    },
     "light": {
       "label": "Atelier Paper Calico",
       "primary": "#fffaf0",
       "secondary": "#262422",
       "accent": "#c9673b",
-      "eyeColor": "#eab02d"
+      "innerEar": "#f0aeb8",
+      "eyeColor": "#eab02d",
+      "closedLid": "#3b3732",
+      "pawPad": "#f09bb0"
     },
     "dark": {
       "label": "Observatory Night Obsidian",
       "primary": "#171616",
       "secondary": "#3b3732",
       "accent": "#131212",
-      "eyeColor": "#f9cf4a"
+      "innerEar": "#784b54",
+      "eyeColor": "#f9cf4a",
+      "closedLid": "#f9cf4a",
+      "pawPad": "#f09bb0"
     }
   },
   "personality": {

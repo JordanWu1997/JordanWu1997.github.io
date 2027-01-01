@@ -29,7 +29,7 @@ const sheets = await getCollection('sheets');
       Visual and musical corners outside of work—organized so new photos and scanned sheets drop right in.
     </p>
 
-    <div class="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+    <div class="mt-10 grid gap-6 md:grid-cols-2">
       <a href="/collections/cats/" class="card card-hover overflow-hidden flex flex-col">
         <div class="aspect-[4/3] bg-[var(--surface)] overflow-hidden border-b border-[var(--line)]">
           <img
@@ -42,6 +42,21 @@ const sheets = await getCollection('sheets');
           <p class="eyebrow">{cats.length} Photos</p>
           <h2 class="text-2xl text-[var(--ink)] mt-1">Cat Albums</h2>
           <p class="text-sm text-[var(--text)] mt-2">Responsive masonry gallery with album filtering and keyboard lightbox.</p>
+        </div>
+      </a>
+
+      <a href="/kitty/" class="card card-hover overflow-hidden flex flex-col">
+        <div class="aspect-[4/3] bg-[var(--accent-tint)]/55 flex items-center justify-center border-b border-[var(--line)] p-8 text-center">
+          <div>
+            <p class="text-5xl mb-2" aria-hidden="true">🐾</p>
+            <p class="font-serif-editorial text-3xl text-[var(--ink)]">HTTYC Playground</p>
+            <p class="text-xs text-[var(--muted)] mt-2">2.5D / 3D cat · toys · care objects · 58 stickers</p>
+          </div>
+        </div>
+        <div class="p-6">
+          <p class="eyebrow">Interactive Companion</p>
+          <h2 class="text-2xl text-[var(--ink)] mt-1">Noir Kitty Playground</h2>
+          <p class="text-sm text-[var(--text)] mt-2">Drop yarn balls, boxes, and care stations, test 3D mode, switch Calico/Obsidian coat, and customize cat behaviors.</p>
         </div>
       </a>
 

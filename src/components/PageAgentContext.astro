@@ -10,11 +10,11 @@
     aria-live="polite"
   >
     <span class="inline-flex h-2 w-2 rounded-full bg-[var(--accent)] animate-ping shrink-0"></span>
-    <span class="truncate">🎯 Tap any paragraph, card, image, or diagram to ask <span data-cat-name-only>Noir</span></span>
+    <span class="truncate">Tap any image, paragraph, or card</span>
     <button
       type="button"
       id="pa-pick-cancel"
-      class="rounded-full bg-white/15 hover:bg-white/25 px-2.5 py-0.5 text-[11px] font-semibold text-white cursor-pointer shrink-0"
+      class="min-h-[32px] rounded-full bg-white/15 hover:bg-white/25 px-3 py-1 text-[11px] font-semibold text-white cursor-pointer shrink-0"
     >
       Cancel
     </button>
@@ -41,8 +41,11 @@
     role="toolbar"
     aria-label="Interact with selected page content using AI Assistant"
   >
-    <div id="pa-pill-preview" class="hidden px-2.5 pt-1 pb-1.5 mb-1 border-b border-[var(--line)] flex items-center justify-between gap-2 text-[11px] text-[var(--muted)]">
-      <span id="pa-pill-preview-text" class="truncate max-w-[240px] sm:max-w-[320px] font-medium text-[var(--ink)]"></span>
+    <div id="pa-pill-preview" class="hidden px-2.5 pt-1 pb-1.5 mb-1 border-b border-[var(--line)] items-center justify-between gap-2 text-[11px] text-[var(--muted)]">
+      <div class="flex items-center gap-2 min-w-0">
+        <img id="pa-pill-thumb" src="" alt="" class="hidden h-7 w-7 rounded-md object-cover border border-[var(--line-strong)] shrink-0 bg-[var(--surface)]" />
+        <span id="pa-pill-preview-text" class="truncate max-w-[210px] sm:max-w-[300px] font-medium text-[var(--ink)]"></span>
+      </div>
       <button type="button" id="pa-pill-close" class="text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer px-1" aria-label="Dismiss">✕</button>
     </div>
     <div class="flex flex-wrap items-center gap-1.5 sm:gap-1">
@@ -131,7 +134,9 @@
   const hlLabel = document.getElementById('pa-highlight-label');
   const pill = document.getElementById('pa-action-pill');
   const pillPreview = document.getElementById('pa-pill-preview');
+  const pillThumb = document.getElementById('pa-pill-thumb') as HTMLImageElement | null;
   const pillPreviewText = document.getElementById('pa-pill-preview-text');
+  const pillExplainBtn = pill?.querySelector<HTMLButtonElement>('[data-pa-act="explain"]') || null;
   const pillClose = document.getElementById('pa-pill-close');
   const ownerEditBtn = document.getElementById('pa-act-edit');
   const ownerSparkBtn = document.getElementById('pa-act-spark');
@@ -152,13 +157,41 @@
     );
   }
 
+  function normalizeImageSrc(rawSrc: string | null | undefined): string | undefined {
+    const s = String(rawSrc || '').trim();
+    if (!s) return undefined;
+    if (s.startsWith('data:image/')) return s;
+    try {
+      const u = new URL(s, window.location.origin);
+      if (u.origin === window.location.origin) return u.pathname;
+      return u.href;
+    } catch {
+      return s;
+    }
+  }
+
+  function findAssociatedImage(el: HTMLElement): { img: HTMLImageElement | null; src?: string } {
+    if (el.tagName.toLowerCase() === 'img') {
+      const img = el as HTMLImageElement;
+      return { img, src: normalizeImageSrc(img.getAttribute('src') || img.currentSrc) };
+    }
+    const figAttrSrc = el.getAttribute('data-src') || el.closest('figure[data-src]')?.getAttribute('data-src');
+    const nestedImg = (el.querySelector('img') || el.closest('figure')?.querySelector('img')) as HTMLImageElement | null;
+    if (nestedImg) {
+      return { img: nestedImg, src: normalizeImageSrc(figAttrSrc || nestedImg.getAttribute('src') || nestedImg.currentSrc) };
+    }
+    if (figAttrSrc) return { img: null, src: normalizeImageSrc(figAttrSrc) };
+    return { img: null, src: undefined };
+  }
+
   function classifyElement(el: HTMLElement): { kind: string; label: string; text: string; imageSrc?: string } {
     const tag = el.tagName.toLowerCase();
     const copyPath = el.getAttribute('data-copy-path') || el.closest('[data-copy-path]')?.getAttribute('data-copy-path') || undefined;
     if (tag === 'img') {
       const img = el as HTMLImageElement;
       const alt = (img.alt || img.title || 'Page image').trim();
-      return { kind: 'Image', label: alt.slice(0, 48), text: `Image "${alt}" (${img.getAttribute('src') || ''})`, imageSrc: img.getAttribute('src') || undefined };
+      const imageSrc = normalizeImageSrc(img.getAttribute('src') || img.currentSrc);
+      return { kind: 'Image', label: alt.slice(0, 48), text: `Image "${alt}"`, imageSrc };
     }
     if (tag === 'svg' || el.querySelector(':scope > svg')) {
       const aria = el.getAttribute('aria-label') || el.querySelector('svg')?.getAttribute('aria-label') || 'Architecture / System Diagram';
@@ -174,14 +207,23 @@
       return { kind: 'Table', label: 'Data Table', text: txt };
     }
     if (tag === 'figure') {
-      const img = el.querySelector('img');
-      const cap = (el.querySelector('figcaption')?.textContent || img?.alt || 'Figure').trim();
-      return { kind: 'Figure', label: cap.slice(0, 48), text: cap, imageSrc: img?.getAttribute('src') || undefined };
+      const { img, src } = findAssociatedImage(el);
+      const cap = (el.querySelector('figcaption')?.textContent || img?.alt || 'Figure').replace(/\s+/g, ' ').trim();
+      return { kind: 'Figure', label: cap.slice(0, 48), text: cap, imageSrc: src };
     }
     if (el.classList.contains('card') || tag === 'article') {
       const heading = el.querySelector('h1, h2, h3, h4')?.textContent?.trim();
       const txt = (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 950);
-      return { kind: 'Card', label: (heading || txt).slice(0, 48), text: txt };
+      const { src } = findAssociatedImage(el);
+      return { kind: src ? 'Image Card' : 'Card', label: (heading || txt).slice(0, 48), text: txt, imageSrc: src };
+    }
+    const parentFig = el.closest('figure');
+    if (parentFig && (tag === 'h1' || tag === 'h2' || tag === 'h3' || tag === 'p' || tag === 'figcaption')) {
+      const { img, src } = findAssociatedImage(parentFig as HTMLElement);
+      if (src) {
+        const cap = (parentFig.querySelector('figcaption')?.textContent || img?.alt || el.textContent || 'Figure').replace(/\s+/g, ' ').trim();
+        return { kind: 'Figure', label: cap.slice(0, 48), text: cap, imageSrc: src };
+      }
     }
     if (tag === 'h1' || tag === 'h2' || tag === 'h3') {
       const txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
@@ -253,6 +295,18 @@
       pillPreview.classList.toggle('flex', showHeader);
       pillPreviewText.textContent = previewLabel;
     }
+    if (pillThumb) {
+      if (showHeader && currentCtx?.imageSrc) {
+        pillThumb.src = currentCtx.imageSrc;
+        pillThumb.classList.remove('hidden');
+      } else {
+        pillThumb.src = '';
+        pillThumb.classList.add('hidden');
+      }
+    }
+    if (pillExplainBtn) {
+      pillExplainBtn.textContent = currentCtx?.imageSrc ? "👁 What's inside?" : '✦ Explain';
+    }
     pill.classList.remove('hidden');
     // Measure after making visible
     const pw = pill.offsetWidth || 280;
@@ -288,9 +342,27 @@
       hlBox?.classList.add('hidden');
     } else {
       hidePill();
+      window.dispatchEvent(new CustomEvent('floating-agent:hide-for-pick'));
     }
+    document.querySelectorAll<HTMLButtonElement>('[data-start-pick]').forEach((b) => {
+      b.setAttribute('aria-pressed', String(on));
+      b.classList.toggle('border-[var(--accent)]', on);
+      b.classList.toggle('bg-[var(--accent-tint)]', on);
+      b.classList.toggle('text-[var(--accent)]', on);
+    });
     window.dispatchEvent(new CustomEvent('page-agent:pick-state', { detail: { active: on } }));
   }
+
+  // Universal Pick trigger (works outside the chatbot — header, mobile sheets, Alt+P)
+  document.addEventListener('click', (e) => {
+    const trigger = (e.target as HTMLElement | null)?.closest?.('[data-start-pick]');
+    if (!trigger) return;
+    e.preventDefault();
+    document.getElementById('mobile-nav')?.classList.add('hidden');
+    document.getElementById('mobile-menu-toggle')?.setAttribute('aria-expanded', 'false');
+    document.getElementById('mobile-thumb-close')?.dispatchEvent(new MouseEvent('click'));
+    setPickMode(!pickActive);
+  });
 
   // Triggered from Nyx Composer's "🎯 Pick Page" button or anywhere else
   window.addEventListener('page-agent:start-pick', () => setPickMode(true));
@@ -415,6 +487,11 @@
     if (e.key === 'Escape') {
       if (pickActive) setPickMode(false);
       else hidePill();
+    } else if (e.altKey && !e.ctrlKey && !e.metaKey && e.key.toLowerCase() === 'p') {
+      const t = e.target as HTMLElement | null;
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+      e.preventDefault();
+      setPickMode(!pickActive);
     }
   });
 
@@ -484,7 +561,9 @@
       }
 
       const promptMap: Record<string, string> = {
-        explain: `Explain this ${ctx.kind.toLowerCase()} from ${ctx.pagePath} clearly and concisely, including how it fits into Kuan-Hsien Wu's work:\n\n"${ctx.text.slice(0, 750)}"`,
+        explain: ctx.imageSrc
+          ? `Describe what is visibly shown in this image and explain its context on ${ctx.pagePath} (${ctx.label}).`
+          : `Explain this ${ctx.kind.toLowerCase()} from ${ctx.pagePath} clearly and concisely, including how it fits into Kuan-Hsien Wu's work:\n\n"${ctx.text.slice(0, 750)}"`,
         summarize: `Summarize this ${ctx.kind.toLowerCase()} from ${ctx.pagePath} into 2-4 crisp bullet points in the same language:\n\n"${ctx.text.slice(0, 950)}"`,
         translate: `Translate this passage between English and Traditional Chinese (繁體中文) naturally while keeping technical terms accurate:\n\n"${ctx.text.slice(0, 750)}"`,
         deep: `What related projects, notes, or architectural decisions on this site connect to this ${ctx.kind.toLowerCase()} from ${ctx.pagePath}? Provide links:\n\n"${ctx.text.slice(0, 600)}"`,

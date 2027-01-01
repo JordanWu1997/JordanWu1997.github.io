@@ -197,6 +197,9 @@ const machineEndpoints = [
   { route: '/api/mcp', label: 'Live Read-Only MCP Server (JSON-RPC 2.0)', desc: 'Plug Claude, Cursor, or Antigravity directly into live portfolio tools.' },
   { route: '/api/agent/tools.json', label: 'Agent Tool Schema (MCP / OpenAPI)', desc: 'Typed JSON schemas for search_portfolio, get_project, get_resume & graph.' },
   { route: '/api/agent/evals', label: 'Live RAG Eval Benchmark API', desc: '5 curated grounding & latency eval prompts against the local Tailscale LLM.' },
+  { route: '/graph/?palace=1', label: 'Interactive Memory Palace & 4-Stage RAG Lab', desc: 'Step inside Wing → Room → Shelf floorplan chambers and animate Stage A–D retrieval live.' },
+  { route: '/notes/how-memory-palace-rag-works/', label: 'How Memory Palace RAG Works (Guide)', desc: 'Complete math & design walkthrough: cognitive decay tiers, BM25+salience, RRF k=60, and SQL isolation.' },
+  { route: '/api/palace/trace', label: 'Explainable Palace-RAG Trace API (POST)', desc: 'Rate-limited 4-stage retrieval trace (strictly public-only when unauthenticated).' },
   { route: '/llms.txt', label: 'LLM Discovery Index', desc: 'Curated site map & key links for AI assistants.' },
   { route: '/llms-full.txt', label: 'Full Text Corpus', desc: 'Complete projects, resume & notes in one Markdown stream.' },
   { route: '/resume.md', label: 'Structured Resume', desc: 'Clean machine-readable CV for ATS & recruiter agents.' },
@@ -536,21 +539,27 @@ function fmtDate(d: Date) {
       </svg>
     </div>
 
-    <!-- Subsystem Matrix -->
-    <div class="mt-6 grid sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-      {subsystems.map((s) => (
-        <div class="card min-w-0 p-4 flex flex-col justify-between gap-2.5">
-          <div>
-            <h3 class="text-sm font-semibold text-[var(--ink)]">{s.name}</h3>
-            <p class="font-mono text-[10.5px] text-[var(--accent)] mt-1 break-words">{s.files}</p>
-            <p class="text-xs text-[var(--text)] leading-relaxed mt-2">{s.role}</p>
+    <!-- Subsystem Matrix (collapsed on Phone for calmer scrolling, open on PC) -->
+    <details class="mt-6 card overflow-hidden" data-eng-desktop-open>
+      <summary class="px-4 py-3 bg-[var(--surface)]/70 cursor-pointer list-none flex items-center justify-between gap-2 text-xs sm:text-sm font-semibold text-[var(--ink)] hover:bg-[var(--surface)]">
+        <span>Subsystem Matrix ({subsystems.length} Modules)</span>
+        <span class="font-mono text-[11px] text-[var(--muted)] shrink-0">Expand / Collapse ▾</span>
+      </summary>
+      <div class="p-4 border-t border-[var(--line)] grid sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+        {subsystems.map((s) => (
+          <div class="card min-w-0 p-4 flex flex-col justify-between gap-2.5 bg-[var(--bg)]/50">
+            <div>
+              <h3 class="text-sm font-semibold text-[var(--ink)]">{s.name}</h3>
+              <p class="font-mono text-[10.5px] text-[var(--accent)] mt-1 break-words">{s.files}</p>
+              <p class="text-xs text-[var(--text)] leading-relaxed mt-2">{s.role}</p>
+            </div>
+            <div class="pt-2 border-t border-[var(--line)] text-[11px] font-mono text-[var(--muted)]">
+              Invariant: <span class="text-[var(--ink)]">{s.invariant}</span>
+            </div>
           </div>
-          <div class="pt-2 border-t border-[var(--line)] text-[11px] font-mono text-[var(--muted)]">
-            Invariant: <span class="text-[var(--ink)]">{s.invariant}</span>
-          </div>
-        </div>
-      ))}
-    </div>
+        ))}
+      </div>
+    </details>
   </section>
 
   <!-- SECTION 2: HOW THE AI AGENTIC SYSTEM WORKS -->
@@ -560,6 +569,152 @@ function fmtDate(d: Date) {
     <p class="mt-2 max-w-[66ch] text-sm sm:text-base text-[var(--text)] leading-relaxed">
       <strong>Noir</strong> serves two audiences from one interface: <strong>visitors &amp; recruiters</strong> get grounded portfolio Q&amp;A with expandable trace telemetry, cited Job Description matching, and offline search; the <strong>authenticated owner</strong> unlocks a tool-calling co-worker that manages site files, page copy, and sparks under a strict server-enforced safety gate.
     </p>
+
+    <!-- Theme-Adaptive Inline SVG Agent Interactions Flowchart -->
+    <div id="agent-interaction-flowchart" class="mt-6 card min-w-0 p-4 sm:p-6 bg-[var(--surface)]/55 overflow-x-auto">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div>
+          <p class="text-[11px] font-mono uppercase tracking-wider text-[var(--accent)] font-semibold">End-to-End Runtime Flow</p>
+          <h3 class="text-base sm:text-lg font-semibold text-[var(--ink)]">Agent Interaction Flowchart</h3>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5 text-[10px] font-mono">
+          <span class="rounded-full border border-[var(--line-strong)] bg-[var(--card)] px-2 py-0.5 text-[var(--text)]">Public Read-Only</span>
+          <span class="rounded-full border border-[var(--accent)] bg-[var(--accent-tint)] px-2 py-0.5 text-[var(--ink)]">Owner Auth + Tools</span>
+          <span class="rounded-full border border-[var(--ok)] bg-[var(--ok-tint)] px-2 py-0.5 text-[var(--ink)]">Vision / Approval Gate</span>
+        </div>
+      </div>
+      <p class="sm:hidden text-[11px] font-mono text-[var(--muted)] mb-2 text-center">← Swipe flowchart horizontally →</p>
+      <svg viewBox="0 0 960 668" class="w-full min-w-[700px] h-auto" role="img" aria-label="Purrfolio Agent Interactions Flowchart">
+        <defs>
+          <marker id="af-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
+          </marker>
+          <marker id="af-arrow-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--ok)" />
+          </marker>
+          <marker id="af-arrow-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--muted)" />
+          </marker>
+        </defs>
+
+        <!-- Layer 1: Entry & Input Surfaces -->
+        <rect x="18" y="14" width="924" height="94" rx="14" fill="var(--card)" stroke="var(--line-strong)" stroke-width="1.5" />
+        <text x="34" y="35" font-size="10.5" font-weight="700" fill="var(--accent)" font-family="var(--font-mono)">01 · ENTRY &amp; INPUT SURFACES (PC &amp; PHONE)</text>
+
+        <rect x="34" y="46" width="212" height="48" rx="9" fill="var(--surface)" stroke="var(--line)" />
+        <text x="140" y="66" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ink)">Universal Pick (Alt+P)</text>
+        <text x="140" y="83" text-anchor="middle" font-size="9.5" fill="var(--muted)">Image / Card / Text · Canvas Resize</text>
+
+        <rect x="260" y="46" width="214" height="48" rx="9" fill="var(--accent-tint)" stroke="var(--accent)" />
+        <text x="367" y="66" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ink)">Noir AI Hub (⌘K)</text>
+        <text x="367" y="83" text-anchor="middle" font-size="9.5" fill="var(--muted)">Chat · STT Voice · Call · Talk Back</text>
+
+        <rect x="488" y="46" width="222" height="48" rx="9" fill="var(--surface)" stroke="var(--line)" />
+        <text x="599" y="66" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ink)">Studio &amp; Inline Editor</text>
+        <text x="599" y="83" text-anchor="middle" font-size="9.5" fill="var(--muted)">10 AI Tools · /btw · Image Write</text>
+
+        <rect x="724" y="46" width="202" height="48" rx="9" fill="var(--surface)" stroke="var(--line)" />
+        <text x="825" y="66" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ink)">External Agents / MCP</text>
+        <text x="825" y="83" text-anchor="middle" font-size="9.5" fill="var(--muted)">/api/mcp · /api/rag · /llms.txt</text>
+
+        <!-- Layer 1 -> Layer 2 Arrows -->
+        <line x1="140" y1="94" x2="140" y2="140" stroke="var(--muted)" stroke-width="1.8" marker-end="url(#af-arrow-muted)" />
+        <path d="M 367 94 L 367 118 L 280 118 L 280 140" fill="none" stroke="var(--muted)" stroke-width="1.8" marker-end="url(#af-arrow-muted)" />
+        <path d="M 367 94 L 367 118 L 570 118 L 570 140" fill="none" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#af-arrow)" />
+        <line x1="599" y1="94" x2="599" y2="140" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#af-arrow)" />
+        <path d="M 825 94 L 825 128 L 410 128 L 410 140" fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#af-arrow-muted)" />
+
+        <!-- Layer 2: Audience Isolation & Security Gate -->
+        <rect x="18" y="144" width="448" height="104" rx="14" fill="var(--card)" stroke="var(--line-strong)" stroke-width="1.5" />
+        <text x="34" y="166" font-size="10.5" font-weight="700" fill="var(--muted)" font-family="var(--font-mono)">02A · PUBLIC VISITOR LANE (READ-ONLY · 0 SHELL)</text>
+        <text x="34" y="187" font-size="11" font-weight="600" fill="var(--ink)">/api/chat · /api/text-assist · /api/mcp · /api/rag/inspect</text>
+        <text x="34" y="206" font-size="10" fill="var(--text)">Rate Limit → screen_agent_text (injection guard)</text>
+        <rect x="34" y="216" width="416" height="22" rx="6" fill="var(--surface)" stroke="var(--line)" />
+        <text x="242" y="231" text-anchor="middle" font-size="9.5" font-family="var(--font-mono)" fill="var(--muted)">Public RRF + SQLite FTS5 (visibility='public') + Web Search</text>
+
+        <rect x="494" y="144" width="448" height="104" rx="14" fill="var(--accent-tint)" stroke="var(--accent)" stroke-width="1.6" />
+        <text x="510" y="166" font-size="10.5" font-weight="700" fill="var(--accent)" font-family="var(--font-mono)">02B · OWNER AUTH LANE (CF RS256 + TOTP · 0 SHELL)</text>
+        <text x="510" y="187" font-size="11" font-weight="600" fill="var(--ink)">/api/edit/agent-cowork · ai-assist · btw · image-write</text>
+        <text x="510" y="206" font-size="10" fill="var(--text)">agent_policy.py (allowlist · schema validation · zero shell)</text>
+        <rect x="510" y="216" width="416" height="22" rx="6" fill="var(--card)" stroke="var(--accent-soft)" />
+        <text x="718" y="231" text-anchor="middle" font-size="9.5" font-family="var(--font-mono)" fill="var(--ink)">Full Vault + noir-memory.json + Sparks + Opt. Firecrawl</text>
+
+        <!-- Layer 2 -> Layer 3 Arrows -->
+        <line x1="242" y1="248" x2="242" y2="280" stroke="var(--muted)" stroke-width="1.8" marker-end="url(#af-arrow-muted)" />
+        <line x1="718" y1="248" x2="718" y2="280" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#af-arrow)" />
+
+        <!-- Layer 3: Modular Vision & Multimodal Router -->
+        <rect x="18" y="284" width="924" height="120" rx="14" fill="var(--card)" stroke="var(--line-strong)" stroke-width="1.5" />
+        <text x="34" y="306" font-size="10.5" font-weight="700" fill="var(--accent)" font-family="var(--font-mono)">03 · MODULAR VISION &amp; MULTIMODAL ROUTER (prepare_multimodal_messages + Core LLM)</text>
+
+        <rect x="34" y="320" width="192" height="68" rx="9" fill="var(--surface)" stroke="var(--line-strong)" />
+        <text x="130" y="341" text-anchor="middle" font-size="11" font-weight="600" fill="var(--ink)">Input &amp; Modality Check</text>
+        <text x="130" y="358" text-anchor="middle" font-size="9.5" fill="var(--muted)">Text or local /images/ · dataUrl</text>
+        <text x="130" y="373" text-anchor="middle" font-size="9" font-family="var(--font-mono)" fill="var(--muted)">checks input_modalities</text>
+
+        <rect x="258" y="320" width="198" height="68" rx="9" fill="var(--ok-tint)" stroke="var(--ok)" stroke-width="1.4" />
+        <text x="357" y="341" text-anchor="middle" font-size="11" font-weight="600" fill="var(--ink)">Native Vision LLM</text>
+        <text x="357" y="358" text-anchor="middle" font-size="9.5" fill="var(--text)">Direct image_url +</text>
+        <text x="357" y="373" text-anchor="middle" font-size="9" font-family="var(--font-mono)" fill="var(--ink)">Visual Grounding prompt</text>
+
+        <rect x="508" y="320" width="210" height="68" rx="9" fill="var(--accent-tint)" stroke="var(--accent)" stroke-width="1.4" />
+        <text x="613" y="341" text-anchor="middle" font-size="11" font-weight="600" fill="var(--ink)">VLM Caption Bridge</text>
+        <text x="613" y="358" text-anchor="middle" font-size="9.5" fill="var(--text)">Aux VLM (LRU cache) →</text>
+        <text x="613" y="373" text-anchor="middle" font-size="9" font-family="var(--font-mono)" fill="var(--ink)">&lt;image_caption&gt; → Core LLM</text>
+
+        <rect x="750" y="320" width="176" height="68" rx="9" fill="var(--surface)" stroke="var(--line-strong)" stroke-dasharray="5 3" />
+        <text x="838" y="341" text-anchor="middle" font-size="11" font-weight="600" fill="var(--ink)">Instant Diagnostic</text>
+        <text x="838" y="358" text-anchor="middle" font-size="9.5" fill="var(--muted)">native_unsupported / off</text>
+        <text x="838" y="373" text-anchor="middle" font-size="9" font-family="var(--font-mono)" fill="var(--accent)">→ /studio/?view=llm</text>
+
+        <!-- Internal Router Arrows -->
+        <line x1="226" y1="354" x2="254" y2="354" stroke="var(--ok)" stroke-width="1.8" marker-end="url(#af-arrow-ok)" />
+        <line x1="456" y1="354" x2="504" y2="354" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#af-arrow)" />
+        <text x="480" y="345" text-anchor="middle" font-size="8.5" font-family="var(--font-mono)" fill="var(--accent)">400/500</text>
+        <line x1="718" y1="354" x2="746" y2="354" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#af-arrow-muted)" />
+
+        <!-- Layer 3 -> Layer 4 Arrows -->
+        <line x1="161" y1="404" x2="161" y2="436" stroke="var(--muted)" stroke-width="1.8" marker-end="url(#af-arrow-muted)" />
+        <line x1="471" y1="404" x2="471" y2="436" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#af-arrow)" />
+        <line x1="790" y1="404" x2="790" y2="436" stroke="var(--ok)" stroke-width="1.8" marker-end="url(#af-arrow-ok)" />
+
+        <!-- Layer 4: Runtime Execution & Human-in-the-Loop Gates -->
+        <rect x="18" y="440" width="286" height="100" rx="14" fill="var(--card)" stroke="var(--line-strong)" stroke-width="1.5" />
+        <text x="34" y="462" font-size="10.5" font-weight="700" fill="var(--muted)" font-family="var(--font-mono)">04A · VISITOR SSE &amp; FEEDBACK</text>
+        <text x="34" y="482" font-size="10.5" fill="var(--ink)">Tokens + Trace (TTFT, tok/s, vision)</text>
+        <text x="34" y="499" font-size="10" fill="var(--text)">Safe [[NAVIGATE]] · TTS Highlight</text>
+        <text x="34" y="519" font-size="9.5" font-family="var(--font-mono)" fill="var(--accent)">💎 Crystallize · 🔖 Daily Spark</text>
+
+        <rect x="328" y="440" width="286" height="100" rx="14" fill="var(--card)" stroke="var(--accent)" stroke-width="1.5" />
+        <text x="344" y="462" font-size="10.5" font-weight="700" fill="var(--accent)" font-family="var(--font-mono)">04B · WRITING PROPOSAL &amp; /BTW</text>
+        <text x="344" y="482" font-size="10.5" fill="var(--ink)">Non-Destructive Inline Diff Block</text>
+        <text x="344" y="499" font-size="10" fill="var(--text)">No silent cell overwrites</text>
+        <rect x="344" y="509" width="254" height="20" rx="6" fill="var(--surface)" stroke="var(--line)" />
+        <text x="471" y="523" text-anchor="middle" font-size="9.5" font-family="var(--font-mono)" fill="var(--ink)">Replace · Append · + Cell · Undo</text>
+
+        <rect x="638" y="440" width="304" height="100" rx="14" fill="var(--ok-tint)" stroke="var(--ok)" stroke-width="1.6" />
+        <text x="654" y="462" font-size="10.5" font-weight="700" fill="var(--ok)" font-family="var(--font-mono)">04C · OWNER TOOL LOOP &amp; APPROVAL</text>
+        <text x="654" y="482" font-size="10.5" fill="var(--ink)">Read · Search · Firecrawl · Audit</text>
+        <text x="654" y="499" font-size="10" fill="var(--text)">Writes → Git Snapshot + Queue</text>
+        <text x="654" y="519" font-size="9.5" font-weight="700" fill="var(--ink)">Deletes → Server Pause + Diff Confirm</text>
+
+        <!-- Layer 4 -> Layer 5 Arrows -->
+        <line x1="410" y1="540" x2="410" y2="570" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#af-arrow)" />
+        <path d="M 790 540 L 790 556 L 340 556 L 340 570" fill="none" stroke="var(--ok)" stroke-width="1.8" marker-end="url(#af-arrow-ok)" />
+        <line x1="790" y1="540" x2="790" y2="570" stroke="var(--ok)" stroke-width="1.8" marker-end="url(#af-arrow-ok)" />
+
+        <!-- Layer 5: Persistence & Staged Atomic Publish -->
+        <rect x="18" y="574" width="448" height="78" rx="14" fill="var(--card)" stroke="var(--line-strong)" stroke-width="1.5" />
+        <text x="34" y="596" font-size="10.5" font-weight="700" fill="var(--accent)" font-family="var(--font-mono)">05A · GIT-NATIVE STORE &amp; PENDING QUEUE</text>
+        <text x="34" y="616" font-size="11" fill="var(--ink)">src/content/* · sparks.json · noir-memory.json</text>
+        <text x="34" y="635" font-size="10" fill="var(--muted)">Per-File Revert · Audit Log · Version History Diff</text>
+
+        <rect x="494" y="574" width="448" height="78" rx="14" fill="var(--accent-tint)" stroke="var(--accent)" stroke-width="1.5" />
+        <text x="510" y="596" font-size="10.5" font-weight="700" fill="var(--accent)" font-family="var(--font-mono)">05B · STAGED ATOMIC run_site_build()</text>
+        <text x="510" y="616" font-size="11" fill="var(--ink)">Astro 5 + Pagefind + SQLite Vault → Live Refresh</text>
+        <text x="510" y="635" font-size="10" fill="var(--muted)">Rollback-safe: preserves previous dist/ on build error</text>
+      </svg>
+    </div>
 
     <!-- 5-Step Agent Execution Loop -->
     <div class="mt-6 grid sm:grid-cols-5 gap-2.5">
@@ -726,16 +881,16 @@ function fmtDate(d: Date) {
     </div>
 
     <!-- Live Automated Verification Report (Read directly from docs/logs/latest-verification.md) -->
-    <div class="mt-5 card min-w-0 overflow-hidden">
-      <div class="px-4 py-3 border-b border-[var(--line)] bg-[var(--surface)] flex flex-wrap items-center justify-between gap-2">
+    <details class="mt-5 card min-w-0 overflow-hidden" data-eng-desktop-open>
+      <summary class="px-4 py-3 border-b border-[var(--line)] bg-[var(--surface)] cursor-pointer list-none flex flex-wrap items-center justify-between gap-2 hover:bg-[var(--surface)]/80">
         <div class="flex items-center gap-2">
           <span class="h-2.5 w-2.5 rounded-full bg-[var(--ok)]"></span>
           <h3 class="text-sm font-semibold text-[var(--ink)]">Live Automated Verification Report</h3>
         </div>
         <span class="font-mono text-[11px] text-[var(--muted)]">
-          {verifyOverall} {verifyTimestamp ? `· ${verifyTimestamp.slice(0, 19).replace('T', ' ')} UTC` : ''}
+          {verifyOverall} {verifyTimestamp ? `· ${verifyTimestamp.slice(0, 19).replace('T', ' ')} UTC` : ''} ▾
         </span>
-      </div>
+      </summary>
       <div class="overflow-x-auto">
         <table class="w-full text-left text-xs border-collapse">
           <thead>
@@ -767,7 +922,7 @@ function fmtDate(d: Date) {
           </tbody>
         </table>
       </div>
-    </div>
+    </details>
 
     <!-- Collapsible Standardized Templates & DESIGN.md -->
     <div class="mt-5 space-y-2">
@@ -853,7 +1008,7 @@ function fmtDate(d: Date) {
     </p>
 
     <div class="mt-6 space-y-4">
-      {renderedLogs.map(({ entry, rendered }, idx) => {
+      {renderedLogs.slice(0, 3).map(({ entry, rendered }, idx) => {
         const { Content } = rendered;
         return (
           <article class="card min-w-0 overflow-hidden">
@@ -889,7 +1044,7 @@ function fmtDate(d: Date) {
               </div>
             </div>
 
-            <details class="min-w-0 border-t border-[var(--line)] bg-[var(--surface)]/35" open={idx === 0}>
+            <details class="min-w-0 border-t border-[var(--line)] bg-[var(--surface)]/35" data-eng-desktop-open={idx === 0 ? '' : undefined}>
               <summary class="px-5 sm:px-6 py-2.5 text-xs font-semibold text-[var(--accent)] cursor-pointer list-none flex items-center justify-between hover:bg-[var(--surface)]/70">
                 <span>Read Full Standardized Log Inline</span>
                 <span class="font-mono text-[var(--muted)]">▾</span>
@@ -901,6 +1056,52 @@ function fmtDate(d: Date) {
           </article>
         );
       })}
+
+      {renderedLogs.length > 3 && (
+        <details class="card overflow-hidden">
+          <summary class="px-5 py-3.5 bg-[var(--surface)]/70 cursor-pointer list-none flex items-center justify-between gap-2 text-xs sm:text-sm font-semibold text-[var(--ink)] hover:bg-[var(--surface)]">
+            <span>📜 Earlier Build Logs &amp; Architecture Notes ({renderedLogs.length - 3} entries)</span>
+            <span class="font-mono text-xs text-[var(--muted)] shrink-0">Expand ▾</span>
+          </summary>
+          <div class="p-4 border-t border-[var(--line)] space-y-4">
+            {renderedLogs.slice(3).map(({ entry, rendered }) => {
+              const { Content } = rendered;
+              return (
+                <article class="card min-w-0 overflow-hidden bg-[var(--bg)]/45">
+                  <div class="p-4 sm:p-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-[var(--muted)]">
+                      <div class="flex flex-wrap items-center gap-2">
+                        <span class="rounded-full border border-[var(--accent-soft)] bg-[var(--accent-tint)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--accent)]">
+                          {entry.data.type === 'build-log' ? 'Build Log' : 'Architecture Note'}
+                        </span>
+                        <span>{fmtDate(entry.data.date)}</span>
+                      </div>
+                      <a href={`/notes/${entry.id}/`} class="text-[var(--accent)] hover:underline shrink-0">
+                        Permalink ↗
+                      </a>
+                    </div>
+                    <h3 class="text-base sm:text-lg font-semibold text-[var(--ink)] mt-2">
+                      <a href={`/notes/${entry.id}/`} class="hover:text-[var(--accent)] transition-colors">
+                        {entry.data.title}
+                      </a>
+                    </h3>
+                    <p class="text-xs sm:text-sm text-[var(--text)] mt-1 leading-relaxed">{entry.data.summary}</p>
+                  </div>
+                  <details class="min-w-0 border-t border-[var(--line)] bg-[var(--surface)]/35">
+                    <summary class="px-4 sm:px-5 py-2 text-xs font-semibold text-[var(--accent)] cursor-pointer list-none flex items-center justify-between hover:bg-[var(--surface)]/70">
+                      <span>Read Full Log Inline</span>
+                      <span class="font-mono text-[var(--muted)]">▾</span>
+                    </summary>
+                    <div class="px-4 sm:px-5 pb-5 pt-3 border-t border-[var(--line)] bg-[var(--card)] prose-editorial max-w-none min-w-0 overflow-x-auto text-sm">
+                      <Content />
+                    </div>
+                  </details>
+                </article>
+              );
+            })}
+          </div>
+        </details>
+      )}
     </div>
   </section>
 
@@ -1052,10 +1253,16 @@ systemctl --user list-timers purrfolio-backup.timer`,
         </details>
       ))}
     </div>
+    <div class="mt-6 flex justify-end">
+      <a href="#main" class="btn btn-secondary min-h-[2.3rem] px-3.5 text-xs">↑ Back to Top</a>
+    </div>
   </section>
 </BaseLayout>
 
 <script>
+  if (window.innerWidth >= 768) {
+    document.querySelectorAll<HTMLDetailsElement>('details[data-eng-desktop-open]').forEach((d) => { d.open = true; });
+  }
   const mcpBtn = document.getElementById('eng-mcp-test-btn') as HTMLButtonElement | null;
   const mcpOut = document.getElementById('eng-mcp-out');
   mcpBtn?.addEventListener('click', async () => {

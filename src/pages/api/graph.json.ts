@@ -1,6 +1,107 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
 import { publishedEntries } from '../../lib/publication.js';
+import rawPalaceRooms from '../../data/palace-rooms.json';
+
+interface PalaceShelf {
+  id: string;
+  title: string;
+  keywords: string[];
+}
+
+interface PalaceRoom {
+  id: string;
+  title: string;
+  icon: string;
+  color: string;
+  wing: 'public' | 'private';
+  summary: string;
+  keywords: string[];
+  shelves?: PalaceShelf[];
+  anchorX: number;
+  anchorY: number;
+}
+
+const PUBLIC_ROOMS: PalaceRoom[] = (rawPalaceRooms as PalaceRoom[]).filter((r) => r.wing === 'public');
+const PUBLIC_ROOM_IDS = new Set(PUBLIC_ROOMS.map((r) => r.id));
+
+function kwScore(hay: string, kw: string): number {
+  const k = kw.toLowerCase().trim();
+  if (!k || !hay) return 0;
+  if (/[\u3400-\u9fff]/.test(k)) return hay.includes(k) ? 2 : 0;
+  const esc = k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const re = new RegExp(`(?<![a-z0-9])${esc}(?![a-z0-9])`);
+  if (re.test(hay)) return 2;
+  return k.length >= 5 && hay.includes(k) ? 1 : 0;
+}
+
+function classifyPublicRoom(opts: {
+  explicit?: string;
+  group: string;
+  title: string;
+  tags: string[];
+  summary: string;
+}): string {
+  if (opts.explicit && PUBLIC_ROOM_IDS.has(opts.explicit)) return opts.explicit;
+  if (opts.group === 'cat') return PUBLIC_ROOM_IDS.has('cats-home') ? 'cats-home' : PUBLIC_ROOMS[0]?.id || 'platform-eng';
+  if (opts.group === 'sheet') return PUBLIC_ROOM_IDS.has('culture-shelf') ? 'culture-shelf' : PUBLIC_ROOMS[0]?.id || 'platform-eng';
+  if (opts.group === 'build-log') return PUBLIC_ROOM_IDS.has('platform-eng') ? 'platform-eng' : PUBLIC_ROOMS[0]?.id || 'platform-eng';
+
+  const tLow = opts.title.toLowerCase();
+  const tagsLow = opts.tags.join(' ').toLowerCase();
+  const sumLow = opts.summary.toLowerCase();
+  let best = '';
+  let bestScore = 0;
+  for (const room of PUBLIC_ROOMS) {
+    let score = 0;
+    for (const kw of room.keywords || []) {
+      score += kwScore(tLow, kw) * 3;
+      score += kwScore(tagsLow, kw) * 3;
+      score += kwScore(sumLow, kw);
+    }
+    if (score > bestScore) {
+      bestScore = score;
+      best = room.id;
+    }
+  }
+  if (best && bestScore >= 3) return best;
+  if (opts.group === 'project' && PUBLIC_ROOM_IDS.has('ai-llm')) return 'ai-llm';
+  return PUBLIC_ROOM_IDS.has('platform-eng') ? 'platform-eng' : PUBLIC_ROOMS[0]?.id || 'platform-eng';
+}
+
+function classifyPublicShelf(roomId: string, opts: {
+  explicit?: string;
+  group: string;
+  title: string;
+  tags: string[];
+  summary: string;
+}): string {
+  const room = PUBLIC_ROOMS.find((r) => r.id === roomId);
+  const shelves = room?.shelves || [];
+  if (!shelves.length) return '';
+  if (opts.explicit && shelves.some((s) => s.id === opts.explicit)) return opts.explicit;
+  if (opts.group === 'build-log' && shelves.some((s) => s.id === 'build-logs')) return 'build-logs';
+  if (opts.group === 'sheet' && shelves.some((s) => s.id === 'music-sheets')) return 'music-sheets';
+  if (opts.group === 'cat' && shelves.some((s) => s.id === 'albums')) return 'albums';
+  const tLow = opts.title.toLowerCase();
+  const tagsLow = opts.tags.join(' ').toLowerCase();
+  const sumLow = opts.summary.toLowerCase();
+  let best = '';
+  let bestScore = 0;
+  for (const sh of shelves) {
+    let sc = 0;
+    for (const kw of sh.keywords || []) {
+      sc += kwScore(tLow, kw) * 3;
+      sc += kwScore(tagsLow, kw) * 3;
+      sc += kwScore(sumLow, kw);
+    }
+    if (sc > bestScore) {
+      bestScore = sc;
+      best = sh.id;
+    }
+  }
+  return bestScore > 0 && best ? best : shelves[0].id;
+}
 
 interface GraphNode {
   id: string;
@@ -11,6 +112,8 @@ interface GraphNode {
   image?: string;
   tags?: string[];
   degree?: number;
+  roomId?: string;
+  shelfId?: string;
 }
 
 interface GraphEdge {
@@ -62,6 +165,13 @@ export const GET: APIRoute = async () => {
   // 1. Projects
   for (const p of projects) {
     const id = `work:${p.id}`;
+    const roomId = classifyPublicRoom({
+      explicit: p.data.room,
+      group: 'project',
+      title: p.data.title,
+      tags: p.data.tags,
+      summary: p.data.summary,
+    });
     addNode({
       id,
       label: p.data.title,
@@ -70,6 +180,14 @@ export const GET: APIRoute = async () => {
       summary: p.data.summary,
       image: p.data.image,
       tags: p.data.tags,
+      roomId,
+      shelfId: classifyPublicShelf(roomId, {
+        explicit: p.data.shelf,
+        group: 'project',
+        title: p.data.title,
+        tags: p.data.tags,
+        summary: p.data.summary,
+      }),
     });
     registerTags(id, [...p.data.tags, p.data.category]);
   }
@@ -77,13 +195,29 @@ export const GET: APIRoute = async () => {
   // 2. Notes
   for (const n of notes) {
     const id = `note:${n.id}`;
+    const grp = n.data.type === 'build-log' ? 'build-log' : 'note';
+    const roomId = classifyPublicRoom({
+      explicit: n.data.room,
+      group: grp,
+      title: n.data.title,
+      tags: n.data.tags,
+      summary: n.data.summary,
+    });
     addNode({
       id,
       label: n.data.title,
-      group: n.data.type === 'build-log' ? 'build-log' : 'note',
+      group: grp,
       url: `/notes/${n.id}/`,
       summary: n.data.summary,
       tags: n.data.tags,
+      roomId,
+      shelfId: classifyPublicShelf(roomId, {
+        explicit: n.data.shelf,
+        group: grp,
+        title: n.data.title,
+        tags: n.data.tags,
+        summary: n.data.summary,
+      }),
     });
     registerTags(id, [...n.data.tags, n.data.type]);
   }
@@ -91,6 +225,13 @@ export const GET: APIRoute = async () => {
   // 3. Music Sheets
   for (const s of sheets) {
     const id = `sheet:${s.id}`;
+    const roomId = classifyPublicRoom({
+      explicit: s.data.room,
+      group: 'sheet',
+      title: s.data.title,
+      tags: s.data.tags,
+      summary: s.data.composer,
+    });
     addNode({
       id,
       label: s.data.title,
@@ -99,6 +240,14 @@ export const GET: APIRoute = async () => {
       summary: `${s.data.composer} · ${s.data.instrument} (${s.data.difficulty})`,
       image: s.data.pages[0],
       tags: s.data.tags,
+      roomId,
+      shelfId: classifyPublicShelf(roomId, {
+        explicit: s.data.shelf,
+        group: 'sheet',
+        title: s.data.title,
+        tags: s.data.tags,
+        summary: s.data.composer,
+      }),
     });
     registerTags(id, [...s.data.tags, s.data.instrument, 'music']);
   }
@@ -113,6 +262,12 @@ export const GET: APIRoute = async () => {
   for (const [albumName, list] of albums.entries()) {
     const slug = albumName.toLowerCase().replace(/[^a-z0-9]+/g, '-');
     const id = `cat:${slug}`;
+    const roomId = classifyPublicRoom({
+      group: 'cat',
+      title: albumName,
+      tags: ['cats'],
+      summary: '',
+    });
     addNode({
       id,
       label: `Cats · ${albumName}`,
@@ -121,6 +276,13 @@ export const GET: APIRoute = async () => {
       summary: `${list.length} snapshot${list.length === 1 ? '' : 's'} in the ${albumName} album.`,
       image: list[0]?.data.image,
       tags: ['cats', albumName],
+      roomId,
+      shelfId: classifyPublicShelf(roomId, {
+        group: 'cat',
+        title: albumName,
+        tags: ['cats'],
+        summary: '',
+      }),
     });
     registerTags(id, ['cats', 'life']);
   }
@@ -155,6 +317,8 @@ export const GET: APIRoute = async () => {
     url: '/engineering/',
     summary: 'Central hub for this website’s architecture, AI agentic loop, Dual-Track PC & Phone SOP, ADRs, build logs, and roadmap.',
     tags: ['Architecture', 'SOP', 'Agentic AI', 'Pipeline'],
+    roomId: PUBLIC_ROOM_IDS.has('platform-eng') ? 'platform-eng' : PUBLIC_ROOMS[0]?.id,
+    shelfId: 'architecture-ops',
   });
   registerTags('hub:engineering', ['Architecture', 'SOP', 'Agentic AI', 'Pipeline']);
   for (const n of notes) {
@@ -205,7 +369,13 @@ export const GET: APIRoute = async () => {
   }
   for (const n of nodes) n.degree = deg.get(n.id) || 0;
 
-  return new Response(JSON.stringify({ nodes, edges }, null, 2), {
+  // Export public room metadata ONLY (private rooms/drafts/sparks/memories never enter static dist/)
+  const publicRoomsOut = PUBLIC_ROOMS.map(({ keywords: _kw, shelves, ...rest }) => ({
+    ...rest,
+    shelves: (shelves || []).map(({ id, title }) => ({ id, title })),
+  }));
+
+  return new Response(JSON.stringify({ nodes, edges, rooms: publicRoomsOut }, null, 2), {
     headers: { 'Content-Type': 'application/json; charset=utf-8' },
   });
 };

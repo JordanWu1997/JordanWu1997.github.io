@@ -136,6 +136,19 @@ export function openImageWriteModal(ctx: ImageWriteContext) {
           <p data-iw-file-label class="text-[11px] text-[var(--muted)]">${imageUrl ? esc(filename) : 'Tap to pick image, drag & drop, or paste (Ctrl+V)'}</p>
         </div>
 
+        <!-- Pick from Existing Site Media Library -->
+        <div class="space-y-2">
+          <button type="button" data-iw-library-toggle class="tool-btn w-full h-9 px-3 text-xs justify-center rounded-xl">
+            🖼 Pick from Site Media
+          </button>
+          <div data-iw-library-panel class="hidden rounded-xl border border-[var(--line)] bg-[var(--surface)]/65 p-2.5 space-y-2">
+            <input type="search" data-iw-library-search placeholder="Filter media by filename or folder…" class="w-full h-8 rounded-lg border border-[var(--line-strong)] bg-[var(--card)] px-2.5 text-base sm:text-xs text-[var(--ink)] placeholder:text-[var(--muted)] focus:border-[var(--accent)] focus:outline-none" />
+            <div data-iw-library-grid class="grid grid-cols-4 sm:grid-cols-5 gap-1.5 max-h-36 overflow-y-auto">
+              <p class="col-span-full text-[11px] text-[var(--muted)] text-center py-2">Loading media library…</p>
+            </div>
+          </div>
+        </div>
+
         <!-- 4 Evenly Aligned Mode Buttons -->
         <div class="grid grid-cols-2 gap-1.5">
           ${MODES.map((m) => `<button type="button" data-iw-mode="${m.mode}" class="min-h-[2.5rem] px-2.5 py-1.5 rounded-xl border text-xs font-medium justify-center text-center cursor-pointer transition-colors ${m.mode === selectedMode ? 'border-[var(--accent)] bg-[var(--accent-tint)] text-[var(--ink)] font-semibold' : 'border-[var(--line-strong)] bg-[var(--surface)] text-[var(--text)] hover:border-[var(--accent)]'}">${esc(m.icon)} ${esc(m.label)}</button>`).join('')}
@@ -185,6 +198,57 @@ export function openImageWriteModal(ctx: ImageWriteContext) {
   const fileInput = modal.querySelector<HTMLInputElement>('[data-iw-file]')!;
   const previewImg = modal.querySelector<HTMLImageElement>('[data-iw-preview]')!;
   const fileLabel = modal.querySelector<HTMLElement>('[data-iw-file-label]')!;
+  const libraryToggleBtn = modal.querySelector<HTMLButtonElement>('[data-iw-library-toggle]')!;
+  const libraryPanel = modal.querySelector<HTMLElement>('[data-iw-library-panel]')!;
+  const librarySearch = modal.querySelector<HTMLInputElement>('[data-iw-library-search]')!;
+  const libraryGrid = modal.querySelector<HTMLElement>('[data-iw-library-grid]')!;
+  let libraryItems: { url: string; name: string; folder?: string }[] = [];
+  let libraryLoaded = false;
+
+  function renderLibraryGrid() {
+    const q = librarySearch.value.trim().toLowerCase();
+    const list = libraryItems.filter((it) => !q || `${it.name} ${it.folder || ''} ${it.url}`.toLowerCase().includes(q)).slice(0, 60);
+    if (!list.length) {
+      libraryGrid.innerHTML = '<p class="col-span-full text-[11px] text-[var(--muted)] text-center py-2">No matching images found.</p>';
+      return;
+    }
+    libraryGrid.innerHTML = '';
+    list.forEach((it) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.title = it.url;
+      btn.className = `aspect-square rounded-lg overflow-hidden border ${imageUrl === it.url ? 'border-[var(--accent)] ring-1 ring-[var(--accent)]' : 'border-[var(--line)]'} bg-[var(--card)] hover:border-[var(--accent)] cursor-pointer p-0`;
+      btn.innerHTML = `<img src="${esc(it.url)}" alt="${esc(it.name)}" class="w-full h-full object-cover" loading="lazy" />`;
+      btn.addEventListener('click', () => {
+        pickedFile = null;
+        imageDataUrl = '';
+        imageUrl = it.url;
+        filename = it.name || it.url.split('/').pop() || 'image.jpg';
+        previewImg.src = it.url;
+        previewImg.classList.remove('hidden');
+        fileLabel.textContent = `${filename} (${it.folder || 'media'})`;
+        libraryPanel.classList.add('hidden');
+        renderLibraryGrid();
+      });
+      libraryGrid.append(btn);
+    });
+  }
+
+  libraryToggleBtn.addEventListener('click', async () => {
+    const opening = libraryPanel.classList.toggle('hidden') === false;
+    if (opening && !libraryLoaded) {
+      libraryLoaded = true;
+      try {
+        const res = await fetch('/api/edit/media');
+        const data = await res.json().catch(() => ({}));
+        libraryItems = Array.isArray(data?.media) ? data.media : [];
+      } catch {
+        libraryItems = [];
+      }
+      renderLibraryGrid();
+    }
+  });
+  librarySearch.addEventListener('input', renderLibraryGrid);
   const modeBtns = modal.querySelectorAll<HTMLButtonElement>('[data-iw-mode]');
   const micBtn = modal.querySelector<HTMLButtonElement>('[data-iw-mic]')!;
   const hintInput = modal.querySelector<HTMLInputElement>('[data-iw-hint]')!;

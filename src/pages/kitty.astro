@@ -4,35 +4,39 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
 <BaseLayout
   title="HTTYC · Noir Companion, Care & Toybox | Kuan-Hsien Wu"
-  description="Dedicated HTTYC (How To Train Your Cat) integration page with interactive Playground Arena, World Objects (Food Bowl, Water/Milk Dish, Litter Box, Cat Bed, Paper Box, Yarn Ball, Catnip), Trace Mouse mode, and 40+ realistic behaviors."
+  description="Dedicated HTTYC (How To Train Your Cat) integration page with interactive Playground Arena, live 2.5D/3D switcher, World Objects (Food Bowl, Water/Milk Dish, Litter Box, Cat Bed, Paper Box, Yarn Ball, Catnip), Trace Mouse mode, and 58 realistic behaviors."
 >
   <section class="container-editorial page-hero max-w-4xl pb-24 sm:pb-16">
     <p class="eyebrow">HTTYC · How To Train Your Cat</p>
     <h1 class="page-title"><span data-cat-name-only>Noir</span> Companion, Care &amp; Toybox</h1>
     <p class="page-lead">
-      <strong>HTTYC</strong> is an independent companion project (<code>apiVersion = 1</code>) that mounts cleanly onto this
-      dedicated Purrfolio page—inheriting Purrfolio's warm theme variables while keeping all kitty physics, world objects,
-      and configuration cleanly separated from the AI chatbot.
+      Play with <span data-cat-name-only>Noir</span>, drop toys or care stations, switch 2.5D / 3D renderers, or customize all 58 cat sticker actions.
     </p>
 
-    <div class="mt-6 flex flex-wrap items-center gap-2.5">
-      <button type="button" id="kitty-pg-coat-btn" class="tool-btn min-h-[2.6rem] px-3.5 text-sm font-semibold">
-        <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
-        <span>Switch Calico / Obsidian Coat</span>
+    <!-- 1-Click Quick-Access Row -->
+    <div class="mt-4 flex flex-wrap items-center gap-2">
+      <button type="button" id="btn-kitty-open-3d" class="tool-btn min-h-[2.4rem] px-3.5 text-sm font-semibold">
+        🧊 Open 3D View
       </button>
-      <button type="button" id="kitty-pg-care-objects-btn" class="tool-btn min-h-[2.6rem] px-3.5 text-sm font-semibold">
+      <button type="button" id="btn-kitty-open-stickers" class="tool-btn min-h-[2.4rem] px-3.5 text-sm font-semibold">
+        🎨 Stickers (58)
+      </button>
+      <button type="button" id="kitty-pg-coat-btn" class="tool-btn min-h-[2.4rem] px-3.5 text-sm font-semibold">
+        <span>Coat: Calico → Switch to Obsidian</span>
+      </button>
+      <button type="button" id="kitty-pg-care-objects-btn" class="tool-btn min-h-[2.4rem] px-3.5 text-sm font-semibold">
         🏠 Enable Care Objects Mode
       </button>
-      <a href="/engineering/" class="tool-btn min-h-[2.6rem] px-3.5 text-sm font-semibold">
-        System &amp; Architecture →
+      <a href="#httyc-page-config-section" class="tool-btn min-h-[2.4rem] px-3.5 text-sm font-semibold">
+        ⚙️ Settings
       </a>
     </div>
 
     <!-- Dedicated HTTYC Interactive Cat Playground (Direct access to World Objects & Realistic Behaviors!) -->
-    <div id="httyc-playground-arena-mount" class="mt-7"></div>
+    <div id="httyc-playground-arena-mount" class="mt-6"></div>
 
     <!-- Dedicated HTTYC Profile, Care Mode, Trace Mouse & Energy Configuration -->
-    <div class="mt-8 space-y-3">
+    <div id="httyc-page-config-section" class="mt-8 space-y-3 scroll-mt-20">
       <div class="flex flex-wrap items-baseline justify-between gap-2">
         <h2 class="section-title text-xl sm:text-2xl">Companion Profile &amp; Modes</h2>
         <span id="kitty-pg-status" class="text-xs sm:text-sm font-mono text-[var(--muted)]">Connecting to HTTYC runtime…</span>
@@ -81,7 +85,31 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         </div>
       </div>
     </div>
+    <!-- Collapsible Architecture Details (keeps the top of /kitty/ playful and clutter-free!) -->
+    <details class="mt-8 card overflow-hidden">
+      <summary class="px-5 py-3.5 bg-[var(--surface)]/70 cursor-pointer list-none flex items-center justify-between gap-2 text-sm font-semibold text-[var(--ink)] hover:bg-[var(--surface)]">
+        <span>About HTTYC SDK &amp; Architecture</span>
+        <span class="font-mono text-xs text-[var(--muted)]">▾</span>
+      </summary>
+      <div class="p-5 border-t border-[var(--line)] space-y-3 text-sm text-[var(--text)] leading-relaxed">
+        <p>
+          <strong>HTTYC</strong> (<em>How To Train Your Cat</em>) is an independent companion project (<code>apiVersion = 1</code>) that mounts cleanly onto this dedicated Purrfolio page — inheriting Purrfolio's warm theme variables while keeping all kitty physics, world objects, and configuration cleanly separated from the AI chatbot.
+        </p>
+        <a href="/engineering/" class="tool-btn min-h-[2.45rem] px-3.5 text-sm font-semibold w-fit">
+          System &amp; Architecture →
+        </a>
+      </div>
+    </details>
   </section>
+
+  <style is:global>
+    #httyc-playground-arena-mount .httyc-pg-head,
+    #httyc-playground-arena-mount .httyc-pg-head-left,
+    #httyc-playground-arena-mount .httyc-pg-head-actions {
+      flex-wrap: wrap !important;
+      max-width: 100% !important;
+    }
+  </style>
 
   <script>
     const arenaMountEl = document.getElementById('httyc-playground-arena-mount');
@@ -119,6 +147,14 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
       careModeBtn?.addEventListener('click', () => {
         pet.setCareMode(pet.getCareMode() === 'objects' ? 'instant' : 'objects');
+      });
+      document.getElementById('btn-kitty-open-3d')?.addEventListener('click', () => {
+        arenaMountEl?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        arenaMountEl?.querySelector<HTMLButtonElement>('[data-pg-render="3d"]')?.click();
+      });
+      document.getElementById('btn-kitty-open-stickers')?.addEventListener('click', () => {
+        arenaMountEl?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        arenaMountEl?.querySelector<HTMLButtonElement>('[data-pg-tab="behaviors"]')?.click();
       });
       document.getElementById('kitty-pg-coat-btn')?.addEventListener('click', () => {
         pet.setCoat(pet.getCoat() === 'obsidian' ? 'calico' : 'obsidian');

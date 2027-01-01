@@ -19,6 +19,7 @@ export type CellAiAction =
   | 'translate'
   | 'cite'
   | 'refine'
+  | 'frontmatter'
   | 'chat';
 
 export type DefaultApplyMode = 'replace' | 'append' | 'copy';
@@ -198,6 +199,7 @@ export interface InlineCellDiffOptions {
   instruction?: string;
   initialText?: string;
   preferredApply?: DefaultApplyMode;
+  transformOutput?: (raw: string) => string;
   onAccept?: (nextText: string) => void;
   onReplace?: (nextText: string) => void;
   onAppend?: (nextText: string) => void;
@@ -431,7 +433,8 @@ export function runInlineCellDiff(opts: InlineCellDiffOptions) {
   }
 
   function showReady(text: string, msg = 'Ready — original untouched; pick an action') {
-    latestResult = text;
+    const next = opts.transformOutput ? opts.transformOutput(text) : text;
+    latestResult = next;
     dotEl?.classList.remove('animate-pulse');
     if (statusEl) statusEl.textContent = msg;
     toggleWrap?.classList.remove('hidden');
@@ -623,21 +626,27 @@ export function openWritingSheetModal(opts: WritingSheetModalOptions) {
 
       <div class="flex-1 overflow-y-auto min-h-0 p-4 space-y-3">
         ${opts.isEmpty
-          ? `<button type="button" data-shared-generate class="tool-btn tool-btn-primary w-full h-10 text-xs justify-center">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.3L19 10l-5.1 1.7L12 17l-1.9-5.3L5 10l5.1-1.7L12 3z"/></svg>
-              <span>Generate from Context / Scratch</span>
+          ? `<button type="button" data-shared-generate class="w-full min-h-[2.85rem] px-3 py-2 rounded-xl border border-[var(--accent-soft)] bg-[var(--accent-tint)] hover:border-[var(--accent)] text-left text-xs cursor-pointer transition-colors">
+              <div class="font-semibold text-[var(--ink)]">✦ Generate from Context / Scratch</div>
+              <div class="text-[10.5px] text-[var(--muted)]">Draft text using page &amp; note context</div>
             </button>`
           : ''}
         <div class="grid grid-cols-2 gap-2 text-xs">
           ${actionsHtml}
         </div>
 
-        <div class="grid grid-cols-2 gap-2 pt-1">
-          ${opts.onOpenBtw ? `<button type="button" data-shared-btw class="tool-btn h-9 px-3 text-xs justify-center">Quick Discuss</button>` : ''}
-          ${opts.onOpenImage ? `<button type="button" data-shared-image class="tool-btn h-9 px-3 text-xs justify-center">Write from Image</button>` : ''}
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          ${opts.onOpenBtw ? `<button type="button" data-shared-btw class="min-h-[2.85rem] px-3 py-2 rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] hover:border-[var(--accent)] text-left cursor-pointer transition-colors">
+            <div class="font-semibold text-[var(--ink)]">💬 Quick Discuss</div>
+            <div class="text-[10.5px] text-[var(--muted)]">Ephemeral /btw side chat</div>
+          </button>` : ''}
+          ${opts.onOpenImage ? `<button type="button" data-shared-image class="min-h-[2.85rem] px-3 py-2 rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] hover:border-[var(--accent)] text-left cursor-pointer transition-colors">
+            <div class="font-semibold text-[var(--ink)]">📷 Write from Image</div>
+            <div class="text-[10.5px] text-[var(--muted)]">Caption, paragraph or OCR</div>
+          </button>` : ''}
         </div>
 
-        ${opts.onSpeakHere ? `<div class="pt-1 border-t border-[var(--line)]"><button type="button" data-shared-speak class="tool-btn h-9 px-3 text-xs">Dictate Into Block</button></div>` : ''}
+        ${opts.onSpeakHere ? `<div class="pt-2 border-t border-[var(--line)]"><button type="button" data-shared-speak class="btn btn-secondary min-h-[2.3rem] sm:min-h-[2rem] px-3 text-xs rounded-xl whitespace-nowrap">Dictate Into Block</button></div>` : ''}
       </div>
 
       <form data-shared-form class="px-4 py-2.5 border-t border-[var(--line)] bg-[var(--surface)]/85 flex items-center gap-1.5 shrink-0" style="padding-bottom: max(0.75rem, env(safe-area-inset-bottom));">
